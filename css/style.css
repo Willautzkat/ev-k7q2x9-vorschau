@@ -1193,3 +1193,9 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
 /* Die Werte-Karten setzen beim Überfahren ihren Hintergrund neu, deshalb bekommt der Schein dort eine eigene Zeile */
 @media (hover:hover){.inset--dark:hover,.value:hover,.contact:hover{--gl:1}.value:hover{background-image:var(--glow)}}
 
+/* ---------- 05 Spielraum: Text steht senkrecht mittig im dunklen Abschnitt ----------
+   Vorher 12,875rem oben und 5,8125rem unten. Die Fläche rechts war schon mittig. */
+@media (min-width:64.0625rem){
+  .play{display:flex;flex-direction:column;justify-content:center;padding-top:7.5rem;padding-bottom:7.5rem}
+}
+
