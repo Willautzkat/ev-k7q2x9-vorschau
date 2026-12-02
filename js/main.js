@@ -324,9 +324,11 @@
       var dt = Math.min(0.05, (t - sLast) / 1000 || 0.016);
       sLast = t;
       var d = sTarget - sCur;
-      if (Math.abs(d) < 0.5) { sCur = sTarget; window.scrollTo(0, sCur); sRun = false; return; }
+      if (Math.abs(d) < 0.5) { sCur = sTarget; window.scrollTo(0, sCur); sRun = false; update(); return; }
       sCur += d * (1 - Math.exp(-dt * sK));
       window.scrollTo(0, sCur);
+      /* Effekte im selben Bild nachführen, sonst hinken sie dem Scrollstand ein Bild hinterher */
+      update();
       requestAnimationFrame(sTick);
     };
     var sGo = function (to, k) {
@@ -418,6 +420,16 @@
     }
 
     var archNear = M.track && M.track.top - y < vh && M.track.top + M.track.h - y > 0;
+    /* Krater nur aufbauen, solange der Abschnitt höchstens eine Bildschirmhöhe entfernt ist */
+    if (archTop && M.track) {
+      var vn = M.track.top - y < vh * 2 && M.track.top + M.track.h - y > -vh;
+      if (vn !== vNear) { vNear = vn; viewApply(); }
+      /* Sprung am Abschnitt vorbei (Menü, Scrollleiste): darunter steht der Stapel fertig, darüber als Draufsicht */
+      if (!archNear && !hoverLock) {
+        if (M.track.top + M.track.h - y <= 0) { if (pT !== 4 || vT !== 1) setStack(4, 1); }
+        else if (pT !== 0 || vT !== 0) setStack(0, 0);
+      }
+    }
     if (M.pinned && archNear) linkKick();
     if (reduce) return;
     fxUpdate(y, vh);
@@ -470,17 +482,40 @@
   /* Der Stapel folgt einem gleitenden Wert zwischen 0 und 4, nie einem Sprung */
   var pT = 4, pC = 4, pRaf = 0, pLast = 0;
   /* Blick von oben (nur mit der Klasse arch--top am Abschnitt): vT/vC 0 = Draufsicht, 1 = Schrägsicht wie bisher */
-  var vT = 1, vC = 1, vOpen = null;
+  var plateFaces = $$('.plate__face');
+  var vT = 1, vC = 1, vOpen = null, vNear = false, vHole = -1;
+  /* Ausschnitt für die Oberseite eines Tellers: alles außer einem Kreis in der Mitte (r = Anteil am Tellerradius) */
+  function ringClip(r) {
+    if (r <= 0.002) return '';
+    var s = 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0', n = 72, i, a;
+    for (i = 0; i <= n; i++) {
+      a = i / n * Math.PI * 2;
+      s += ',' + (50 + Math.cos(a) * r * 50).toFixed(2) + '% ' + (50 + Math.sin(a) * r * 50).toFixed(2) + '%';
+    }
+    return s + ',0 0)';
+  }
+  function setClip(el, v) { el.style.clipPath = v; el.style.webkitClipPath = v; }
   function viewApply() {
     /* Löcher schließen erst langsam, zum Ende zügig, damit kein kleines Restloch stehen bleibt */
-    var cx = Math.max(0, (vC - 0.36) / 0.64), c = cx * cx * (0.4 + 0.6 * cx), ang = (45 + 42 * vC) * Math.PI / 180, st = rings.style, open = c < 1;
+    /* Schattenrichtung in 3°-Schritten nachführen: so werden die Stufen nicht in jedem Bild neu gezeichnet */
+    var cx = Math.max(0, (vC - 0.36) / 0.64), c = cx * cx * (0.4 + 0.6 * cx), ang = (45 + Math.round(42 * vC / 3) * 3) * Math.PI / 180, st = rings.style, open = c < 1 && vNear;
     st.setProperty('--v', vC.toFixed(4));
     st.setProperty('--h', (1 - c).toFixed(4));
     st.setProperty('--a', smooth01(0.86, 1, c).toFixed(4));
     st.setProperty('--z', (0.4 + 0.6 * vC).toFixed(4));
     st.setProperty('--sx', Math.cos(ang).toFixed(4));
     st.setProperty('--sy', Math.sin(ang).toFixed(4));
-    if (open !== vOpen) { vOpen = open; rings.classList.toggle('is-open', open); }
+    if (open !== vOpen) {
+      vOpen = open; vHole = -1;
+      rings.classList.toggle('is-open', open);
+      /* Teller 2 bis 4: feste Löcher, einmal gesetzt. Der Kern hat keines. */
+      for (var i = 1; i < 4; i++) if (plateFaces[i]) setClip(plateFaces[i], open ? ringClip((4 - i) / 5) : '');
+      if (!open && plateFaces[0]) setClip(plateFaces[0], '');
+    }
+    if (open && plateFaces[0]) {
+      var hr = Math.round(0.8 * (1 - c) * 500) / 500;
+      if (hr !== vHole) { vHole = hr; setClip(plateFaces[0], ringClip(hr)); }
+    }
   }
   function pTick(t) {
     var dt = Math.min(0.05, (t - pLast) / 1000 || 0.016), k = 1 - Math.exp(-dt * 9);
@@ -508,7 +543,6 @@
   /* Bezugslinie von der obersten Platte zur aktiven Zeile */
   var link = $('#arch-link');
   var linkPath = link ? $('path', link) : null, linkA = link ? $('.arch__link-a', link) : null, linkB = link ? $('.arch__link-b', link) : null;
-  var plateFaces = $$('.plate__face');
   var lk = null, lRaf = 0, lLast = 0;
   function linkTarget() {
     if (!link || !archGrid || !plateFaces[activeLayer] || !layerEls[activeLayer] || link.getBoundingClientRect().width === 0) return null;

@@ -495,7 +495,7 @@ html.is-alt .hero__moss{opacity:0}
 .footer__bottom{margin-top:.8rem;padding-top:1.375rem;border-top:1px solid rgba(26,26,26,.25)}
 
 /* ---------- Einblenden beim Scrollen (nur mit JS aktiv) ---------- */
-.js [data-reveal]{opacity:0;transform:translate3d(0,var(--reveal-shift),0);transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js [data-reveal]{opacity:0;transform:translateY(var(--reveal-shift));transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease);transition-delay:calc(var(--i,0)*90ms)}
 .js [data-reveal].is-in{opacity:1;transform:none}
 .js [data-reveal="fade"]{transform:none}
 .js [data-reveal="scale"]{transform:scale(.94)}
@@ -519,7 +519,7 @@ html.is-alt .hero__moss{opacity:0}
 .serif .w{clip-path:inset(-.95em -.14em -.5em)}
 .w__in{display:inline-block}
 .js .split[data-reveal]{opacity:1;transform:none}
-.js .split .w__in{transform:translate3d(0,1.7em,0);transition:transform 1.15s var(--ease-out);transition-delay:calc(var(--i,0)*90ms + var(--w,0)*60ms)}
+.js .split .w__in{transform:translateY(1.7em);transition:transform 1.15s var(--ease-out);transition-delay:calc(var(--i,0)*90ms + var(--w,0)*60ms)}
 .js .split.is-in .w__in{transform:none}
 
 /* Die Tilde aus eq~valent unterstreicht ein einziges Wort: Tiefe */
@@ -1130,9 +1130,14 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
 .crater__no,.crater__dot{display:none}
 .arch--top .stackfig{--v:1;--h:0;--a:1;--z:1;--sx:.707;--sy:.707}
 .arch--top .stack{transform:translateY(calc(var(--v)*(15cqw - var(--p)*4.5cqw))) rotateX(calc(var(--v)*58deg)) rotateZ(calc(var(--v)*-42deg))}
-.arch--top .plate{--hole:calc(32cqw*(4 - var(--i))/5*var(--h));--above:calc(32cqw*(5 - var(--i))/5*var(--h));--ob:calc(clamp(0,calc(var(--p) - var(--i) + 1),1)*(1 - var(--t))*var(--a));transform:translateZ(calc((4 - var(--i))*8.5cqw*var(--z) + var(--t)*var(--t)*40cqw))}
-/* Loch im Teller: nur solange der Krater offen ist, danach ist der Teller wieder eine einfache Fläche */
-.arch--top .is-open .plate__face,.arch--top .is-open .plate__side{-webkit-mask:radial-gradient(circle at 50% 50%,transparent calc(var(--hole) - .12cqw),#000 var(--hole));mask:radial-gradient(circle at 50% 50%,transparent calc(var(--hole) - .12cqw),#000 var(--hole))}
+.arch--top .plate{--hh:1;--ha:1;--hole:calc(32cqw*(4 - var(--i))/5*var(--hh));--above:calc(32cqw*(5 - var(--i))/5*var(--ha));--ob:calc(clamp(0,calc(var(--p) - var(--i) + 1),1)*(1 - var(--t))*var(--a));transform:translateZ(calc((4 - var(--i))*8.5cqw*var(--z) + var(--t)*var(--t)*40cqw))}
+/* Loch im Teller, ohne Masken (die kosten die Grafikkarte je Ebene einen eigenen Durchgang):
+   Die Kantenlagen malen das Loch als durchsichtige Mitte, die Oberseite bekommt von main.js einen Ausschnitt (clip-path).
+   Nur das Loch des obersten Tellers schließt sich (--h). Die Teller darunter bleiben offen, bis er zu ist, man sieht sie dann nicht mehr.
+   Alles gilt nur, solange der Krater offen und der Abschnitt in der Nähe ist (is-open). */
+.arch--top .plate:first-child{--hh:var(--h)}
+.arch--top .plate:nth-child(2){--ha:var(--h)}
+.arch--top .is-open .plate:not(:nth-child(5)) .plate__side{background:radial-gradient(circle at 50% 50%,transparent calc(var(--hole) - .12cqw),color-mix(in srgb,#C9D1DD calc(100% - var(--k)*13%),#8E9AB0) var(--hole))}
 .arch--top .plate__face::after{opacity:calc((1 - clamp(0,calc(var(--p) - var(--i) + 1),1))*(1 - var(--h)))}
 /* Licht von links oben: Der Ring darüber wirft innen links oben eine Sichel auf die Stufe, die Lochkante rechts unten fängt Licht.
    --sx/--sy halten die Richtung auf dem Bildschirm fest, während sich der Stapel dreht. */
