@@ -4,6 +4,10 @@
 
   var doc = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Zeitpunkt des letzten Scroll-Schritts: Solange gescrollt wird, treten aufwendige Zeichnungen kürzer */
+  var scrollT = -1e9;
+  window.addEventListener('scroll', function () { scrollT = performance.now(); }, { passive: true });
+  function scrolling() { return performance.now() - scrollT < 140; }
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
@@ -106,14 +110,13 @@
     f.p = [];
     for (var i = 0; i < count; i++) f.p.push(seed(f, true));
   }
-  var windAcc = 0, windScrollT = -1e9;
-  window.addEventListener('scroll', function () { windScrollT = performance.now(); }, { passive: true });
+  var windAcc = 0;
   var MAT_ACCENT = { moos: '#ACBE1D', gold: '#D6A23A', fell: '#72ADE4', chrom: '#A3ADBA' };
   function windFrame(t) {
     windRaf = 0;
-    /* 30 Bilder pro Sekunde reichen für die langsamen Teilchen.
-       Während gescrollt wird, ruhen sie: Dann muss der Browser die große Zeichenfläche nicht in jedem Bild neu übernehmen. */
-    if (t - windAcc < 30 || performance.now() - windScrollT < 140) { windRaf = requestAnimationFrame(windFrame); return; }
+    /* 30 Bilder pro Sekunde reichen für die langsamen Teilchen. Sie laufen auch beim Scrollen weiter:
+       Eine Pause beim Scrollen wurde ausprobiert, Sid fielen die stehenden Teilchen sofort auf. */
+    if (t - windAcc < 30) { windRaf = requestAnimationFrame(windFrame); return; }
     windAcc = t;
     var dt = Math.min(0.08, (t - windLast) / 1000 || 0.033);
     windLast = t;
@@ -141,6 +144,11 @@
     }
     if (any && !document.hidden) windRaf = requestAnimationFrame(windFrame);
   }
+  /* Logo-Laufband nur bewegen, solange es im Bild ist */
+  var logosBox = $('.logos');
+  if (logosBox && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { logosBox.classList.toggle('is-off', !es[0].isIntersecting); }, { rootMargin: '120px 0px' }).observe(logosBox);
+  }
   function windStart() { if (!windRaf) { windLast = performance.now(); windRaf = requestAnimationFrame(windFrame); } }
   if (!reduce && 'IntersectionObserver' in window) {
     var windIO = new IntersectionObserver(function (entries) {
@@ -148,7 +156,7 @@
         fields.forEach(function (f) { if (f.host === e.target) { f.on = e.isIntersecting; if (f.on) sizeField(f); } });
       });
       windStart();
-    }, { rootMargin: '80px 0px' });
+    }, { rootMargin: '400px 0px' });
     $$('.section--dark,.contact').forEach(function (host) {
       var c = document.createElement('canvas');
       c.className = 'wind';
@@ -170,7 +178,7 @@
   function gaugeUpdate(y) {
     if (!ctaRing) return;
     var p = M.ctaEnd > 0 ? Math.min(1, Math.max(0, y / M.ctaEnd)) : 0;
-    var q = Math.round(p * 200) / 200;
+    var q = p >= 1 ? 1 : Math.floor(p * 60) / 60;
     if (q === ctaLast) return;
     ctaLast = q;
     ctaRing.style.strokeDashoffset = (CTA_LEN * (1 - q)).toFixed(2);
@@ -1067,7 +1075,8 @@
         var dt = lastNow ? Math.min(100, now - lastNow) : 0;
         lastNow = now;
         if (running) rp = Math.min(1, rp + dt / dur * (heroMat.fast ? 3.5 : 1));
-        if (!finePointer) { skip = !skip; if (skip) return; }
+        /* Touch-Geräte immer, sonst nur während gescrollt wird: jedes zweite Bild reicht für den Wind */
+        if (!finePointer || (scrolling() && !running)) { skip = !skip; if (skip) return; }
         gl.uniform1f(uT, (now - t0) / 1000);
         var uNow = 0;
         if (running) {

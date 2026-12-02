@@ -973,7 +973,7 @@ html.is-alt .obj--kern .obj__img:not(.obj__img--alt){opacity:0;transition:opacit
 .cta-ring{flex:none;width:1.125rem;height:1.125rem;margin-left:-.25rem;overflow:visible}
 .cta-ring circle{fill:none;stroke-width:3.25}
 .cta-ring__track{stroke:rgba(255,255,255,.2);opacity:0;transition:opacity var(--t-med) var(--ease)}
-.cta-ring__fill{stroke:var(--c-accent);stroke-linecap:round;stroke-dasharray:56.55;stroke-dashoffset:56.55;opacity:0;transition:stroke-dashoffset .25s linear,opacity var(--t-med) var(--ease)}
+.cta-ring__fill{stroke:var(--c-accent);stroke-linecap:round;stroke-dasharray:56.55;stroke-dashoffset:56.55;opacity:0;transition:opacity var(--t-med) var(--ease)}
 .cta-ring .cta-ring__dot{fill:var(--c-accent);stroke:none;transform-origin:12px 12px;transition:transform var(--t-med) var(--ease)}
 .header__cta.is-started .cta-ring__track,.header__cta.is-started .cta-ring__fill{opacity:1}
 .header__cta.is-started .cta-ring__dot{transform:scale(.62)}
@@ -1156,3 +1156,5 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
 @media (min-width:64.0625rem) and (min-height:38rem){
   .js .arch--top .arch__track::after{height:calc(var(--pin-run) + 65vh)}
 }
+/* Logo-Laufband ruht, solange der Hero nicht im Bild ist */
+.logos.is-off .logos__track{animation-play-state:paused}
