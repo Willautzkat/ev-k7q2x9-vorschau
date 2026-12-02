@@ -536,7 +536,8 @@ html.is-alt .hero__moss{opacity:0}
 
 /* Dunkle Abschnitte schieben sich als eigene Schicht über die Seite */
 /* statt eines Zuschnitts, der bei jedem Scroll-Bild neu gezeichnet wird: feste runde Ecken oben */
-.section--dark{border-radius:var(--layer-r) var(--layer-r) 0 0}
+/* seit 02.12.2026 ohne runde Ecken: Die dunklen Abschnitte gehen gerade über die ganze Breite */
+.section--dark{border-radius:0}
 #barrierefreiheit::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--layer-r);background:var(--c-surface)}
 
 /* Vier Sätze: Der Satz in der Bildmitte spricht, die anderen treten zurück – Zuhören, einer nach dem anderen */
@@ -717,7 +718,7 @@ html.is-alt .hero__moss{opacity:0}
   .layer:not(.is-active) .layer__desc{display:none}
   .braille{width:min(100%,14rem)}
   .a11y__grid{gap:2.5rem}
-  .section--dark{border-radius:1.75rem 1.75rem 0 0}
+  .section--dark{border-radius:0}
   :root{--header-top:.75rem;--header-h:3.75rem;--gap:1rem}
   html{scroll-padding-top:5.5rem}
   .header__bar{padding-left:1.25rem;padding-right:.375rem}
