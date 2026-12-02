@@ -1185,6 +1185,10 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
 .value{background-image:var(--glow),radial-gradient(22rem circle at var(--lx,50%) var(--ly,50%),rgba(255,255,255,calc(.07*var(--la))),transparent 65%)}
 .inset--dark,.value,.contact{transition:transform var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),background-color var(--t-med) var(--ease),--la .5s var(--ease),--gl var(--t-slow) var(--ease)}
 .js .inset--dark[data-reveal],.js .value[data-reveal],.js .contact[data-reveal]{transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease),background-color var(--t-med) var(--ease),--la .5s var(--ease),--gl var(--t-slow) var(--ease)}
+/* Karte in Akzentfarbe („Aufbauen“): derselbe Schein, hier in Weiß */
+.inset--accent{--glow:radial-gradient(ellipse 50% 78% at 86% 104%,color-mix(in srgb,var(--c-white) calc(var(--gl)*38%),transparent),transparent);background-image:var(--glow);transition:transform var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),--gl var(--t-slow) var(--ease)}
+.js .inset--accent[data-reveal]{transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease),--gl var(--t-slow) var(--ease)}
+@media (hover:hover){.inset--accent:hover{--gl:1}}
 /* Die Werte-Karten setzen beim Überfahren ihren Hintergrund neu, deshalb bekommt der Schein dort eine eigene Zeile */
 @media (hover:hover){.inset--dark:hover,.value:hover,.contact:hover{--gl:1}.value:hover{background-image:var(--glow)}}
 
