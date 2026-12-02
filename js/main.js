@@ -732,10 +732,71 @@
       heroMat.fast = false;
       if (heroMat.queued) { heroMat.queued = false; go(); }
     };
-    art.addEventListener('click', go);
     art.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
     });
+
+    /* Klickfläche = genau die Form der Tilde, bis in jede Ecke und nichts daneben.
+       Das Moos-Bild wird einmal klein abgetastet, danach entscheidet die Deckkraft an der Stelle des Zeigers.
+       (Alle Materialien sind auf den Umriss der Moos-Tilde eingepasst.) Der rechteckige Kasten nimmt selbst keine Klicks an,
+       der Hero fängt sie in der Einfangphase ab, damit die Tilde auch dort reagiert, wo der Textblock darüber liegt.
+       Lässt sich das Bild nicht abtasten, gilt ersatzweise der Kasten. */
+    var hero = $('#top'), moss = $('.hero__moss'), inner = $('.hero__float-in'), map = null, MW = 240, MH = 136, clicked = false;
+    if (!hero || !moss || !inner) { art.addEventListener('click', go); return; }
+    var probe = new Image();
+    probe.onload = function () {
+      try {
+        var cv = document.createElement('canvas'); cv.width = MW; cv.height = MH;
+        var cx = cv.getContext('2d'); cx.drawImage(probe, 0, 0, MW, MH);
+        map = cx.getImageData(0, 0, MW, MH).data;
+      } catch (e) { map = null; }
+    };
+    probe.src = 'assets/img/moos-tilde-800.webp';
+    function onTilde(x, y) {
+      var r = moss.getBoundingClientRect(), u = (x - r.left) / r.width, v = (y - r.top) / r.height;
+      if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
+      return map ? map[((v * MH | 0) * MW + (u * MW | 0)) * 4 + 3] > 60 : true;
+    }
+    hero.addEventListener('click', function (e) {
+      if (!onTilde(e.clientX, e.clientY)) return;
+      e.preventDefault(); e.stopPropagation();
+      clicked = true;
+      go();
+    }, true);
+
+    /* Zwei leise Hinweise, dass in der Tilde mehr steckt (das Easter Egg bleibt eines, es steht nirgends ein Wort):
+       1. Ein weiches Licht folgt dem Mauszeiger, nur auf der Form der Tilde. Gold und Chrom reagieren schon selbst auf die Maus,
+          dort bleibt es aus (CSS).
+       2. Einmal je Seitenaufruf läuft nach ein paar Sekunden ein schmaler Streifen eines anderen Materials über die Tilde. */
+    var light = document.createElement('div'); light.className = 'hero__light'; inner.appendChild(light);
+    var over = false;
+    if (finePointer) {
+      hero.addEventListener('pointermove', function (e) {
+        var hit = onTilde(e.clientX, e.clientY);
+        if (hit) {
+          var r = moss.getBoundingClientRect();
+          light.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+          light.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+        }
+        if (hit !== over) { over = hit; art.classList.toggle('is-over', hit); hero.style.cursor = hit ? 'pointer' : ''; }
+      }, { passive: true });
+      hero.addEventListener('pointerleave', function () { over = false; art.classList.remove('is-over'); hero.style.cursor = ''; }, { passive: true });
+    }
+    if (!reduce) {
+      setTimeout(function () {
+        if (clicked || heroMat.cur !== 'moos' || document.hidden || window.scrollY > window.innerHeight * 0.4) return;
+        var peek = document.createElement('img');
+        peek.className = 'hero__peek'; peek.alt = ''; peek.decoding = 'async';
+        peek.onload = function () {
+          if (clicked || heroMat.cur !== 'moos') return;
+          inner.appendChild(peek);
+          void peek.offsetWidth;
+          peek.classList.add('is-run');
+          setTimeout(function () { if (peek.parentNode) peek.parentNode.removeChild(peek); }, 2900);
+        };
+        peek.src = 'assets/img/gold-tilde-800.webp';
+      }, 3800);
+    }
   })();
 
   /* ---------- Hero: die Tilde als kleine Grafikkarten-Routine ----------
