@@ -309,7 +309,8 @@
   function resize() {
     var w = media.clientWidth, h = media.clientHeight;
     if (!w || !h) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    /* höchstens 1000 Bildpunkte breit, auch wenn die Fläche auf großen Bildschirmen mitwächst */
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5, 1000 / w);
     var W = Math.round(w * dpr), Hh = Math.round(h * (1 + TOP) * dpr);
     if (W !== cw || Hh !== ch) { cw = cv.width = W; ch = cv.height = Hh; gl.viewport(0, 0, W, Hh); }
     imgRect = [0, h * TOP * dpr, w * dpr, h * dpr];
