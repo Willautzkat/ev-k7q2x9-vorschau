@@ -16,6 +16,7 @@
   var revealEls = $$('[data-reveal]');
   if (!('IntersectionObserver' in window) || reduce) {
     revealEls.forEach(function (el) { el.classList.add('is-in'); });
+    var bs0 = document.querySelector('.braille__sheet'); if (bs0) bs0.classList.add('is-done');
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -26,6 +27,7 @@
         if (el.id === 'rings' || el.id === 'braille') {
           setTimeout(function () { el.classList.add('is-ready'); }, 1400);
         }
+        if (el.id === 'braille') braillePress();
         $$('[data-count]', el).forEach(countUp);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
@@ -253,6 +255,31 @@
      So muss der Browser beim Scrollen kein Layout neu berechnen. */
   var M = { ready: false };
   var brailleFig = $('#braille'), brailleSheet = $('.braille__sheet'), brailleLast = '';
+  /* Braille drückt sich heraus: Jeder der 71 Punkte ist für die Dauer der Bewegung ein eigenes Stück aus den zwei Bildern
+     (Schatten und Kuppe), in Lesereihenfolge. Danach übernehmen wieder die zwei ganzen Bilder, damit nur zwei Ebenen bleiben.
+     Lage der Punkte in Prozent des Bildes, ausgelesen aus braille-punkte.webp. */
+  var BRAILLE = [[6.939,20.81],[10.386,13.904],[10.386,20.81],[10.386,27.716],[15.211,20.81],[18.658,13.904],[23.483,13.904],[23.483,20.81],[23.483,27.716],[31.756,13.904],[31.756,20.81],[31.756,27.716],[40.028,13.904],[40.028,27.716],[48.3,13.904],[48.3,27.716],[51.746,20.81],[56.572,13.904],[56.572,27.716],[60.018,13.904],[64.844,13.904],[64.844,27.716],[68.29,13.904],[73.116,13.904],[76.562,20.81],[81.388,13.904],[81.388,27.716],[84.835,13.904],[84.835,20.81],[6.939,43.186],[15.211,43.186],[15.211,56.998],[18.658,56.998],[23.483,43.186],[23.483,50.092],[26.93,43.186],[40.028,43.186],[40.028,56.998],[43.474,56.998],[48.3,43.186],[48.3,56.998],[51.746,43.186],[51.746,50.092],[56.572,50.092],[56.572,56.998],[60.018,43.186],[64.844,43.186],[68.29,50.092],[73.116,43.186],[73.116,50.092],[73.116,56.998],[76.562,50.092],[81.388,43.186],[84.835,50.092],[89.66,43.186],[89.66,50.092],[89.66,56.998],[93.107,50.092],[6.939,79.374],[6.939,86.28],[10.386,72.468],[15.211,72.468],[18.658,79.374],[23.483,79.374],[26.93,72.468],[31.756,79.374],[31.756,86.28],[35.202,72.468],[35.202,79.374],[40.028,72.468],[43.474,79.374]];
+  function braillePress() {
+    var sheet = document.querySelector('.braille__sheet');
+    if (!sheet || sheet.classList.contains('is-done') || sheet.classList.contains('is-built')) return;
+    var w = 3.447, h = 6.906, frag = document.createDocumentFragment();
+    BRAILLE.forEach(function (p, i) {
+      var d = document.createElement('i');
+      d.className = 'bdot';
+      d.style.cssText = 'left:' + p[0] + '%;top:' + p[1] + '%;--n:' + i + ';--bx:' + ((p[0] - w / 2) / (100 - w) * 100).toFixed(3) + '%;--by:' + ((p[1] - h / 2) / (100 - h) * 100).toFixed(3) + '%';
+      d.innerHTML = '<b class="bdot__sh"></b><b class="bdot__up"></b>';
+      frag.appendChild(d);
+    });
+    sheet.appendChild(frag);
+    sheet.classList.add('is-built');
+    /* einmal messen, damit der Startzustand gilt, dann loslassen */
+    void sheet.offsetWidth;
+    requestAnimationFrame(function () { sheet.classList.add('is-press'); });
+    setTimeout(function () {
+      sheet.classList.add('is-done');
+      [].slice.call(sheet.querySelectorAll('.bdot')).forEach(function (d) { sheet.removeChild(d); });
+    }, 250 + BRAILLE.length * 26 + 1100);
+  }
   function absRect(el) { var r = el.getBoundingClientRect(); return { top: r.top + (window.scrollY || 0), h: r.height }; }
   function measure() {
     M.vh = window.innerHeight;

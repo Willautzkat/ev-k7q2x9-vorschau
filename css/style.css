@@ -1199,3 +1199,17 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
   .play{display:flex;flex-direction:column;justify-content:center;padding-top:7.5rem;padding-bottom:7.5rem}
 }
 
+/* ---------- 07 Braille: Die Punkte drücken sich aus der Fläche ----------
+   Erst ist die Fläche leer. Kommt sie ins Bild, baut main.js je Punkt ein Stück aus Schatten- und Kuppenbild (.bdot)
+   und lässt sie in Lesereihenfolge aufsteigen. Danach (is-done) übernehmen wieder die zwei ganzen Bilder.
+   Ohne JavaScript und bei „weniger Bewegung“ sind die Bilder sofort da. */
+.js .braille__sheet:not(.is-done) img{opacity:0}
+.bdot{position:absolute;width:3.447%;height:6.906%;margin:-1.7235% 0 0 -1.7235%;transform-style:preserve-3d;pointer-events:none}
+.bdot b{position:absolute;inset:0;background-repeat:no-repeat;background-size:2901.07% 1448.02%;background-position:var(--bx) var(--by)}
+.bdot__sh{background-image:url("../assets/img/braille-schatten.webp");opacity:0;transform:scale(.5)}
+.bdot__up{background-image:url("../assets/img/braille-punkte.webp");opacity:0;transform:translateZ(0) scale(.5)}
+.is-press .bdot__sh{opacity:1;transform:none;transition:opacity .5s var(--ease),transform .9s var(--ease-out);transition-delay:calc(var(--n)*26ms + 250ms)}
+.is-press .bdot__up{opacity:1;transform:translateZ(var(--bz,.3rem));transition:opacity .45s var(--ease),transform .9s var(--ease-out);transition-delay:calc(var(--n)*26ms + 250ms)}
+@media (max-width:40rem){.braille__sheet{--bz:.18rem}}
+@media (prefers-reduced-motion:reduce){.js .braille__sheet img{opacity:1!important}.bdot{display:none}}
+
