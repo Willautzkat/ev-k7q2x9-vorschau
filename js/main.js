@@ -273,6 +273,8 @@
       M.gScale = M.pinned ? Math.min(1, (window.innerHeight - M.gTop - 14) / M.gH) : 1;
       archGrid.style.transform = M.gScale < 0.999 ? 'scale(' + M.gScale.toFixed(4) + ')' : '';
       M.track = absRect(archTrack);
+      /* Blick von oben: so viel Scrollweg gehört der Drehung, bevor das Abtragen beginnt */
+      M.intro = M.pinned && archTop ? window.innerHeight * 0.65 : 0;
     }
     M.ready = true;
   }
@@ -377,6 +379,8 @@
   var rings = $('#rings');
   var ticking = false;
   var hoverLock = false;
+  var archTop = !reduce && !!rings && !!rings.closest && !!rings.closest('.arch--top');
+  function smooth01(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
 
   function onScroll() {
     if (ticking) return;
@@ -435,18 +439,25 @@
 
     /* Markenarchäologie: Schicht für Schicht nach innen */
     if (rings && !hoverLock) {
-      var raw = -1;
+      var raw = -1, vw = 1;
       if (M.pinned) {
-        if (archNear) raw = clamp01((M.gTop - M.gMt - (M.track.top - y)) / (M.track.h - M.gH - M.gMt) * 1.28);
+        if (archNear) {
+          var sc = M.gTop - M.gMt - (M.track.top - y), intro = M.intro || 0;
+          if (intro) vw = smooth01(0.1, 1, sc / intro);
+          raw = clamp01((sc - intro) / (M.track.h - M.gH - M.gMt - intro) * 1.28);
+        }
       } else if (M.rings) {
-        var rt = M.rings.top - y;
-        if (rt + M.rings.h > 0 && rt < vh) raw = clamp01((vh * 0.78 - (rt + M.rings.h / 2)) / (vh * 0.5));
+        var rt = M.rings.top - y, rc = rt + M.rings.h / 2;
+        if (rt + M.rings.h > 0 && rt < vh) {
+          if (archTop) { vw = smooth01(0, 1, (vh * 0.84 - rc) / (vh * 0.18)); raw = clamp01((vh * 0.64 - rc) / (vh * 0.4)); }
+          else raw = clamp01((vh * 0.78 - rc) / (vh * 0.5));
+        }
       }
       if (raw > -1) {
         /* weich von Schicht zu Schicht: an jeder Schicht kurz verweilen */
         var q = raw * 4, fl = Math.min(3, Math.floor(q)), fr = Math.min(1, q - fl);
         fr = fr * fr * fr * (fr * (fr * 6 - 15) + 10);
-        setStack(fl + fr);
+        setStack(fl + fr, vw);
       }
     }
   }
@@ -458,21 +469,40 @@
 
   /* Der Stapel folgt einem gleitenden Wert zwischen 0 und 4, nie einem Sprung */
   var pT = 4, pC = 4, pRaf = 0, pLast = 0;
+  /* Blick von oben (nur mit der Klasse arch--top am Abschnitt): vT/vC 0 = Draufsicht, 1 = Schrägsicht wie bisher */
+  var vT = 1, vC = 1, vOpen = null;
+  function viewApply() {
+    /* Löcher schließen erst langsam, zum Ende zügig, damit kein kleines Restloch stehen bleibt */
+    var cx = Math.max(0, (vC - 0.36) / 0.64), c = cx * cx * (0.4 + 0.6 * cx), ang = (45 + 42 * vC) * Math.PI / 180, st = rings.style, open = c < 1;
+    st.setProperty('--v', vC.toFixed(4));
+    st.setProperty('--h', (1 - c).toFixed(4));
+    st.setProperty('--a', smooth01(0.86, 1, c).toFixed(4));
+    st.setProperty('--z', (0.4 + 0.6 * vC).toFixed(4));
+    st.setProperty('--sx', Math.cos(ang).toFixed(4));
+    st.setProperty('--sy', Math.sin(ang).toFixed(4));
+    if (open !== vOpen) { vOpen = open; rings.classList.toggle('is-open', open); }
+  }
   function pTick(t) {
-    var k = 1 - Math.exp(-Math.min(0.05, (t - pLast) / 1000 || 0.016) * 9);
+    var dt = Math.min(0.05, (t - pLast) / 1000 || 0.016), k = 1 - Math.exp(-dt * 9);
     pLast = t;
     pC += (pT - pC) * k;
     if (Math.abs(pT - pC) < 0.0015) pC = pT;
     rings.style.setProperty('--p', pC.toFixed(4));
-    pRaf = pC !== pT ? requestAnimationFrame(pTick) : 0;
+    if (vC !== vT) {
+      vC += (vT - vC) * (1 - Math.exp(-dt * 11));
+      if (Math.abs(vT - vC) < 0.0015) vC = vT;
+      viewApply();
+    }
+    pRaf = pC !== pT || vC !== vT ? requestAnimationFrame(pTick) : 0;
     linkKick();
   }
-  function setStack(v) {
+  function setStack(v, view) {
     pT = v;
-    setLayer(Math.round(v));
+    vT = archTop && view !== undefined ? view : 1;
+    setLayer(vT < 0.995 ? -1 : Math.round(v));
     if (!rings) return;
     if (reduce) { pC = pT; rings.style.setProperty('--p', pT); return; }
-    if (!pRaf && pC !== pT) { pLast = performance.now(); pRaf = requestAnimationFrame(pTick); }
+    if (!pRaf && (pC !== pT || vC !== vT)) { pLast = performance.now(); pRaf = requestAnimationFrame(pTick); }
   }
 
   /* Bezugslinie von der obersten Platte zur aktiven Zeile */
@@ -519,13 +549,16 @@
     linkKick();
   }
 
+  /* Blick von oben: Der Abschnitt beginnt als Draufsicht, noch ohne aktive Schicht */
+  if (archTop) { pT = pC = 0; vT = vC = 0; rings.style.setProperty('--p', '0'); viewApply(); setLayer(-1); }
+
   layerEls.forEach(function (el, i) {
     /* Schichten wechseln nur beim Scrollen – oder gezielt per Klick/Tastatur auf eine Zeile */
     var pick = function () {
       if (M.pinned && M.track) {
         /* im Stand: an die Scrollstelle dieser Schicht fahren, dann stimmen Stapel und Scrollstand überein */
-        var span = M.track.h - M.gH - M.gMt;
-        var to = M.track.top - (M.gTop - M.gMt) + (i / 4) / 1.28 * span + (i ? 2 : 0);
+        var intro = M.intro || 0, span = M.track.h - M.gH - M.gMt - intro;
+        var to = M.track.top - (M.gTop - M.gMt) + intro + (i / 4) / 1.28 * span + (i || intro ? 2 : 0);
         hoverLock = false;
         if (typeof sGo === 'function') sGo(to, 4.5); else window.scrollTo({ top: to, behavior: 'smooth' });
       } else {

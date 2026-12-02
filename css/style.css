@@ -1121,3 +1121,33 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
   .hero .logos{margin-top:.75rem}
   .hero .logos__label{display:none}
 }
+
+/* ---------- 03 Markenarchäologie: Blick von oben, der sich zum Stapel dreht ----------
+   Schalter ist die Klasse arch--top am Abschnitt. Ohne sie verhält sich alles wie vorher.
+   --v 0 = senkrecht von oben, 1 = Schrägsicht. --h 1 = Teller sind Ringe (Krater), 0 = volle Teller.
+   --a blendet Objekte und Beschriftung ein, --z staucht die Abstände in der Draufsicht. Die Werte setzt main.js.
+   Ohne JavaScript und bei „weniger Bewegung“ gelten die Startwerte: der Stapel wie bisher. */
+.crater__no,.crater__dot{display:none}
+.arch--top .stackfig{--v:1;--h:0;--a:1;--z:1;--sx:.707;--sy:.707}
+.arch--top .stack{transform:translateY(calc(var(--v)*(15cqw - var(--p)*4.5cqw))) rotateX(calc(var(--v)*58deg)) rotateZ(calc(var(--v)*-42deg))}
+.arch--top .plate{--hole:calc(32cqw*(4 - var(--i))/5*var(--h));--above:calc(32cqw*(5 - var(--i))/5*var(--h));--ob:calc(clamp(0,calc(var(--p) - var(--i) + 1),1)*(1 - var(--t))*var(--a));transform:translateZ(calc((4 - var(--i))*8.5cqw*var(--z) + var(--t)*var(--t)*40cqw))}
+/* Loch im Teller: nur solange der Krater offen ist, danach ist der Teller wieder eine einfache Fläche */
+.arch--top .is-open .plate__face,.arch--top .is-open .plate__side{-webkit-mask:radial-gradient(circle at 50% 50%,transparent calc(var(--hole) - .12cqw),#000 var(--hole));mask:radial-gradient(circle at 50% 50%,transparent calc(var(--hole) - .12cqw),#000 var(--hole))}
+.arch--top .plate__face::after{opacity:calc((1 - clamp(0,calc(var(--p) - var(--i) + 1),1))*(1 - var(--h)))}
+/* Licht von links oben: Der Ring darüber wirft innen links oben eine Sichel auf die Stufe, die Lochkante rechts unten fängt Licht.
+   --sx/--sy halten die Richtung auf dem Bildschirm fest, während sich der Stapel dreht. */
+.arch--top .is-open .plate__face::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:clamp(0,calc(var(--h)*4),1);background:
+  radial-gradient(circle at calc(50% - var(--sx)*.45cqw) calc(50% - var(--sy)*.45cqw),transparent calc(var(--hole) + .12cqw),color-mix(in srgb,var(--c-white) 92%,transparent) calc(var(--hole) + .3cqw),transparent calc(var(--hole) + .85cqw)),
+  radial-gradient(circle at calc(50% + var(--sx)*.5cqw) calc(50% + var(--sy)*.5cqw),transparent calc(var(--above) - .55cqw),color-mix(in srgb,var(--c-muted) 34%,transparent) calc(var(--above) + .05cqw)),
+  radial-gradient(circle at calc(50% + var(--sx)*2.1cqw) calc(50% + var(--sy)*2.1cqw),transparent calc(var(--above) - 3.4cqw),color-mix(in srgb,var(--c-muted) 30%,transparent) calc(var(--above) + .6cqw))}
+.arch--top .is-open .plate:first-child .plate__face::before{background:radial-gradient(circle at calc(50% - var(--sx)*.45cqw) calc(50% - var(--sy)*.45cqw),transparent calc(var(--hole) + .12cqw),color-mix(in srgb,var(--c-white) 92%,transparent) calc(var(--hole) + .3cqw),transparent calc(var(--hole) + .85cqw))}
+.arch--top .plate__tag{opacity:calc(var(--o)*var(--a))}
+/* Nummern auf den Ringen und der Kern als Punkt in Akzentfarbe: nur in der Draufsicht */
+.arch--top .is-open .crater__no{display:block;position:absolute;left:50%;top:calc(50% - 32cqw*(4.5 - var(--i))/5);transform:translate(-50%,-50%) translateZ(.1cqw);font-size:1.9cqw;line-height:1;letter-spacing:.1em;color:var(--c-muted);opacity:calc(var(--h)*var(--h))}
+.arch--top .is-open .plate:nth-child(5) .crater__no{top:calc(50% - 3.5cqw)}
+.arch--top .is-open .crater__dot{display:block;position:absolute;left:50%;top:50%;width:2cqw;height:2cqw;margin:-1cqw 0 0 -1cqw;border-radius:50%;background:var(--c-accent);transform:translateZ(.1cqw);opacity:calc(var(--h)*var(--h))}
+/* Bodenschatten fällt auch von oben gesehen nach rechts unten */
+.arch--top .plate:nth-child(5) .plate__shadow{transform:rotateZ(calc((1 - var(--v))*-45deg)) translate3d(1.6cqw,3.2cqw,-2.75cqw) scale(1.05)}
+@media (min-width:64.0625rem) and (min-height:38rem){
+  .js .arch--top .arch__track::after{height:calc(var(--pin-run) + 65vh)}
+}
