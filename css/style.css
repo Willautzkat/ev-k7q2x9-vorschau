@@ -682,7 +682,7 @@ html.is-alt .hero__moss{opacity:0}
   .stats{grid-column:auto}
   .portrait{width:10rem}
   .faq__grid{grid-template-columns:1fr;gap:3rem}
-  .contact{grid-template-columns:minmax(0,1fr);padding:3rem}
+  .contact{grid-template-columns:1fr;padding:3rem}
   .contact__moss{left:auto;right:1.5rem;top:-7rem;width:min(18rem,45%)}
   .kontakt{padding-top:9rem;padding-bottom:var(--sec)}
   .footer__top{flex-direction:column}
@@ -1158,39 +1158,3 @@ html.is-gold .card__icon-gold,html[data-mat="fell"] .card__icon-alt[data-m="fell
 }
 /* Logo-Laufband ruht, solange der Hero nicht im Bild ist */
 .logos.is-off .logos__track{animation-play-state:paused}
-/* ---------- Große Bildschirme: Die ganze Seite wächst mit ----------
-   Fast alle Maße sind in rem. Ab der Größe von Sids Laptop (rund 1458 x 672) wächst die Grundschrift mit Breite und Höhe
-   des Fensters, damit die Seite auf großen Bildschirmen genauso füllt wie am Laptop. Darunter bleibt alles wie bisher.
-   Obergrenze 180 %, damit die Bilder nicht zu unscharf werden. Die Umbruchstellen (@media) rechnen weiter mit 16 px. */
-html{font-size:clamp(100%,min(1.0975vw,2.38vh),180%)}
-
-/* ---------- Jede Bildschirmgröße ---------- */
-/* Handy quer und andere sehr niedrige Fenster: Der Hero rückt zusammen, das Logo-Band entfällt dort */
-@media (min-width:40.0625rem) and (max-height:28rem){
-  .hero{padding-top:6.75rem;padding-bottom:.75rem}
-  .hero .h1{font-size:min(var(--fs-h1),12.5svh)}
-  .hero__sub{margin-top:.75rem;font-size:.875rem;line-height:1.4}
-  .hero__actions{margin-top:.875rem}
-  .hero__note{margin-top:.5rem}
-  .hero .logos{display:none}
-}
-@media (min-width:40.0625rem) and (max-height:24.5rem){.hero__note{display:none}}
-/* Handy quer bis 800 px Breite: Die Tilde steht klein rechts neben der Überschrift, darunter haben die Knöpfe Platz */
-@media (min-width:40.0625rem) and (max-width:50rem) and (max-height:28rem){
-  .hero__art{top:0;width:min(30vw,42svh)}
-  .hero__sub{max-width:24rem}
-}
-@media (max-width:40rem) and (orientation:landscape) and (max-height:28rem){
-  .hero .h1{font-size:min(var(--fs-h1),9svh)}
-  .hero__sub{margin-top:.5rem}
-  .hero__actions{flex-direction:row;flex-wrap:nowrap;margin-top:.75rem}
-  .hero__actions .btn{width:auto;flex:0 1 auto}
-  .hero__note,.hero .logos{display:none}
-}
-/* Sehr schmale Handys (bis 360 px): Knöpfe dürfen umbrechen, statt ihren Kasten zu sprengen */
-@media (max-width:22.5rem){
-  .btn{white-space:normal;text-align:left}
-}
-/* Schmaler als 320 px (z. B. Außenbildschirm eines Falt-Handys): Die ganze Seite schrumpft im Verhältnis mit */
-@media (max-width:19.99rem){html{font-size:5vw}}
-

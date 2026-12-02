@@ -1061,8 +1061,7 @@
       }
       loadNext();
       function size() {
-        /* höchstens 1800 Bildpunkte breit: Auf großen Bildschirmen wächst die Tilde mit, der Shader soll nicht mitwachsen */
-        var d = Math.min(window.devicePixelRatio || 1, 1.5, 1800 / Math.max(1, img.clientWidth));
+        var d = Math.min(window.devicePixelRatio || 1, 1.5);
         var w = Math.max(1, Math.round(img.clientWidth * d)), h = Math.max(1, Math.round(img.clientHeight * d));
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); }
       }
