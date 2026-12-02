@@ -106,12 +106,14 @@
     f.p = [];
     for (var i = 0; i < count; i++) f.p.push(seed(f, true));
   }
-  var windAcc = 0;
+  var windAcc = 0, windScrollT = -1e9;
+  window.addEventListener('scroll', function () { windScrollT = performance.now(); }, { passive: true });
   var MAT_ACCENT = { moos: '#ACBE1D', gold: '#D6A23A', fell: '#72ADE4', chrom: '#A3ADBA' };
   function windFrame(t) {
     windRaf = 0;
-    /* 30 Bilder pro Sekunde reichen für die langsamen Teilchen */
-    if (t - windAcc < 30) { windRaf = requestAnimationFrame(windFrame); return; }
+    /* 30 Bilder pro Sekunde reichen für die langsamen Teilchen.
+       Während gescrollt wird, ruhen sie: Dann muss der Browser die große Zeichenfläche nicht in jedem Bild neu übernehmen. */
+    if (t - windAcc < 30 || performance.now() - windScrollT < 140) { windRaf = requestAnimationFrame(windFrame); return; }
     windAcc = t;
     var dt = Math.min(0.08, (t - windLast) / 1000 || 0.033);
     windLast = t;

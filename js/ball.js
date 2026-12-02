@@ -520,13 +520,24 @@
   var dropped = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if ('IntersectionObserver' in window) {
+    /* Die Kugel fällt erst, wenn das Scrollen kurz ruht: So rechnet der Shader nicht, während die Seite scrollt,
+       und man sieht den Fall auch wirklich. */
+    var dropT = 0;
+    var tryDrop = function () {
+      dropT = 0;
+      if (dropped || !visible) return;
+      var r = media.getBoundingClientRect(), vh = window.innerHeight;
+      var vis = (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / (r.height || 1);
+      if (vis <= 0.35) return;
+      dropped = true;
+      if (!reduce) { b.z = 0.42; b.vz = 0; b.vx = -0.16; b.vy = 0.1; b.wx = -2; b.wy = -3; }
+      draw(); wake();
+    };
+    var dropSoon = function () { if (dropped || !visible) return; clearTimeout(dropT); dropT = setTimeout(tryDrop, 180); };
+    window.addEventListener('scroll', dropSoon, { passive: true });
     new IntersectionObserver(function (en) {
       visible = en[0].isIntersecting;
-      if (visible && !dropped && en[0].intersectionRatio > 0.35) {
-        dropped = true;
-        if (!reduce) { b.z = 0.42; b.vz = 0; b.vx = -0.16; b.vy = 0.1; b.wx = -2; b.wy = -3; }
-      }
-      if (visible) { draw(); wake(); }
+      if (visible) { draw(); wake(); dropSoon(); }
     }, { threshold: [0, 0.35, 0.6] }).observe(media);
   } else { visible = true; }
   loadSurf(matNow());
