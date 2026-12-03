@@ -1,0 +1,397 @@
+/* ==========================================================================
+   eq-valent · Unterseiten
+   Baut auf css/style.css auf (Tokens, Schrift, Knöpfe, Karten, Kopf, Fuß).
+   Hier steht nur, was die Unterseiten zusätzlich brauchen.
+   Bewegung nur über transform und opacity. Licht von links oben.
+   ========================================================================== */
+
+/* ---------- Seitenkopf ---------- */
+.phead{position:relative;padding-top:calc(var(--header-top) + var(--header-h) + clamp(2.75rem,9vh,6.5rem));padding-bottom:clamp(3.5rem,7vw,6rem);overflow:clip}
+.phead__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);align-items:end;column-gap:clamp(2rem,5vw,5rem)}
+.phead .h2{margin-top:1.75rem}
+.phead .lead{margin-top:1.875rem;max-width:38rem}
+.phead__actions{display:flex;flex-wrap:wrap;gap:.875rem;margin-top:2.5rem}
+.crumb a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--t-med) var(--ease)}
+@media (hover:hover){.crumb a:hover{background-size:100% 1px}}
+.phead__art{justify-self:end;width:100%;margin:0 -1.5rem 1rem 0;aspect-ratio:800/452;transform:rotate(-7deg);pointer-events:none}
+.phead__float{width:100%;height:100%;animation:pheadFloat 9s var(--ease-soft) infinite alternate}
+.phead__par{width:100%;height:100%;transform:translate(var(--px,0),var(--py,0));transition:transform 1.4s var(--ease-out)}
+.phead__art img{width:100%;height:100%;filter:drop-shadow(16px 26px 20px rgba(var(--c-shadow),.85))}
+@keyframes pheadFloat{from{transform:translateY(-.45rem)}to{transform:translateY(.45rem)}}
+.js .phead__art[data-reveal]{transform:rotate(-7deg) scale(.92)}
+.js .phead__art[data-reveal].is-in{transform:rotate(-7deg)}
+
+/* ---------- Abschnitts-Bausteine ---------- */
+.sec-head{max-width:46rem}
+.sec-head .lead,.sec-head .text{margin-top:1.5rem;max-width:36rem}
+.stack-lg{margin-top:clamp(3rem,6vw,5rem)}
+.cols-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.prose{max-width:40rem}
+.prose p+p{margin-top:1.125rem}
+
+/* Platzhalter für Bilder: eingelassene Fläche mit leiser Beschriftung */
+.ph{position:relative;display:grid;place-items:center;aspect-ratio:var(--ar,4/3);border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset);overflow:hidden}
+.ph__in{display:grid;justify-items:center;gap:.375rem;padding:1rem;text-align:center}
+.ph__mark{font-family:var(--ff-serif);font-style:italic;font-size:3.25rem;line-height:.7;color:var(--c-muted-dark)}
+.ph .mono{top:0}
+.ph--round{border-radius:50%}
+.section--dark .ph,.ph--dark{background:var(--c-ink-soft);box-shadow:inset 8px 10px 18px rgba(0,0,0,.6),inset -5px -5px 12px rgba(255,255,255,.05)}
+.section--dark .ph__mark,.ph--dark .ph__mark{color:var(--c-muted)}
+.ph--dark .mono{color:var(--c-muted-dark)}
+
+/* „folgt“: kleine eingelassene Marke an allem, was noch von der Agentur kommen muss */
+.todo{display:inline-flex;align-items:center;height:1.625rem;padding:0 .6875rem;border-radius:var(--r-pill);box-shadow:var(--sh-inset-sm);font-family:var(--ff-mono);font-size:.6875rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--c-muted);white-space:nowrap;vertical-align:middle}
+.section--dark .todo,.contact .todo{box-shadow:inset 2px 2px 5px rgba(0,0,0,.7),inset -1px -1px 2px rgba(255,255,255,.08);color:var(--c-muted-dark)}
+
+/* Liste „Was dazugehört“ */
+.incl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,5vw,5rem);margin-top:clamp(3rem,5vw,4.5rem)}
+.incl__item{position:relative;display:grid;grid-template-columns:3.5rem minmax(0,1fr);padding:2rem 0 2.25rem}
+.incl__item::before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:var(--c-line-strong);transform-origin:left}
+.js .incl__item::before{transform:scaleX(0);transition:transform 1.1s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js .incl__item.is-in::before{transform:scaleX(1)}
+.incl__item .mono{padding-top:.5rem}
+.incl__item .text{margin-top:.75rem;max-width:26rem}
+
+/* Eckdaten */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:clamp(3rem,5vw,4.5rem)}
+.fact{padding:1.75rem;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset)}
+.fact dd{margin-top:.875rem;font-size:var(--fs-item);line-height:1.3;font-weight:500;letter-spacing:-.02em}
+.fact .small{display:block;margin-top:.5rem}
+
+/* Band zur nächsten Seite */
+.next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2rem;padding:clamp(2rem,4vw,3.25rem);border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset);transition:box-shadow var(--t-med) var(--ease),background-color var(--t-med) var(--ease)}
+.next__title{margin-top:.875rem;font-size:var(--fs-h3);line-height:var(--lh-h3);font-weight:500;letter-spacing:var(--ls-h3)}
+.next .round{background:var(--c-ink);color:var(--c-white)}
+@media (hover:hover){.next:hover{background-color:var(--c-surface-hover)}}
+.next:active,.next.is-pressed{box-shadow:inset 10px 10px 18px rgba(var(--c-shadow),.9),inset -8px -8px 14px rgba(255,255,255,.9)}
+.next:active .round,.next.is-pressed .round{transform:scale(.92);background:var(--c-ink-press)}
+
+/* Kleine Verweise als erhabene Pillen */
+.links{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:1.75rem}
+.linkpill{display:inline-flex;align-items:center;gap:.625rem;height:2.75rem;padding:0 1.125rem;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--sh-raised-sm);font-size:var(--fs-small);font-weight:500;transition:box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.linkpill svg{width:.625rem;height:.625rem}
+@media (hover:hover){.linkpill:hover{background-color:var(--c-surface-hover)}}
+.linkpill:active,.linkpill.is-pressed{box-shadow:var(--sh-press-light);transform:translateY(1px) scale(.98)}
+
+/* ---------- Markenarchäologie: die Grabung ---------- */
+.dig{display:grid;grid-template-columns:12.5rem minmax(0,1fr);column-gap:clamp(2rem,6vw,6.5rem);margin-top:clamp(3rem,6vw,5rem)}
+.core{position:sticky;top:calc(50vh - 10.5rem);align-self:start}
+.core__list{display:grid;gap:.25rem}
+.core__s{display:flex;align-items:center;gap:1.125rem;width:100%;padding:.25rem 0;text-align:left;border-radius:1rem}
+.slab{position:relative;flex:none;width:5.25rem;height:3.1rem;transition:transform .7s var(--ease-out)}
+.slab::before{content:"";position:absolute;left:0;right:0;top:.8rem;height:2.3rem;border-radius:0 0 50% 50%/0 0 .8rem .8rem;background:linear-gradient(90deg,var(--c-plate-low),var(--c-plate-side) 78%,var(--c-plate-edge));box-shadow:5px 7px 10px rgba(var(--c-shadow),.55)}
+.slab::after{content:"";position:absolute;left:0;right:0;top:0;height:1.6rem;border-radius:50%;background:linear-gradient(135deg,var(--c-white),var(--c-plate-hi) 55%,var(--c-surface));transition:opacity .5s var(--ease)}
+.slab i{position:absolute;z-index:1;left:0;right:0;top:0;height:1.6rem;border-radius:50%;background:linear-gradient(135deg,var(--c-accent-light),var(--c-accent) 60%,var(--c-accent-press));opacity:0;transition:opacity .5s var(--ease)}
+.core__s.is-on .slab{transform:translateX(.75rem)}
+.core__s.is-on .slab i{opacity:1}
+.core__name{display:grid;gap:.125rem;font-weight:500;letter-spacing:-.01em;color:var(--c-muted);transition:color var(--t-med) var(--ease)}
+.core__s.is-on .core__name{color:var(--c-ink)}
+.dig__ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);align-items:center;column-gap:clamp(2rem,5vw,4.5rem);min-height:min(74vh,38rem);padding-block:3.5rem;border-top:1px solid var(--c-line)}
+.dig__ch:last-child{border-bottom:1px solid var(--c-line)}
+.dig__no{display:block;font-size:clamp(4.5rem,9vw,7.5rem);line-height:.9;font-weight:500;letter-spacing:-.06em;color:var(--c-surface-deep);text-shadow:-1px -1px 1px rgba(var(--c-shadow),.9),1.5px 1.5px 1px var(--c-white)}
+.dig__ch .h3{margin-top:1.25rem}
+.dig__ch .lead{margin-top:1.125rem;color:var(--c-ink)}
+.dig__q{margin-top:1.75rem;display:grid;gap:.75rem;max-width:30rem}
+.dig__q li{position:relative;padding-left:1.5rem;color:var(--c-muted)}
+.dig__q li::before{content:"";position:absolute;left:0;top:.7em;width:.5rem;height:.5rem;border-radius:50%;box-shadow:var(--sh-inset-sm);background:var(--c-surface)}
+.dig__well{position:relative;aspect-ratio:1;border-radius:50%;background:var(--c-surface);box-shadow:var(--sh-inset)}
+.dig__well::before{content:"";position:absolute;inset:11%;border-radius:50%;background:var(--c-surface);box-shadow:var(--sh-raised)}
+.dig__obj{position:absolute;left:4%;top:-12%;width:100%;height:auto;max-width:none;transform:translateY(calc(var(--pp,0)*-1.1rem))}
+.js .dig__well[data-reveal]{transform:scale(.9)}
+.js .dig__well[data-reveal].is-in{transform:none}
+.dig__objs{position:absolute;inset:0;transition:transform 1.3s var(--ease-out) .15s,opacity .9s var(--ease) .15s}
+.js .dig__well:not(.is-in) .dig__objs{transform:translateY(1.75rem) scale(.9);opacity:0}
+
+/* Zwei Richtungen */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:clamp(3rem,5vw,4.5rem)}
+
+/* Markencheck: fünf Fragen, fünf Ringe */
+.check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27rem);align-items:center;gap:clamp(2.5rem,7vw,7rem);margin-top:clamp(3rem,5vw,4.5rem)}
+.check__panel{position:relative;min-height:21rem}
+.check__q{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(1rem);transition:opacity .45s var(--ease),transform .6s var(--ease-out),visibility 0s .45s}
+.check__q.is-on{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
+.check__q .title{margin-top:1.125rem;max-width:32rem;font-size:var(--fs-quote);line-height:var(--lh-quote);letter-spacing:-.04em}
+.check__opts{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:auto;padding-top:2rem}
+.opt{display:inline-flex;align-items:center;height:3.25rem;padding:0 1.5rem;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--sh-raised-sm);font-size:var(--fs-small);font-weight:500;transition:box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+@media (hover:hover){.opt:hover{background-color:var(--c-surface-hover)}}
+.opt:active,.opt.is-pressed{box-shadow:var(--sh-press-light);transform:translateY(1px) scale(.98)}
+.check__bar{display:flex;gap:.375rem;margin-top:1.5rem}
+.check__bar i{width:1.75rem;height:.375rem;border-radius:var(--r-pill);box-shadow:var(--sh-inset-sm);background:var(--c-surface);transition:background-color var(--t-med) var(--ease)}
+.check__bar i.is-done{background:var(--c-accent);box-shadow:none}
+.check__result .text{margin-top:1rem;max-width:30rem}
+.check__result .check__opts{align-items:center}
+.wells{position:relative;aspect-ratio:1;width:100%}
+.wellr{position:absolute;border-radius:50%;background:var(--c-surface);box-shadow:var(--sh-inset);inset:calc(var(--n)*9.2%)}
+.wellr::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c-accent);opacity:var(--f,0);transition:opacity .9s var(--ease);box-shadow:inherit}
+.wellr__tag{position:absolute;z-index:1;left:50%;top:calc(4.6% / (1 - var(--n)*.184));transform:translate(-50%,-50%);font-family:var(--ff-mono);font-size:.625rem;font-weight:700;letter-spacing:.1em;color:var(--c-muted)}
+.wellr:last-child .wellr__tag{top:50%}
+
+/* ---------- Leistungen ---------- */
+.svc-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.svc-lead .lead{color:var(--c-ink)}
+
+/* ---------- Arbeiten ---------- */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,2.5rem);margin-top:clamp(3rem,5vw,4.5rem)}
+.case{display:block;padding:1rem 1rem 1.75rem;border-radius:var(--r-lg);background:var(--c-surface);box-shadow:var(--sh-raised);transition:box-shadow var(--t-med) var(--ease)}
+.case .ph{--ar:16/11;border-radius:1.5rem}
+.case__meta{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.5rem .75rem 0}
+.case .title{margin:.75rem .75rem 0}
+.case .text{margin:.625rem .75rem 0}
+.case:active,.case.is-pressed{box-shadow:var(--sh-press-light)}
+.case .ph__in{transition:transform 1.1s var(--ease-out)}
+@media (hover:hover){.case:hover .ph__in{transform:scale(1.04)}}
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:clamp(3rem,5vw,4.5rem)}
+.quote{display:flex;flex-direction:column;min-height:17rem;padding:2.25rem;border-radius:var(--r-card);background:var(--c-ink-soft)}
+.quote__mark{font-family:var(--ff-serif);font-style:italic;font-size:4rem;line-height:.6;color:var(--c-accent)}
+.quote__text{margin-top:1.25rem;font-size:var(--fs-item);line-height:1.4;font-weight:500;letter-spacing:-.02em}
+.quote__by{margin-top:auto;padding-top:1.75rem;color:var(--c-muted-dark);font-size:var(--fs-small)}
+
+/* Fallbeispiel: Vorher und Nachher zum Schieben */
+.ba{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:var(--c-surface);box-shadow:var(--sh-inset);--x:50;touch-action:pan-y;isolation:isolate}
+.ba__p{position:absolute;inset:0;display:grid;place-items:center}
+.ba__p--after{background:var(--c-ink);color:var(--c-white);clip-path:inset(0 0 0 calc(var(--x)*1%))}
+.ba__p--after .mono{color:var(--c-muted-dark)}
+.ba__lab{position:absolute;top:1.25rem;left:1.25rem}
+.ba__p--after .ba__lab{left:auto;right:1.25rem}
+.ba__hw{position:absolute;inset:0;transform:translateX(calc(var(--x)*1%));pointer-events:none}
+.ba__h{position:absolute;left:-1.75rem;top:50%;display:grid;place-items:center;width:3.5rem;height:3.5rem;margin-top:-1.75rem;border-radius:50%;background:var(--c-accent);color:var(--c-ink);box-shadow:6px 8px 14px rgba(0,0,0,.28);transition:transform var(--t-fast) var(--ease)}
+.ba__h svg{width:1.125rem;height:1.125rem}
+.ba__hw::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--c-accent)}
+.ba__range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba:has(.ba__range:active) .ba__h{transform:scale(.92)}
+.ba:has(.ba__range:focus-visible){outline:2px solid var(--c-ink);outline-offset:4px}
+.chapter{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);padding-block:clamp(2.5rem,5vw,4rem);border-top:1px solid var(--c-line)}
+.chapter .title{margin-top:1rem}
+.chapter .text{max-width:36rem}
+.chapter .ph{margin-top:2rem;--ar:16/9}
+
+/* ---------- Ablauf: große Nummer bleibt stehen, die Schritte ziehen vorbei ---------- */
+.flow{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);column-gap:clamp(2rem,7vw,7rem);margin-top:clamp(2.5rem,5vw,4rem)}
+.flow__num{position:sticky;top:calc(50vh - 7.5rem);align-self:start;height:15rem}
+.flow__n{position:absolute;left:-.04em;top:0;font-size:clamp(10rem,19vw,15.5rem);line-height:.92;font-weight:500;letter-spacing:-.07em;color:var(--c-surface-deep);text-shadow:-1.5px -1.5px 1px rgba(var(--c-shadow),.95),2px 2px 1px var(--c-white);opacity:0;transform:translateY(2rem);transition:opacity .5s var(--ease),transform .9s var(--ease-out)}
+.flow__n.is-on{opacity:1;transform:none}
+.flow__n.is-past{transform:translateY(-2rem)}
+.flow__step{display:flex;flex-direction:column;justify-content:center;min-height:min(62vh,30rem);padding-block:3rem;border-top:1px solid var(--c-line-strong)}
+.flow__step:last-child{border-bottom:1px solid var(--c-line-strong)}
+.flow__step .mono{display:none}
+.flow__step .title{font-size:var(--fs-h3);line-height:var(--lh-h3);letter-spacing:var(--ls-h3)}
+.flow__step .lead{margin-top:1.25rem;max-width:34rem}
+.flow__meta{display:flex;flex-wrap:wrap;gap:.625rem 1.5rem;margin-top:1.75rem;font-size:var(--fs-small);color:var(--c-muted)}
+.flow__meta span{display:inline-flex;align-items:center;gap:.5rem}
+.price{display:flex;flex-direction:column;min-height:16rem;padding:2.25rem;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset)}
+.price .title{margin-top:.9375rem}
+.price .text{margin-top:.875rem}
+.price__foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:1.75rem;font-weight:500}
+
+/* ---------- Für wen ---------- */
+.aud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,6vw,6rem);padding-block:clamp(3rem,6vw,5rem);border-top:1px solid var(--c-line)}
+.aud:nth-child(even) .ph{order:2}
+.aud .ph{--ar:5/4}
+.aud .h3{margin-top:1.25rem}
+.aud .text{margin-top:1.25rem;max-width:32rem}
+
+/* ---------- Über uns ---------- */
+.founder{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);align-items:center;gap:clamp(2rem,7vw,7rem)}
+.founder .portrait{width:100%}
+.founder .text{margin-top:1.5rem;max-width:36rem}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:clamp(3rem,5vw,4.5rem)}
+.member{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:center;gap:2rem;padding:2rem;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset)}
+.member .portrait{width:9rem}
+.member__name{font-size:var(--fs-title);line-height:var(--lh-title);font-weight:500;letter-spacing:var(--ls-title)}
+.member .mono{display:block;margin-top:.5rem}
+.member .text{margin-top:.875rem}
+.stats--row{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap);border-bottom:0;margin-top:clamp(3rem,5vw,4.5rem)}
+.stats--row .stat{grid-template-columns:1fr;row-gap:.5rem;border-bottom:1px solid var(--c-line-strong)}
+.stats--row .stat__num{font-size:clamp(3.5rem,7vw,6rem)}
+
+/* ---------- Kontakt ---------- */
+.reach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);align-items:start;gap:clamp(2rem,5vw,4.5rem)}
+.form{display:grid;gap:1.5rem;padding:clamp(1.75rem,4vw,3rem);border-radius:var(--r-lg);background:var(--c-surface);box-shadow:var(--sh-raised)}
+.form__row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.field{display:grid;gap:.625rem}
+.field .mono{top:0}
+.field input,.field textarea{width:100%;padding:1rem 1.25rem;border:0;border-radius:1.125rem;background:var(--c-surface);box-shadow:var(--sh-inset-sm);font:inherit;color:var(--c-ink);transition:box-shadow var(--t-fast) var(--ease)}
+.field textarea{min-height:9rem;resize:vertical}
+.field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
+.field input::placeholder,.field textarea::placeholder{color:var(--c-muted);opacity:.75}
+.picks{display:flex;flex-wrap:wrap;gap:.625rem}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:inline-flex;align-items:center;height:2.75rem;padding:0 1.25rem;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--sh-raised-sm);font-size:var(--fs-small);font-weight:500;transition:box-shadow var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.pick input:checked+span{box-shadow:var(--sh-press-light);color:var(--c-ink)}
+.pick input:checked+span::before{content:"";width:.5rem;height:.5rem;margin-right:.625rem;border-radius:50%;background:var(--c-accent)}
+.pick input:focus-visible+span{outline:2px solid var(--c-ink);outline-offset:2px}
+.form__foot{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
+.form__foot .small{max-width:22rem}
+.person--light{background:var(--c-ink);color:var(--c-white)}
+.reach__side{display:grid;gap:var(--gap)}
+.reach__list{display:grid;gap:1rem;padding:2.25rem;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset)}
+.reach__list li{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:baseline}
+
+/* ---------- Rechtstexte ---------- */
+.legal{max-width:46rem}
+.legal h2{margin-top:3rem;font-size:var(--fs-title);line-height:var(--lh-title);font-weight:500;letter-spacing:var(--ls-title)}
+.legal h2:first-child{margin-top:0}
+.legal p,.legal ul{margin-top:1rem;color:var(--c-muted)}
+.legal ul{display:grid;gap:.5rem;padding-left:1.25rem;list-style:disc}
+.legal a{text-decoration:underline;text-underline-offset:.2em}
+.legal__note{margin-bottom:3rem;padding:1.75rem;border-radius:var(--r-card);background:var(--c-surface);box-shadow:var(--sh-inset)}
+.legal__note p{margin-top:.5rem}
+
+/* Abschluss: die Kontakt-Box sitzt auf den Unterseiten etwas tiefer, damit die Tilde Platz hat */
+.kontakt--sub{padding-top:clamp(9rem,14vw,12rem)}
+
+/* ---------- Kleinere Bildschirme ---------- */
+@media (max-width:64rem){
+  .phead__in{grid-template-columns:1fr}
+  .phead__art{order:-1;justify-self:start;width:min(15rem,52%);margin:0 0 2.25rem -.25rem}
+  .dig{grid-template-columns:1fr}
+  .core{display:none}
+  .dig__ch{grid-template-columns:minmax(0,1fr) minmax(0,15rem);min-height:0}
+  .check{grid-template-columns:1fr}
+  .wells{max-width:22rem;margin-inline:auto;order:-1}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quotes,.cols-3{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .flow__num{display:none}
+  .flow__step{min-height:0}
+  .flow__step .mono{display:block;margin-bottom:1rem;font-size:var(--fs-eyebrow);font-weight:700;color:var(--c-ink)}
+  .founder{grid-template-columns:minmax(0,13rem) minmax(0,1fr)}
+  .team{grid-template-columns:1fr}
+  .reach{grid-template-columns:1fr}
+  .chapter{grid-template-columns:1fr;gap:1.25rem}
+  .svc-lead{grid-template-columns:1fr}
+}
+@media (max-width:40rem){
+  .phead{padding-top:calc(var(--header-top) + var(--header-h) + 2.25rem)}
+  .phead__art{width:9.5rem;margin-bottom:1.75rem}
+  .phead__actions .btn{width:100%;justify-content:space-between}
+  .incl,.cols-2,.duo,.cases,.aud,.founder,.form__row{grid-template-columns:1fr}
+  .incl__item{grid-template-columns:2.75rem minmax(0,1fr);padding:1.5rem 0 1.75rem}
+  .dig__ch{grid-template-columns:1fr;row-gap:2rem;padding-block:2.5rem}
+  .dig__well{width:min(15rem,70%);order:-1}
+  .facts{grid-template-columns:1fr}
+  .fact,.quote,.price,.member,.reach__list{padding:1.75rem}
+  .next{grid-template-columns:1fr;gap:1.5rem}
+  .aud:nth-child(even) .ph{order:0}
+  .aud .ph{order:-1}
+  .founder .portrait{width:11rem}
+  .member{grid-template-columns:5.5rem minmax(0,1fr);gap:1.25rem}
+  .member .portrait{width:5.5rem}
+  .stats--row{grid-template-columns:1fr}
+  .check__panel{min-height:25rem}
+  .opt{height:3rem;padding:0 1.25rem}
+  .ba{aspect-ratio:4/3}
+  .ba__h{width:3rem;height:3rem;left:-1.5rem;margin-top:-1.5rem}
+  .form__foot .btn{width:100%;justify-content:space-between}
+  .kontakt--sub{padding-top:8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .phead__float{animation:none}
+  .phead__par,.slab,.flow__n,.check__q,.dig__objs{transition:none}
+}
+
+/* Vorher/Nachher: Die Beschriftungen stehen je in ihrer Hälfte, der Griff bleibt frei */
+.ba__p--before .ph__in{margin-right:50%}
+.ba__p--after .ph__in{margin-left:50%}
+
+/* ---------- Markenarchäologie in 3D ----------
+   Neben den Kapiteln steht der echte Tellerstapel der Startseite (gerenderte Teller und Objekte) und wird Schicht für
+   Schicht abgetragen. Die Mulden mit Einzelobjekt je Kapitel gibt es nur noch dort, wo der Stapel nicht mitläuft (Tablet, Handy). */
+.dig{grid-template-columns:minmax(0,27rem) minmax(0,1fr);column-gap:clamp(2rem,5vw,5rem)}
+.core{top:calc(50vh - 12rem)}
+.core .stackfig{width:100%}
+@media (min-width:64.0625rem){
+  .dig__ch{grid-template-columns:1fr}
+  .dig__ch .dig__well{display:none}
+}
+@media (min-width:64.0625rem) and (max-height:42rem){.dig{grid-template-columns:minmax(0,22rem) minmax(0,1fr)}.core{top:calc(50vh - 9.5rem)}}
+
+/* Markencheck: Jede Antwort legt eine gerenderte Glaskugel in ihre Mulde (ganz, klein oder gar nicht) */
+.marbles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.25rem 1rem;width:100%}
+.marble{grid-column:span 2;position:relative;aspect-ratio:1;border-radius:50%;background:var(--c-surface);box-shadow:var(--sh-inset)}
+.marble:nth-child(4){grid-column:2/span 2}
+.marble::before{content:"";position:absolute;inset:13%;border-radius:50%;background:var(--c-surface);box-shadow:var(--sh-raised-sm)}
+.marble .mono{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity .3s var(--ease)}
+.marble__ball{position:absolute;left:0;top:-7%;width:100%;height:auto;max-width:none;opacity:0;transform:translateY(-2.5rem) scale(.92);transform-origin:46% 62%;transition:opacity .3s var(--ease),transform .2s var(--ease)}
+.marble.is-full .marble__ball,.marble.is-half .marble__ball{opacity:1;transition:opacity .35s var(--ease),transform 1s cubic-bezier(.3,1.35,.5,1)}
+.marble.is-full .marble__ball{transform:none}
+.marble.is-half .marble__ball{transform:scale(.6)}
+.marble.is-full .mono,.marble.is-half .mono{opacity:0}
+@media (max-width:64rem){.marbles{max-width:24rem;margin-inline:auto;order:-1}}
+@media (prefers-reduced-motion:reduce){.marble__ball{transition:none!important}}
+/* Der Stapel nutzt nur die Mitte seiner Fläche: größer ziehen, damit er neben dem Text Gewicht hat */
+.core .stackfig{width:150%;margin:-18% 0 0 -30%}
+
+/* ---------- Gerenderte 3D-Objekte je Unterseite ----------
+   Haus (Leistungen), Stufen (Ablauf), Chromkugel (Arbeiten), drei Kugeln (Über uns), drei Formen (Für wen).
+   In Blender gerendert wie die Objekte der Teller: gleiche Kamera, gleiches Licht von links oben, Schatten nach rechts unten.
+   Jedes sitzt in einer eingelassenen Mulde neben der Überschrift und steigt beim Einblenden auf. */
+.figwell{flex:none;width:19rem;max-width:100%}
+.figwell__obj{position:absolute;left:-12%;top:-15%;width:115%;height:auto;max-width:none}
+.sec-head:has(.figwell){max-width:none;display:grid;grid-template-columns:minmax(0,46rem) 19rem;justify-content:space-between;align-items:center;column-gap:2rem}
+.sec-head:has(.figwell)>*{grid-column:1}
+.sec-head:has(.figwell)>.figwell{grid-column:2;grid-row:1/span 4;align-self:center}
+.head-split:has(.figwell){align-items:center}
+.head-split__lead{margin-top:1.5rem;max-width:34rem}
+@media (max-width:64rem){
+  .sec-head:has(.figwell){display:flex;flex-direction:column;align-items:flex-start}
+  .figwell{width:min(15rem,62%);order:-1;margin-bottom:2rem}
+  .head-split:has(.figwell) .figwell{order:-1;margin-bottom:0}
+}
+
+/* ---------- Drehteller (ersetzt die Mulde mit Kreis) ----------
+   Jedes Objekt liegt auf einer gerenderten, glatten Scheibe und ist aus mehreren Winkeln gerendert.
+   Das Bild ist ein Streifen aller Winkel. Zwei Ebenen zeigen zwei benachbarte Winkel und blenden ineinander,
+   so dreht sich das Objekt weich: einmal beim Erscheinen, danach ein paar Grad mit dem Scrollen.
+   Bewegt werden nur transform und opacity. */
+.spin{position:relative;flex:none;width:25rem;max-width:100%;aspect-ratio:1;margin:-3.5rem -1.5rem -3rem 0;pointer-events:none}
+.spin__f{position:absolute;inset:0;overflow:hidden}
+.spin__f--b{opacity:var(--o,0)}
+.spin__s{display:block;height:100%;width:calc(var(--n)*100%);max-width:none;transform:translateX(calc(var(--k,6)*-100%/var(--n)))}
+.spin__f--b .spin__s{transform:translateX(calc(var(--k2,6)*-100%/var(--n)))}
+.sec-head:has(.spin){max-width:none;display:grid;grid-template-columns:minmax(0,46rem) 25rem;justify-content:space-between;align-items:center;column-gap:1rem}
+.sec-head:has(.spin)>*{grid-column:1}
+.sec-head:has(.spin)>.spin{grid-column:2;grid-row:1/span 4;align-self:center}
+.head-split:has(.spin){align-items:center}
+@media (max-width:64rem){
+  .sec-head:has(.spin){display:flex;flex-direction:column;align-items:flex-start}
+  .spin{width:min(19rem,86%);order:-1;margin:-2rem 0 -.5rem -1.25rem}
+}
+/* Kapitel der Markenarchäologie am Tablet und Handy: Objekte ohne Kreis, sie bringen ihren Schatten mit */
+.dig__ch .dig__well{background:none;box-shadow:none}
+.dig__ch .dig__well::before{content:none}
+/* Markencheck: fünf gerenderte Schälchen. Jede Antwort blendet die passende Fassung ein (leer, kleine Kugel, große Kugel) */
+.marble{background:none;box-shadow:none;border-radius:0;margin:-12% -8%}
+.marble::before{content:none}
+.marble__i{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s var(--ease),transform .9s cubic-bezier(.3,1.3,.5,1)}
+.marble__i--leer{opacity:1}
+.marble__i--halb,.marble__i--voll{transform:translateY(-.5rem)}
+.marble.is-half .marble__i--halb,.marble.is-full .marble__i--voll{opacity:1;transform:none}
+.marble.is-half .marble__i--leer,.marble.is-full .marble__i--leer{opacity:0;transition-delay:.25s}
+@media (min-width:64.0625rem){.marbles{gap:0}.marble{margin:-16% -14%}}
+
+/* ---------- Ein Hero je Seite ----------
+   Im Seitenkopf steht das 3D-Objekt der Seite (wo es eines gibt) an der Stelle der Tilde. Direkt danach beginnt der Inhalt,
+   ohne zweite große Überschrift. */
+.phead__in{align-items:center}
+.phead .spin{justify-self:end;width:30rem;margin:-4.5rem -2.5rem -5.5rem 0}
+.phead + .section > .wrap > :first-child{margin-top:0}
+.phead + .section > .wrap > .lead:first-child + *{margin-top:clamp(2.5rem,4vw,3.5rem)}
+.phead + .section .aud:first-child{border-top:0;padding-top:0}
+.phead + .section .dig__ch:first-child,.phead + .section .flow__step:first-child{border-top:0}
+@media (max-width:64rem){
+  .phead .spin{order:-1;justify-self:start;width:min(19rem,70%);margin:-2.5rem 0 0 -1.5rem}
+}
+@media (max-width:40rem){
+  .phead .spin{width:15rem;margin:-2.25rem 0 -.25rem -1.5rem}
+}
+@media (min-width:64.0625rem){.phead .spin{width:36rem;margin:-7rem -4rem -8rem -4rem}}
+/* Niedrige Fenster: Der Seitenkopf rückt zusammen, damit auch die Knöpfe ohne Scrollen im Bild sind */
+@media (min-width:64.0625rem) and (max-height:46rem){
+  .phead{padding-top:calc(var(--header-top) + var(--header-h) + 1.75rem);padding-bottom:3rem}
+  .phead .h2{margin-top:1.25rem}
+  .phead .lead{margin-top:1.25rem}
+  .phead__actions{margin-top:1.75rem}
+}

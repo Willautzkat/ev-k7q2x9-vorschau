@@ -698,6 +698,9 @@
     var art = $('#hero-art'), alt = $('.hero__alt');
     if (!art || !alt) return;
     doc.setAttribute('data-mat', 'moos');
+    /* Die Unterseiten übernehmen das Material, das hier zuletzt gewählt wurde (sonst Moos) */
+    function remember(m) { try { sessionStorage.setItem('eqv-mat', m); } catch (e) {} }
+    remember('moos');
     art.removeAttribute('aria-hidden');
     art.setAttribute('role', 'button');
     art.setAttribute('tabindex', '0');
@@ -716,6 +719,7 @@
       var prev = heroMat.cur, m = pick();
       heroMat.cur = m;
       doc.setAttribute('data-mat', m);
+      remember(m);
       doc.classList.toggle('is-gold', m === 'gold');
       doc.classList.toggle('is-alt', m !== 'moos');
       art.setAttribute('aria-label', 'Material der Tilde wechseln. Aktuell: ' + MAT_NAME[m]);
@@ -1247,7 +1251,7 @@
   })();
 
   /* ---------- Buttons: sichtbarer Druck auch bei Touch und Tastatur ---------- */
-  var PRESS = '.btn,.header__cta,.nav__link,.round,.card,.faq__q,.burger,.tag,.chip';
+  var PRESS = '.btn,.header__cta,.nav__link,.round,.card,.faq__q,.burger,.tag,.chip,.svc-pill';
   var pressed = null, pressedAt = 0;
   function press(el) {
     if (!el) return;
