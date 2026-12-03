@@ -1270,3 +1270,13 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
   .svc-pill__icon{width:2.75rem;height:2.75rem}
   .svc-more .btn{width:100%;justify-content:space-between}
 }
+
+/* ---------- Icons unter Glas ----------
+   Gerenderte 3D-Icons unter einer flachen Glasscheibe (Bildstreifen aus 13 Kippwinkeln, js/icons.js).
+   Ersetzt in den Leistungs-Knöpfen und -Karten den Farbverlauf mit aufgelegtem Glasbild. */
+.gicon{background:none!important;overflow:hidden;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(var(--c-shadow),.35)}
+.gicon::before{content:none!important}
+.gicon .spin__f{position:absolute;inset:0;overflow:hidden;border-radius:50%}
+.gicon .spin__f--b{opacity:var(--o,0)}
+.gicon .spin__s{display:block;height:100%;width:calc(var(--n)*100%);max-width:none;transform:translateX(calc(var(--k,6)*-100%/var(--n)))}
+.gicon .spin__f--b .spin__s{transform:translateX(calc(var(--k2,6)*-100%/var(--n)))}

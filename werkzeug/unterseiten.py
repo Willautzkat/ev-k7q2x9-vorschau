@@ -255,6 +255,7 @@ if(m!=='moos')d.classList.add('is-alt');if(m==='gold')d.classList.add('is-gold')
 var l=document.querySelectorAll('img[data-ms]');for(var i=0;i<l.length;i++){l[i].removeAttribute('srcset');l[i].src=l[i].getAttribute('data-ms').replace('{m}',m).replace('{-m}','-'+m)}})()
 </script>
 <script src="js/sub.js" defer></script>
+<script src="js/icons.js" defer></script>
 </body>
 </html>
 ''' % (title, desc, SPRITE, header(cur), body.strip(), end, footer())
@@ -440,15 +441,26 @@ CARDS = [
 ]
 
 
+GICON = {'markenidentitaet': 'identitaet', 'design-print': 'print', 'websites': 'web', 'sichtbarkeit': 'sicht', 'betreuung': 'betreuung'}
+
+
+def gicon(cls, key):
+    """Icon als gerenderter 3D-Körper unter Glas: Bildstreifen aus 13 Kippwinkeln, js/icons.js kippt es beim Scrollen."""
+    img = ('<img class="spin__s" src="assets/img/icon-%s-moos.webp" data-ms="assets/img/icon-%s-{m}.webp" width="%d" height="144" alt="" loading="lazy" decoding="async">'
+           % (key, key, 144 * SPIN_N))
+    return ('<span class="%s gicon" data-spin="%d" style="--n:%d" aria-hidden="true"><span class="spin__f">%s</span><span class="spin__f spin__f--b">%s</span></span>'
+            % (cls, SPIN_N, SPIN_N, img, img))
+
+
 def card(key, no, title, text, tall=False, i=0):
     return '''
       <a class="card%s" href="%s.html" data-reveal style="--i:%d">
         <span class="mono">%s</span>
-        <span class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">%s</svg></span>
+        %s
         <h3 class="title">%s</h3>
         <p class="text">%s</p>
         <span class="card__foot">Mehr erfahren<span class="arrow">%s</span></span>
-      </a>''' % (' card--tall' if tall else '', key, i, no, ICONS[key], title, text, ARROW)
+      </a>''' % (' card--tall' if tall else '', key, i, no, gicon('card__icon', GICON[key]), title, text, ARROW)
 
 
 def leistungen():

@@ -700,6 +700,14 @@
     doc.setAttribute('data-mat', 'moos');
     /* Die Unterseiten übernehmen das Material, das hier zuletzt gewählt wurde (sonst Moos) */
     function remember(m) { try { sessionStorage.setItem('eqv-mat', m); } catch (e) {} }
+    /* Icons unter Glas (Abschnitt Leistungen): Bildstreifen des neuen Materials erst laden, dann tauschen */
+    function iconMat(m) {
+      $$('.gicon').forEach(function (el) {
+        var src = 'assets/img/icon-' + el.getAttribute('data-icon') + '-' + m + '.webp', pre = new Image();
+        pre.onload = function () { if (heroMat.cur === m) $$('img', el).forEach(function (i) { i.src = src; }); };
+        pre.src = src;
+      });
+    }
     remember('moos');
     art.removeAttribute('aria-hidden');
     art.setAttribute('role', 'button');
@@ -720,6 +728,7 @@
       heroMat.cur = m;
       doc.setAttribute('data-mat', m);
       remember(m);
+      iconMat(m);
       doc.classList.toggle('is-gold', m === 'gold');
       doc.classList.toggle('is-alt', m !== 'moos');
       art.setAttribute('aria-label', 'Material der Tilde wechseln. Aktuell: ' + MAT_NAME[m]);
