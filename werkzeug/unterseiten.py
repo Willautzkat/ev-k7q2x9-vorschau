@@ -267,17 +267,33 @@ var l=document.querySelectorAll('img[data-ms]');for(var i=0;i<l.length;i++){l[i]
 # =============================================================================
 # Markenarchäologie
 # =============================================================================
+# Je Schicht: Nummer, Name, Bild, Kurzsatz, Fragen, „Darum geht es“, „Dazu gehört“, „Das nimmst du mit“
 LAYERS = [
     ('01', 'Auftritt', 'obj-auftritt', 'Was man sieht: Logo, Website, Räume, Sprache.',
-     ['Was sieht jemand, der dich zum ersten Mal sucht?', 'Passt alles zusammen, vom Türschild bis zur E-Mail?', 'Was davon würdest du heute genauso wieder machen?']),
+     ['Was sieht jemand, der dich zum ersten Mal sucht?', 'Passt alles zusammen, vom Türschild bis zur E-Mail?', 'Was davon würdest du heute genauso wieder machen?'],
+     'Der Auftritt ist alles, was man von außen wahrnimmt, bevor ein Wort gewechselt wird. Hier beginnt jede Grabung, weil er zeigt, was dein Unternehmen heute über sich erzählt.',
+     ['Logo und Farben', 'Website und Profile', 'Räume und Schilder', 'Drucksachen', 'Texte und Tonfall'],
+     'Ein klares Bild davon, was heute da ist und wie gut es zusammenpasst.'),
     ('02', 'Wahrnehmung', 'obj-wahrnehmung', 'Was ankommt: wie Kunden, Patientinnen und Mandanten dich erleben.',
-     ['Mit welchen Worten empfehlen dich andere weiter?', 'Was überrascht neue Kunden nach dem ersten Termin?', 'Wo weicht dein Selbstbild von dem der anderen ab?']),
+     ['Mit welchen Worten empfehlen dich andere weiter?', 'Was überrascht neue Kunden nach dem ersten Termin?', 'Wo weicht dein Selbstbild von dem der anderen ab?'],
+     'Was ankommt, ist nicht immer das, was gesendet wurde. Wir legen dein Selbstbild neben das Bild, das andere von dir haben, und sehen uns an, wo beide auseinandergehen.',
+     ['Bewertungen und Empfehlungen', 'Stimmen von Kunden', 'Der Blick des Teams', 'Der Blick von Bewerbern', 'Vergleich mit dem Wettbewerb'],
+     'Du weißt, wofür man dich heute hält, und wo dein eigenes Bild davon abweicht.'),
     ('03', 'Haltung', 'obj-haltung', 'Wie du handelst: Arbeitsweise, Ton, Entscheidungen.',
-     ['Was machst du bewusst anders als die anderen?', 'Wie klingt dein Unternehmen, wenn es schwierig wird?', 'Welche Aufträge lehnst du ab?']),
+     ['Was machst du bewusst anders als die anderen?', 'Wie klingt dein Unternehmen, wenn es schwierig wird?', 'Welche Aufträge lehnst du ab?'],
+     'Haltung zeigt sich im Alltag: wie du arbeitest, wie du sprichst und wie du entscheidest. Sie macht aus einem Angebot etwas, das man wiedererkennt.',
+     ['Arbeitsweise', 'Tonfall', 'Umgang mit Kunden', 'Umgang im Team', 'Entscheidungen'],
+     'Sätze, die beschreiben, wie ihr auftretet und wie ihr klingt.'),
     ('04', 'Werte', 'obj-werte', 'Woran du glaubst – auch wenn es unbequem wird.',
-     ['Welche Überzeugung kostet dich manchmal Geld?', 'Woran erkennt dein Team eine gute Entscheidung?', 'Was soll in zehn Jahren noch genauso gelten?']),
+     ['Welche Überzeugung kostet dich manchmal Geld?', 'Woran erkennt dein Team eine gute Entscheidung?', 'Was soll in zehn Jahren noch genauso gelten?'],
+     'Werte sind das, woran du festhältst, auch wenn es unbequem wird. Wir suchen die wenigen, die im Alltag wirklich gelten, und lassen die schönen Worte weg.',
+     ['Überzeugungen', 'Ansprüche an die eigene Arbeit', 'Versprechen an Kunden', 'Klare Grenzen'],
+     'Wenige Werte, nach denen ihr tatsächlich entscheidet.'),
     ('05', 'Kern', 'obj-kern', 'Warum es dich gibt. Der eine Gedanke, der alles andere erklärt.',
-     ['Was würde fehlen, wenn es dein Unternehmen nicht gäbe?', 'Welcher Satz erklärt alles, was du tust?', 'Woran soll man dich in einem Wort erkennen?']),
+     ['Was würde fehlen, wenn es dein Unternehmen nicht gäbe?', 'Welcher Satz erklärt alles, was du tust?', 'Woran soll man dich in einem Wort erkennen?'],
+     'Der Kern ist der eine Gedanke, der alle Schichten darüber erklärt. Ist er gefunden, werden viele Entscheidungen leichter, vom Logo bis zur Stellenanzeige.',
+     ['Daseinsgrund', 'Antrieb', 'Der eine Satz'],
+     'Ein Satz, der sagt, warum es dein Unternehmen gibt.'),
 ]
 
 
@@ -290,20 +306,33 @@ def markenarchaeologie():
     mat = 'moos'
     core = ''
     chapters = ''
-    for n, (no, name, img, desc, qs) in enumerate(LAYERS):
+    for n, (no, name, img, desc, qs, why, parts, take) in enumerate(LAYERS):
         if img == 'obj-kern':
             img = kern_imgs(mat)
-        lis = ''.join('<li>%s</li>' % q for q in qs)
+        lis = ''.join('<li><span class="mono" aria-hidden="true">%02d</span>%s</li>' % (k + 1, q) for k, q in enumerate(qs))
+        tags = ''.join('<li class="tagl">%s</li>' % t for t in parts)
         chapters += '''
         <article class="dig__ch" id="schicht-%s">
           <div>
             <span class="dig__no" aria-hidden="true" data-reveal="fade">%s</span>
             <h3 class="h3" data-reveal>%s</h3>
             <p class="lead" data-reveal style="--i:1">%s</p>
-            <ul class="dig__q" data-reveal style="--i:2">%s</ul>
+            <p class="text dig__why" data-reveal style="--i:2">%s</p>
+            <div class="dig__blk" data-reveal style="--i:2">
+              <p class="mono dig__lab">Dazu gehört</p>
+              <ul class="taglist">%s</ul>
+            </div>
+            <div class="dig__blk" data-reveal style="--i:3">
+              <p class="mono dig__lab">Das fragen wir</p>
+              <ol class="dig__q">%s</ol>
+            </div>
+            <div class="dig__take" data-reveal style="--i:3">
+              <img class="dig__find" src="assets/img/mulde-voll-moos.webp" data-ms="assets/img/mulde-voll-{m}.webp" width="440" height="440" alt="" loading="lazy" decoding="async">
+              <p><span class="mono">Das nimmst du mit</span>%s</p>
+            </div>
           </div>
           <div class="dig__well" data-reveal="scale" aria-hidden="true"><div class="dig__objs"><img class="dig__obj" src="assets/img/%s.webp"%s width="440" height="440" alt="" loading="lazy" decoding="async"></div></div>
-        </article>''' % (no, no, name, desc, lis, img, ' data-ms="assets/img/obj-kern{-m}.webp"' if img == 'obj-kern' else '')
+        </article>''' % (no, no, name, desc, why, tags, lis, take, img, ' data-ms="assets/img/obj-kern{-m}.webp"' if img == 'obj-kern' else '')
 
     questions = [
         ('Auftritt', 'Erkennt man dein Unternehmen überall sofort wieder – auf der Website, auf Papier und vor Ort?'),
@@ -353,6 +382,42 @@ def markenarchaeologie():
 <section class="section section--dark">
   <div class="wrap">
     <div class="sec-head">
+      <p class="mono eyebrow" data-reveal>Die Werkzeuge</p>
+      <h2 class="h2" data-reveal style="--i:1">So graben <br>wir <em class="serif">uns</em> vor.</h2>
+      <p class="lead" data-reveal style="--i:2">Wir hören zu, bis wir verstehen. Dafür nutzen wir fünf Wege, die sich ergänzen.</p>
+    </div>
+    <div class="tools">
+      <article class="inset inset--dark tool" data-reveal style="--i:0"><span class="tool__no" aria-hidden="true">01</span><h3 class="title">Gespräche</h3><p class="text">Wir sprechen mit dir und mit den Menschen, die dein Unternehmen prägen.</p></article>
+      <article class="inset inset--dark tool" data-reveal style="--i:1"><span class="tool__no" aria-hidden="true">02</span><h3 class="title">Workshops</h3><p class="text">Gemeinsam mit deinem Team arbeiten wir heraus, was euch ausmacht.</p></article>
+      <article class="inset inset--dark tool" data-reveal style="--i:2"><span class="tool__no" aria-hidden="true">03</span><h3 class="title">Markenaudit</h3><p class="text">Wir sehen uns alles an, was es von deiner Marke schon gibt, und prüfen, wie gut es zusammenpasst.</p></article>
+      <article class="inset inset--dark tool" data-reveal style="--i:0"><span class="tool__no" aria-hidden="true">04</span><h3 class="title">Wettbewerb</h3><p class="text">Wir schauen, wie andere in deinem Feld auftreten und wo dein Platz ist.</p></article>
+      <article class="inset inset--dark tool" data-reveal style="--i:1"><span class="tool__no" aria-hidden="true">05</span><h3 class="title">Zielgruppen</h3><p class="text">Wir klären, wen du erreichen willst und was diese Menschen brauchen.</p></article>
+      <article class="inset inset--dark tool" data-reveal style="--i:2"><span class="tool__no" aria-hidden="true">+ <span class="todo">folgt</span></span><h3 class="title">Umfang und Dauer</h3><p class="text">Wie viele Gespräche und Workshops üblich sind und wie lange eine Grabung dauert, ergänzt die Agentur.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="mono eyebrow" data-reveal>Der richtige Moment</p>
+      <h2 class="h2" data-reveal style="--i:1">Wann sich die <br>Grabung <em class="serif">lohnt</em>.</h2>
+      <p class="lead" data-reveal style="--i:2">Immer dann, wenn etwas Neues beginnt und dein Auftritt mitwachsen soll.</p>
+    </div>
+    <ol class="incl when">
+      <li class="incl__item" data-reveal><span class="when__no" aria-hidden="true">01</span><div><h3 class="title">Du gründest oder startest neu.</h3><p class="text">Von Anfang an klar sein, wofür du stehst, statt später nachzubessern.</p></div></li>
+      <li class="incl__item" data-reveal style="--i:1"><span class="when__no" aria-hidden="true">02</span><div><h3 class="title">Dein Unternehmen wächst.</h3><p class="text">Neue Standorte, neue Angebote, neue Kolleginnen und Kollegen: Alle sollen dieselbe Marke weitertragen.</p></div></li>
+      <li class="incl__item" data-reveal><span class="when__no" aria-hidden="true">03</span><div><h3 class="title">Eine Übergabe steht an.</h3><p class="text">Was das Unternehmen ausmacht, soll bleiben, auch wenn die Leitung wechselt.</p></div></li>
+      <li class="incl__item" data-reveal style="--i:1"><span class="when__no" aria-hidden="true">04</span><div><h3 class="title">Du planst einen neuen Auftritt.</h3><p class="text">Bevor Logo oder Website neu entstehen, lohnt der Blick darunter.</p></div></li>
+      <li class="incl__item" data-reveal><span class="when__no" aria-hidden="true">05</span><div><h3 class="title">Du suchst gute Leute.</h3><p class="text">Wer weiß, wofür er steht, zieht Menschen an, die dazu passen.</p></div></li>
+      <li class="incl__item" data-reveal style="--i:1"><span class="when__no" aria-hidden="true">06</span><div><h3 class="title">Dein Auftritt passt nicht mehr.</h3><p class="text">Du bist weiter, als man dir ansieht. Die Grabung zeigt, was sichtbar werden soll.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="wrap">
+    <div class="sec-head">
       <p class="mono eyebrow" data-reveal>Hin und zurück</p>
       <h2 class="h2" data-reveal style="--i:1">Erst nach innen. <br>Dann nach <em class="serif">außen</em>.</h2>
     </div>
@@ -386,6 +451,11 @@ def markenarchaeologie():
       <li class="incl__item" data-reveal><span class="mono">03</span><div><h3 class="title">Deine Strategie</h3><p class="text">Der Plan, welche Schritte folgen und in welcher Reihenfolge.</p></div></li>
       <li class="incl__item" data-reveal style="--i:1"><span class="mono">04</span><div><h3 class="title">Umfang und Format %s</h3><p class="text">Wie die Ergebnisse übergeben werden und wie lange die Grabung dauert, ergänzt die Agentur.</p></div></li>
     </ol>
+    <div class="cols-3 stack-lg">
+      <article class="price" data-reveal><p class="mono">Danach</p><h3 class="title">Entscheidungen fallen leichter.</h3><p class="text">Ob Anzeige, Stellenprofil oder neues Angebot: Du hast einen Maßstab, an dem du prüfen kannst, was zu dir passt.</p></article>
+      <article class="price" data-reveal style="--i:1"><p class="mono">Danach</p><h3 class="title">Alle sprechen dieselbe Sprache.</h3><p class="text">Dein Team weiß, wofür ihr steht, und kann es in eigenen Worten sagen.</p></article>
+      <article class="price" data-reveal style="--i:2"><p class="mono">Danach</p><h3 class="title">Der Auftritt hält, was er verspricht.</h3><p class="text">Alles, was wir danach gestalten, baut auf demselben Kern auf.</p></article>
+    </div>
   </div>
 </section>
 
