@@ -1275,7 +1275,14 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
    Gerenderte 3D-Icons unter einer flachen Glasscheibe (Bildstreifen aus 13 Kippwinkeln, js/icons.js).
    Ersetzt in den Leistungs-Knöpfen und -Karten den Farbverlauf mit aufgelegtem Glasbild. */
 .gicon{background:none!important;overflow:hidden;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(var(--c-shadow),.35)}
-.gicon::before{content:none!important}
+/* Eingedrückt: Der Knopf sinkt unter die Fläche. Das Licht kommt von links oben, also wirft die Kante links oben ihren
+   Schatten auf das Glas. Beschattet wird nur das farbige Glas, nicht das helle Icon darin: Die Schattenebene wird
+   „eingebrannt“ (color-burn), dabei bleibt Weiß weiß und die Glasfarbe wird tiefer. Dazu ein schmaler Schatten direkt
+   an der Kante, der den Glanz am Rand dämpft und die Mitte nicht erreicht. Nur die Deckkraft der Ebene wechselt. */
+.gicon{isolation:isolate;--press-dir:135deg;--press-x:.3rem;--press-y:.3rem}
+.gicon::before{content:""!important;position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;opacity:0;transition:opacity var(--t-press) var(--ease);mix-blend-mode:color-burn;background:linear-gradient(var(--press-dir),color-mix(in srgb,var(--c-ink) 30%,var(--c-white)),color-mix(in srgb,var(--c-ink) 12%,var(--c-white)) 42%,var(--c-white) 76%)!important;box-shadow:inset var(--press-x) var(--press-y) .45rem color-mix(in srgb,var(--c-ink) 30%,var(--c-white))}
+.card .gicon{--press-dir:172deg;--press-x:.05rem;--press-y:.38rem}
+.svc-pill:active .gicon::before,.svc-pill.is-pressed .gicon::before,.card:active .gicon::before,.card.is-pressed .gicon::before{opacity:1}
 .gicon .spin__f{position:absolute;inset:0;overflow:hidden;border-radius:50%}
 .gicon .spin__f--b{opacity:var(--o,0)}
 .gicon .spin__s{display:block;height:100%;width:calc(var(--n)*100%);max-width:none;transform:translateX(calc(var(--k,6)*-100%/var(--n)))}
