@@ -32,6 +32,9 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     revealEls.forEach(function (el) { io.observe(el); });
+    /* Der Hero ist beim Laden immer ganz im Bild: Alles darin blendet sofort ein. Sonst blieb die unterste Zeile unsichtbar,
+       wenn sie im unteren Rand des Fensters lag (die Beobachtung lässt dort 8 % aus). */
+    $$('#top [data-reveal]').forEach(function (el) { el.classList.add('is-in'); io.unobserve(el); });
   }
 
   /* ---------- Zahlen hochzählen ---------- */
@@ -1193,7 +1196,8 @@
         lastNow = now;
         if (running) rp = Math.min(1, rp + dt / dur * (heroMat.fast ? 3.5 : 1));
         /* Touch-Geräte immer, sonst nur während gescrollt wird: jedes zweite Bild reicht für den Wind */
-        if (!finePointer || (scrolling() && !running)) { skip = !skip; if (skip) return; }
+        /* Festes Chrom steht still: ohne Mausbewegung wandert nur das Licht ganz langsam, dafür reicht jedes zweite Bild */
+        if (!finePointer || (scrolling() && !running) || (FIX_MAT === 'chrom' && !running && now - mAt > 5000)) { skip = !skip; if (skip) return; }
         gl.uniform1f(uT, (now - t0) / 1000);
         var uNow = 0;
         if (running) {

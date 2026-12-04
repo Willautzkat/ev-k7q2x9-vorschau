@@ -10,6 +10,11 @@
   var g = JSON.parse(el.getAttribute('data-geo')), n = g.parts.length;
   var f = el.querySelectorAll('.bau__f'), p = el.querySelectorAll('.bau__p');
   var fa = f[0].firstChild, fb = f[1], fbi = f[1].firstChild, pa = p[0], pb = p[1];
+  /* Handy und Tablet: die halb so großen Bilder reichen (rund ein Drittel der Datenmenge, ein Viertel des Bildspeichers).
+     Die Bilder laden ohnehin erst, wenn der Abschnitt näher kommt, hier wird nur vorher die Adresse getauscht. */
+  if (window.matchMedia('(max-width:64rem)').matches) Array.prototype.forEach.call(el.querySelectorAll('img'), function (i) {
+    var u = i.getAttribute('src'); if (u.indexOf('-klein') < 0) i.setAttribute('src', u.replace('.webp', '-klein.webp'));
+  });
   var cur = 0, target = 0, kNow = -1, run = false, last = 0;
   function frame(img, k) { img.style.transform = 'translate(' + (-(k % 4) * 25) + '%,' + (-Math.floor(k / 4) * 50) + '%)'; }
   function part(box, e) {

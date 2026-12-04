@@ -1405,4 +1405,43 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
   .uc__stat{padding:1.5rem 0}
   .uc__stat + .uc__stat{padding-left:0;border-left:0;border-top:1px solid var(--c-line)}
   .uc__team{justify-content:flex-start}
+  .uc__team-l{flex-basis:100%}
 }
+
+/* =====================================================================================================
+   Größen-Durchgang (04.12.2026): Hero mit Luft auf jedem Gerät, Handy quer, große Bildschirme.
+   Jeder der drei Blöcke steht für sich und lässt sich einzeln herausnehmen.
+   ===================================================================================================== */
+
+/* ---------- 1 · Hero am Desktop: Luft unter dem Menü ----------
+   Vorher saß die Tilde in niedrigen Fenstern (Laptop, rund 670 px Höhe) direkt am Menübalken und die letzte Zeile am unteren Rand.
+   Der Abstand oben ist jetzt Menühöhe plus ein Stück, die Tilde etwas kleiner: oben und unten bleibt Luft. */
+@media (min-width:40.0625rem){
+  .hero.hero--mid{padding-top:calc(6.25rem + 2.5svh);padding-bottom:max(1.25rem,3svh)}
+  .hero.hero--mid .hero__art{width:min(86vw,54svh,46rem)}
+  .hero.hero--mid .hero__sub{max-width:40rem}
+}
+@media (min-width:40.0625rem) and (max-height:50rem){.hero.hero--mid .hero__art{width:min(86vw,52svh,46rem);margin-bottom:min(2.25rem,3.4svh)}.hero.hero--mid .h1{font-size:min(calc(var(--fs-h1)*.8),8svh)}}
+@media (min-width:40.0625rem) and (max-height:40rem){.hero.hero--mid .hero__art{width:min(86vw,48svh,46rem)}}
+
+/* ---------- 2 · Handy quer und sehr niedrige Fenster: Tilde links, Text rechts ----------
+   Bis 30rem Höhe passt der gestapelte Hero nicht ins Bild. Dann stehen Tilde und Text nebeneinander, die Zeile unter den Knöpfen entfällt. */
+@media (min-width:35rem) and (max-height:30rem){
+  .hero.hero--mid{padding-top:max(4.5rem,calc(6.25rem + 1svh));padding-bottom:1rem}
+  .hero.hero--mid .hero__inner{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);column-gap:clamp(1.25rem,4vw,3rem);align-items:center;justify-items:center;align-content:center}
+  .hero.hero--mid .hero__art{grid-column:1;grid-row:1/span 3;width:min(100%,78svh);margin:0}
+  .hero.hero--mid .h1{grid-column:2;font-size:min(calc(var(--fs-h1)*.8),10.5svh,5vw)}
+  .hero.hero--mid .hero__sub{grid-column:2;margin-top:min(.75rem,2.5svh);font-size:.875rem}
+  .hero.hero--mid .hero__actions{grid-column:2;flex-direction:row;align-items:center;width:auto;margin-top:min(1rem,3.5svh)}
+  .hero.hero--mid .hero__actions .btn{width:auto;min-height:2.75rem;padding-left:1.25rem;gap:.75rem;font-size:.8125rem}
+  .hero.hero--mid .hero__actions .btn__icon{width:2rem;height:2rem}
+  .hero.hero--mid .hero__note{display:none}
+}
+
+/* ---------- 3 · Große Bildschirme: die Seite wächst in drei festen Stufen mit ----------
+   Auf großen Bildschirmen stand der Inhalt (höchstens 80rem) schmal in der Mitte. Fast alle Maße der Seite sind rem,
+   deshalb wächst mit der Grundschrift alles im Verhältnis mit. Bewusst nur drei moderate Stufen und nur, wenn das Fenster auch hoch genug ist
+   (der stufenlose Versuch vom 02.12.2026 bis 180 % wurde zurückgenommen). Umbruchstellen (@media) rechnen weiter mit 16 px. */
+@media (min-width:112.5rem) and (min-height:59rem){html{font-size:112.5%}}
+@media (min-width:143.75rem) and (min-height:72rem){html{font-size:131.25%}}
+@media (min-width:187.5rem) and (min-height:84rem){html{font-size:150%}}
