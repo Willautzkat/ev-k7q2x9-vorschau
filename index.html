@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="is-alt" data-mat="chrom" data-fix="chrom" data-play="moos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,9 +13,9 @@
 <meta property="og:description" content="Strategisches Branding für Unternehmen, Praxen und Kanzleien, die mehr zu sagen haben, als man ihnen bisher ansieht.">
 <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/moos-tilde-800.webp" imagesrcset="assets/img/moos-tilde-800.webp 800w, assets/img/moos-tilde.webp 1400w" imagesizes="(max-width: 1024px) 90vw, 700px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 1024px) 86vw, 736px" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <div class="veil" aria-hidden="true"><i></i></div>
@@ -32,11 +32,11 @@
       <a class="logo" href="#top" aria-label="eq-valent, zur Startseite"><span class="logoimg" aria-hidden="true"><img class="logoimg__i logoimg__i--moos" src="assets/img/logo-moos.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--gold" src="assets/img/logo-gold.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--moos-hell" src="assets/img/logo-moos-hell.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--gold-hell" src="assets/img/logo-gold-hell.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--fell" src="assets/img/logo-fell.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--chrom" src="assets/img/logo-chrom.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--fell-hell" src="assets/img/logo-fell-hell.webp" width="440" height="96" alt="" decoding="async"><img class="logoimg__i logoimg__i--chrom-hell" src="assets/img/logo-chrom-hell.webp" width="440" height="96" alt="" decoding="async"></span></a>
       <nav class="nav" id="nav" aria-label="Hauptnavigation">
         <ul class="nav__list">
-          <li><a class="nav__link" href="leistungen.html">Leistungen</a></li>
-          <li><a class="nav__link" href="markenarchaeologie.html">Markenarchäologie</a></li>
-          <li><a class="nav__link" href="arbeiten.html">Arbeiten</a></li>
-          <li><a class="nav__link" href="ablauf.html">Ablauf</a></li>
-          <li><a class="nav__link" href="ueber-uns.html">Über uns</a></li>
+          <li><a class="nav__link" href="#markenarchaeologie">Markenarchäologie</a></li>
+          <li><a class="nav__link" href="#leistungen">Leistungen</a></li>
+          <li><a class="nav__link" href="#ablauf">Ablauf</a></li>
+          <li><a class="nav__link" href="#ueber-uns">Über uns</a></li>
+          <li><a class="nav__link" href="#faq">Häufige Fragen</a></li>
         </ul>
       </nav>
       <a class="header__cta" href="#kontakt"><svg class="cta-ring" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="cta-ring__track" cx="12" cy="12" r="9"/><circle class="cta-ring__fill" id="cta-ring" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"/><circle class="cta-ring__dot" cx="12" cy="12" r="4"/><path class="cta-ring__check" d="M7.4 12.4l3.1 3.1 6.1-6.6"/></svg>Erstgespräch</a>
@@ -48,7 +48,7 @@
 <main id="inhalt">
 
 <!-- Hero -->
-<section class="hero" id="top">
+<section class="hero hero--mid" id="top">
   <div class="wrap hero__inner">
     <h1 class="h1" data-reveal style="--i:1">Marketing, das in <br>die <em class="serif">Tiefe</em> geht.</h1>
     <p class="lead hero__sub" data-reveal style="--i:2">Strategisches Branding für Unternehmen, Praxen und Kanzleien, die mehr zu sagen haben, als man ihnen bisher ansieht.</p>
@@ -57,15 +57,12 @@
       <a class="btn btn--light" href="#leistungen">Leistungen ansehen<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
     </div>
     <p class="small hero__note" data-reveal style="--i:4">Kostenlos · etwa 45 Minuten · unverbindlich</p>
-    <div class="logos" data-reveal style="--i:5">
-      <div class="logos__view"><ul class="logos__track" aria-label="Kundenlogos"><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Logo 01</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg><span>Logo 02</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/></svg><span>Logo 03</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Logo 04</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/></svg><span>Logo 05</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v8H4z"/></svg><span>Logo 06</span></li></ul><ul class="logos__track" aria-hidden="true"><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Logo 01</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/></svg><span>Logo 02</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/></svg><span>Logo 03</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Logo 04</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="5"/></svg><span>Logo 05</span></li><li class="logos__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v8H4z"/></svg><span>Logo 06</span></li></ul></div>
-    </div>
-    <div class="hero__art" id="hero-art" aria-hidden="true" data-reveal="scale" style="--i:2">
+    <div class="hero__art" id="hero-art" aria-hidden="true" data-reveal="scale" style="--i:0">
       <div class="hero__float"><div class="hero__float-in">
         
         <img class="hero__moss-shadow" src="assets/img/moos-schatten.webp" width="820" height="516" alt="" decoding="async">
-        <img class="hero__alt" src="assets/img/gold-tilde-800.webp" srcset="assets/img/gold-tilde-800.webp 800w, assets/img/gold-tilde.webp 1400w" sizes="(max-width: 1024px) 90vw, 700px" width="1400" height="791" alt="" loading="lazy" decoding="async">
-        <img class="hero__moss" src="assets/img/moos-tilde-800.webp" srcset="assets/img/moos-tilde-800.webp 800w, assets/img/moos-tilde.webp 1400w" sizes="(max-width: 1024px) 90vw, 700px" width="1400" height="791" alt="" fetchpriority="high" decoding="async">
+        <img class="hero__alt" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 1024px) 86vw, 736px" width="1400" height="791" alt="" decoding="async">
+        <img class="hero__moss" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 1024px) 86vw, 736px" width="1400" height="791" alt="" fetchpriority="high" decoding="async">
       </div></div>
     </div>
   </div>
@@ -181,25 +178,36 @@
       </div>
       <p class="text head-split__aside" data-reveal style="--i:2">Du bist gut in deinem Fach, nicht in Werbung, SEO oder Webdesign. Das ist kein Makel. Es ist der Grund, warum es uns gibt.</p>
     </div>
-    <div class="services services--short">
-      <article class="feature" data-reveal>
-        <p class="mono eyebrow">Das Dach</p>
-        <h3 class="feature__title">Strategisches <em class="serif">Branding</em></h3>
-        <div class="feature__foot">
-          <p class="feature__text">Hier entscheidet sich, wofür deine Marke steht – und wofür nicht. Alles darunter folgt daraus.</p>
-          <a class="round round--sm" href="leistungen.html#strategisches-branding" aria-label="Mehr zu Strategischem Branding"><svg><use href="#i-arrow"/></svg></a>
-        </div>
-      </article>
-      <ul class="svc-pills" data-reveal style="--i:1">
-        <li><a class="svc-pill" href="leistungen.html#markenidentitaet"><span class="svc-pill__icon gicon" data-spin="13" data-icon="identitaet" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-identitaet-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-identitaet-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>Markenidentität</a></li>
-        <li><a class="svc-pill" href="leistungen.html#design-print"><span class="svc-pill__icon gicon" data-spin="13" data-icon="print" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-print-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-print-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>Design &amp; Print</a></li>
-        <li><a class="svc-pill" href="leistungen.html#websites"><span class="svc-pill__icon gicon" data-spin="13" data-icon="web" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-web-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-web-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>Websites</a></li>
-        <li><a class="svc-pill" href="leistungen.html#sichtbarkeit"><span class="svc-pill__icon gicon" data-spin="13" data-icon="sicht" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-sicht-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-sicht-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>Sichtbarkeit</a></li>
-        <li><a class="svc-pill" href="leistungen.html#betreuung"><span class="svc-pill__icon gicon" data-spin="13" data-icon="betreuung" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-betreuung-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-betreuung-moos.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>Betreuung</a></li>
-      </ul>
-      <div class="svc-more" data-reveal style="--i:2">
-        <a class="btn btn--dark" href="leistungen.html">Alle Leistungen ansehen<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
-      </div>
+    <div class="haus">
+      <div class="haus__stage"><div class="bau" id="haus" data-geo='{"fly":0.26358,"sw":1.79167,"sh":0.2875,"parts":[[0.19306,0.41806,0.5,0.27361,0.0],[0.25278,0.30139,0.16111,0.2625,0.28217],[0.30833,0.31667,0.16111,0.2625,0.37519],[0.3625,0.33333,0.16111,0.2625,0.46822],[0.41806,0.34861,0.16111,0.2625,0.56124],[0.47222,0.36389,0.16111,0.2625,0.65426],[0.21667,0.2125,0.45278,0.2875,0.74729]]}' style="--fx:5.278%;--fy:29.583%;--fw:87.500%;--fh:52.917%" aria-hidden="true"><div class="bau__f"><img class="bau__s" src="assets/img/haus-ebenen-chrom.webp" width="5040" height="1524" alt="" loading="lazy" decoding="async"></div><div class="bau__p"><img class="bau__t" src="assets/img/haus-teile-chrom.webp" width="2580" height="414" alt="" loading="lazy" decoding="async"></div><div class="bau__f bau__f--b"><img class="bau__s" src="assets/img/haus-ebenen-chrom.webp" width="5040" height="1524" alt="" loading="lazy" decoding="async"></div><div class="bau__p bau__p--b"><img class="bau__t" src="assets/img/haus-teile-chrom.webp" width="2580" height="414" alt="" loading="lazy" decoding="async"></div></div></div>
+      <ol class="haus__list">
+        <li class="haus__ch" id="fundament" data-reveal>
+          <div><p class="mono eyebrow">Das Fundament</p><h3 class="haus__title">Markenarchäologie</h3><p class="text haus__text">Wir legen frei, worauf alles steht.</p></div>
+        </li>
+        <li class="haus__ch" id="markenidentitaet" data-reveal>
+          <div><p class="mono eyebrow">Raum 01 von 05</p><h3 class="haus__title">Markenidentität</h3><p class="text haus__text">Logo, Corporate Design, Bildsprache und Tonalität – universell angelegt.</p></div>
+          <span class="haus__icon gicon" data-spin="13" data-icon="identitaet" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-identitaet-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-identitaet-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>
+        </li>
+        <li class="haus__ch" id="design-print" data-reveal>
+          <div><p class="mono eyebrow">Raum 02 von 05</p><h3 class="haus__title">Design &amp; Print</h3><p class="text haus__text">Geschäftsausstattung, Broschüren, Anzeigen, Raum und Außenwerbung.</p></div>
+          <span class="haus__icon gicon" data-spin="13" data-icon="print" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-print-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-print-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>
+        </li>
+        <li class="haus__ch" id="websites" data-reveal>
+          <div><p class="mono eyebrow">Raum 03 von 05</p><h3 class="haus__title">Websites</h3><p class="text haus__text">Konzeption, Gestaltung und Entwicklung nach WCAG 2.2 – schnell und sicher.</p></div>
+          <span class="haus__icon gicon" data-spin="13" data-icon="web" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-web-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-web-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>
+        </li>
+        <li class="haus__ch" id="sichtbarkeit" data-reveal>
+          <div><p class="mono eyebrow">Raum 04 von 05</p><h3 class="haus__title">Sichtbarkeit</h3><p class="text haus__text">SEO, GEO, lokale Suche und Kampagnen mit messbarem Ziel.</p></div>
+          <span class="haus__icon gicon" data-spin="13" data-icon="sicht" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-sicht-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-sicht-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>
+        </li>
+        <li class="haus__ch" id="betreuung" data-reveal>
+          <div><p class="mono eyebrow">Raum 05 von 05</p><h3 class="haus__title">Betreuung</h3><p class="text haus__text">Pflege, Auswertung und Weiterentwicklung – datenschutzkonform.</p></div>
+          <span class="haus__icon gicon" data-spin="13" data-icon="betreuung" style="--n:13" aria-hidden="true"><span class="spin__f"><img class="spin__s" src="assets/img/icon-betreuung-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span><span class="spin__f spin__f--b"><img class="spin__s" src="assets/img/icon-betreuung-chrom.webp" width="1872" height="144" alt="" loading="lazy" decoding="async"></span></span>
+        </li>
+        <li class="haus__ch" id="strategisches-branding" data-reveal>
+          <div><p class="mono eyebrow">Das Dach</p><h3 class="haus__title">Strategisches <em class="serif">Branding</em></h3><p class="text haus__text">Hier entscheidet sich, wofür deine Marke steht – und wofür nicht. Alles darunter folgt daraus.</p></div>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
@@ -314,7 +322,6 @@
         <p class="mono eyebrow" data-reveal>09<span class="eyebrow__sep">~</span>Über uns</p>
         <h2 class="h3" data-reveal style="--i:1">Die <br><em class="serif">Markenarchäologin</em>.</h2>
         <p class="text" data-reveal style="--i:2">Ein Kollege nannte sie einmal Markenarchäologin. Treffender lässt sich ihre Arbeit kaum beschreiben: Fabienne Fiederling gräbt, bis sie versteht, was ein Unternehmen im Innersten ausmacht – und gestaltet erst dann. 16 Jahre Erfahrung in Branding, Design und digitaler Kommunikation, seit vier Jahren mit eigener Agentur in Gersthofen.</p>
-        <div data-reveal style="--i:3"><a class="btn btn--light" href="ueber-uns.html">Mehr über uns<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a></div>
       </div>
       <dl class="stats">
         <div class="stat" data-reveal><dd class="stat__num" data-count="16">16</dd><dt class="mono stat__label">Jahre Berufserfahrung</dt></div>
@@ -379,7 +386,7 @@
 <section class="section kontakt" id="kontakt">
   <div class="wrap">
     <div class="contact" data-reveal>
-      <div class="contact__moss" aria-hidden="true"><img class="is-on is-top" data-m="moos" src="assets/img/moos-tilde-800.webp" width="800" height="452" alt="" loading="lazy" decoding="async"><img data-m="gold" data-src="assets/img/gold-tilde-800.webp" width="800" height="452" alt="" decoding="async"><img data-m="fell" data-src="assets/img/fell-tilde-800.webp" width="800" height="452" alt="" decoding="async"><img data-m="chrom" data-src="assets/img/chrom-tilde-800.webp" width="800" height="452" alt="" decoding="async"></div>
+      <div class="contact__moss" aria-hidden="true"><img class="is-on is-top" data-m="chrom" src="assets/img/chrom-tilde-800.webp" width="800" height="452" alt="" loading="lazy" decoding="async"></div>
       <div>
         <p class="mono eyebrow">11<span class="eyebrow__sep">~</span>Kontakt</p>
         <h2 class="h3">Was liegt unter <br>deiner <em class="serif">Oberfläche</em>?</h2>
@@ -416,23 +423,22 @@
         <div class="footer__col">
           <p class="mono">Leistungen</p>
           <ul>
-            <li><a href="leistungen.html#strategisches-branding">Strategisches Branding</a></li>
-            <li><a href="leistungen.html#markenidentitaet">Markenidentität</a></li>
-            <li><a href="leistungen.html#design-print">Design &amp; Print</a></li>
-            <li><a href="leistungen.html#websites">Websites</a></li>
-            <li><a href="leistungen.html#sichtbarkeit">Sichtbarkeit</a></li>
-            <li><a href="leistungen.html#betreuung">Betreuung</a></li>
+            <li><a href="#strategisches-branding">Strategisches Branding</a></li>
+            <li><a href="#markenidentitaet">Markenidentität</a></li>
+            <li><a href="#design-print">Design &amp; Print</a></li>
+            <li><a href="#websites">Websites</a></li>
+            <li><a href="#sichtbarkeit">Sichtbarkeit</a></li>
+            <li><a href="#betreuung">Betreuung</a></li>
           </ul>
         </div>
         <div class="footer__col">
           <p class="mono">Agentur</p>
           <ul>
-            <li><a href="markenarchaeologie.html">Markenarchäologie</a></li>
-            <li><a href="arbeiten.html">Arbeiten</a></li>
-            <li><a href="ablauf.html">Ablauf &amp; Investition</a></li>
-            <li><a href="fuer-wen.html">Für wen</a></li>
-            <li><a href="ueber-uns.html">Über uns</a></li>
-            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="#markenarchaeologie">Markenarchäologie</a></li>
+            <li><a href="#ablauf">Ablauf</a></li>
+            <li><a href="#faq">Häufige Fragen</a></li>
+            <li><a href="#ueber-uns">Über uns</a></li>
+            <li><a href="#kontakt">Kontakt</a></li>
           </ul>
         </div>
         <div class="footer__col">
@@ -448,6 +454,7 @@
   </div>
 </footer>
 
+<script src="js/haus.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/icons.js" defer></script>
 <script src="js/ball.js" defer></script>

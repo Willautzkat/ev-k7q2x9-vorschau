@@ -50,7 +50,7 @@
   };
   /* Wellen: [Tempo, Breite, Dichte, Glanz, Ausschlag, Lebensdauer] für Kissen (1) und Flüssigkeit (2) */
   var RIP = { 1: [0.34, 0.13, 24, 5, 0.010, 1.0], 2: [0.5, 0.08, 62, 14, 0.022, 1.7] };
-  function matNow() { var m = document.documentElement.getAttribute('data-mat'); return SURF[m] ? m : 'moos'; }
+  function matNow() { var d = document.documentElement, m = d.getAttribute('data-play') || d.getAttribute('data-mat'); return SURF[m] ? m : 'moos'; }   /* data-play legt die Fläche fest (Sonntags-Version: Rasen) */
   var P = SURF.moos, edge = P.edge;
   var X0, X1, Y0, Y1;
   function bounds() { X0 = R + edge; X1 = 1 - R - edge; Y0 = R + edge + 0.02; Y1 = ASP - R - edge - 0.05; }

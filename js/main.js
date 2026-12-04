@@ -694,11 +694,13 @@
   var playSurf = matSwap($('#play-media'), '.play__surf');
   var contactTilde = matSwap($('.contact__moss'), 'img');
   var MAT_NAME = { moos: 'Moos', gold: 'Gold', fell: 'Hellblaues Fell', chrom: 'Flüssiges Chrom' };
-  var heroMat = { cur: 'moos', gl: null, busy: false, queued: false, fast: false, done: null };
+  /* Sonntags-Version: data-fix am html-Element legt ein Material fest. Dann gibt es keinen Wechsel per Klick. */
+  var FIX_MAT = MAT_NAME[doc.getAttribute('data-fix')] ? doc.getAttribute('data-fix') : '';
+  var heroMat = { cur: FIX_MAT || 'moos', gl: null, busy: false, queued: false, fast: false, done: null };
   (function () {
     var art = $('#hero-art'), alt = $('.hero__alt');
     if (!art || !alt) return;
-    doc.setAttribute('data-mat', 'moos');
+    doc.setAttribute('data-mat', heroMat.cur);
     /* Die Unterseiten übernehmen das Material, das hier zuletzt gewählt wurde (sonst Moos) */
     function remember(m) { try { sessionStorage.setItem('eqv-mat', m); } catch (e) {} }
     /* Icons unter Glas (Abschnitt Leistungen): Bildstreifen des neuen Materials erst laden, dann tauschen */
@@ -709,7 +711,8 @@
         pre.src = src;
       });
     }
-    remember('moos');
+    remember(heroMat.cur);
+    if (FIX_MAT) return;
     art.removeAttribute('aria-hidden');
     art.setAttribute('role', 'button');
     art.setAttribute('tabindex', '0');
@@ -1040,7 +1043,8 @@
         gl.bindTexture(gl.TEXTURE_2D, texs[name]);
         gl.activeTexture(gl.TEXTURE0);
       }
-      try { upload('moos', img); } catch (err) { return; }
+      var START = heroMat.cur;
+      try { upload(START, img); } catch (err) { return; }
       var uT = gl.getUniformLocation(pr, 't'), uU = gl.getUniformLocation(pr, 'u'), uGt = gl.getUniformLocation(pr, 'gt');
       var uMa = gl.getUniformLocation(pr, 'ma'), uMb = gl.getUniformLocation(pr, 'mb'), uMd = gl.getUniformLocation(pr, 'md');
       gl.uniform1i(gl.getUniformLocation(pr, 's'), 0);
@@ -1108,10 +1112,10 @@
       }, { passive: true });
       window.addEventListener('scroll', function () { cRect = null; }, { passive: true });
       window.addEventListener('resize', function () { cRect = null; }, { passive: true });
-      bind(0, 'moos'); bind(1, 'moos');
-      gl.uniform1f(uMa, 0); gl.uniform1f(uMb, 0); gl.uniform1f(uMd, 0);
+      bind(0, START); bind(1, START);
+      gl.uniform1f(uMa, MAT_ID[START]); gl.uniform1f(uMb, MAT_ID[START]); gl.uniform1f(uMd, 0);
       /* Verwandlung von A nach B; rp läuft von 0 bis 1 */
-      var A = 'moos', B = 'moos', running = false, rp = 0, dur = 1, lastNow = 0, since = performance.now(), pend = null;
+      var A = START, B = START, running = false, rp = 0, dur = 1, lastNow = 0, since = performance.now(), pend = null;
       function begin(from, to) {
         A = from; B = to; rp = 0; running = true; dur = DUR[to];
         bind(0, A); bind(1, B);
@@ -1132,7 +1136,7 @@
         if (ready[to]) begin(from, to); else pend = [from, to];
       };
       /* die übrigen Materialien nacheinander nachladen, sobald die Seite steht */
-      var base = img.currentSrc || img.src, rest = ['gold', 'fell', 'chrom'];
+      var base = img.currentSrc || img.src, rest = FIX_MAT ? [] : ['gold', 'fell', 'chrom'];
       function loadNext() {
         var name = rest.shift();
         if (!name) return;
@@ -1162,6 +1166,17 @@
         im.src = src;
       }
       loadNext();
+      if (FIX_MAT === 'chrom') {
+        /* festes Chrom: Relief für das Mauslicht laden, auf großen Bildschirmen das große Bild nachziehen (harte Kanten) */
+        var fnm = new Image();
+        fnm.onload = function () { try { nmSet(fnm); } catch (err) {} };
+        fnm.src = 'assets/img/chrom-normal.webp';
+        if (base.indexOf('-tilde-800') > -1 && img.clientWidth * (window.devicePixelRatio || 1) > 560) {
+          var fbig = new Image();
+          fbig.onload = function () { try { upload('chrom', fbig); bind(0, 'chrom'); bind(1, 'chrom'); } catch (err) {} };
+          fbig.src = base.replace('-tilde-800', '-tilde');
+        }
+      }
       function size() {
         var d = Math.min(window.devicePixelRatio || 1, 1.5);
         var w = Math.max(1, Math.round(img.clientWidth * d)), h = Math.max(1, Math.round(img.clientHeight * d));

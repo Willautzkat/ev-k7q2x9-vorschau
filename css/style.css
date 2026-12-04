@@ -1288,3 +1288,53 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 .gicon .spin__f--b{opacity:var(--o,0)}
 .gicon .spin__s{display:block;height:100%;width:calc(var(--n)*100%);max-width:none;transform:translateX(calc(var(--k,6)*-100%/var(--n)))}
 .gicon .spin__f--b .spin__s{transform:translateX(calc(var(--k2,6)*-100%/var(--n)))}
+
+/* =====================================================================================================
+   Sonntags-Version (04.12.2026): One-Pager, alles Chrom, Hero mittig.
+   Der Stand davor (Tilden-Wechsel, Unterseiten, Hero mit Tilde rechts) liegt im Zweig stand-2026-12-04.
+   ===================================================================================================== */
+
+/* ---------- Hero mittig: Tilde groß oben, darunter Überschrift, Text und Knöpfe. Alles hängt an der Bildschirmhöhe (svh),
+   damit der Hero auf jedem Gerät ganz ins Bild passt. ---------- */
+.hero.hero--mid{display:flex;min-height:100svh;padding-top:max(5.75rem,13svh);padding-bottom:min(3.5rem,4.5svh)}
+.hero.hero--mid .hero__inner{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;text-align:center}
+.hero.hero--mid .hero__art{position:relative;order:-1;top:auto;right:auto;flex:none;width:min(86vw,58svh,46rem);margin:0 0 min(2.75rem,4svh)}
+.hero.hero--mid .h1{margin:0;font-size:min(calc(var(--fs-h1)*.8),8.4svh)}
+.hero.hero--mid .hero__sub{margin-top:min(1.5rem,3svh);max-width:34rem;font-size:clamp(.9375rem,2.4svh,var(--fs-lead))}
+.hero.hero--mid .hero__actions{flex-direction:row;align-items:center;justify-content:center;margin-top:min(2rem,3.6svh);gap:min(1rem,1.8svh)}
+.hero.hero--mid .hero__actions .btn{width:auto;min-height:clamp(2.75rem,6.1svh,3.25rem)}
+.hero.hero--mid .hero__note{margin-top:min(1rem,2svh)}
+/* niedrige Fenster: die Zeile unter den Knöpfen entfällt, die Tilde wird etwas kleiner */
+@media (max-height:40rem){.hero.hero--mid .hero__note{display:none}.hero.hero--mid .hero__art{width:min(86vw,50svh,46rem)}}
+@media (max-width:40rem) and (max-height:42rem){.hero.hero--mid .hero__note{display:none}.hero.hero--mid{padding-top:4.75rem}.hero.hero--mid .hero__art{width:min(86vw,40svh)}}
+@media (max-width:40rem){
+  .hero.hero--mid{padding-top:max(5rem,11svh)}
+  .hero.hero--mid .hero__actions{flex-direction:column;align-items:stretch;width:100%}
+  .hero.hero--mid .hero__actions .btn{width:100%;justify-content:space-between}
+}
+
+/* ---------- 04 Leistungen: Das Haus baut sich neben den Zeilen auf ---------- */
+.bau{position:relative;aspect-ratio:1;width:100%;pointer-events:none}
+.bau__f{position:absolute;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);overflow:hidden}
+.bau__f--b{opacity:0}
+.bau__s{display:block;width:400%;height:200%;max-width:none}
+.bau__p{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden}
+.bau__p--b{opacity:0;will-change:transform,opacity}
+.bau__t{display:block;max-width:none}
+.haus{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,1fr);gap:clamp(2.5rem,7vw,7rem);align-items:start;margin-top:4.5rem}
+.haus__stage{position:sticky;top:max(6.5rem,calc(50vh - 13rem))}
+.haus__stage .bau{width:118%;margin:-9%}
+.haus__list{border-bottom:1px solid var(--c-line)}
+.haus__ch{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:2.75rem 0;border-top:1px solid var(--c-line);scroll-margin-top:7rem}
+.js .haus__ch>*{opacity:.5;transition:opacity var(--t-med) var(--ease)}
+.js .haus__ch.is-on>*{opacity:1}
+.haus__title{margin-top:.875rem;font-size:clamp(1.625rem,2.6vw,2.375rem);line-height:1.1;font-weight:500;letter-spacing:-.025em}
+.haus__text{margin-top:.75rem;max-width:30rem}
+.haus__icon{position:relative;flex:none;display:block;width:4.5rem;height:4.5rem;border-radius:50%;overflow:hidden}
+@media (min-width:64.0625rem) and (max-height:42rem){.haus__stage{top:max(5.5rem,calc(50vh - 11rem))}.haus{grid-template-columns:minmax(0,25rem) minmax(0,1fr)}.haus__ch{padding:2.25rem 0}}
+@media (max-width:64rem){
+  .haus{grid-template-columns:minmax(0,1fr);gap:1.5rem;margin-top:3rem}
+  .haus__stage{position:relative;top:auto;width:min(84%,26rem);margin:0 auto}
+  .js .haus__ch>*{opacity:1}
+}
+@media (max-width:40rem){.haus__ch{padding:2rem 0;gap:1.25rem}.haus__icon{width:3.5rem;height:3.5rem}}

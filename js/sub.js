@@ -288,7 +288,7 @@
     }
   }
   function bauTick(now) {
-    var dt = Math.min(0.05, (now - bauLast) / 1000 || 0.016), busy = false;
+    var dt = Math.max(0, Math.min(0.05, (now - bauLast) / 1000 || 0.016)), busy = false;
     bauLast = now;
     baus.forEach(function (q) {
       var d = q.target - q.cur;

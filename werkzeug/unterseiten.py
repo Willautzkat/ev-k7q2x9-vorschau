@@ -36,21 +36,25 @@ SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="tru
   <symbol id="i-drag" viewBox="0 0 18 18"><path d="M6.5 4.5 2 9l4.500 4.500M11.500 4.500 16 9l-4.500 4.500" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>'''
 
+# Sonntags-Version (04.12.2026): One-Pager. Es gibt nur noch Impressum und Datenschutz als eigene Seiten, alle Links führen
+# zu Abschnitten der Startseite. Der frühere Stand mit zehn Unterseiten liegt im Zweig stand-2026-12-04.
+ONEPAGER = True
+
 NAV = [
-    ('leistungen.html', 'Leistungen', 'leistungen'),
-    ('markenarchaeologie.html', 'Markenarchäologie', 'markenarchaeologie'),
-    ('arbeiten.html', 'Arbeiten', 'arbeiten'),
-    ('ablauf.html', 'Ablauf', 'ablauf'),
-    ('ueber-uns.html', 'Über uns', 'ueber-uns'),
+    ('index.html#markenarchaeologie', 'Markenarchäologie', 'markenarchaeologie'),
+    ('index.html#leistungen', 'Leistungen', 'leistungen'),
+    ('index.html#ablauf', 'Ablauf', 'ablauf'),
+    ('index.html#ueber-uns', 'Über uns', 'ueber-uns'),
+    ('index.html#faq', 'Häufige Fragen', 'faq'),
 ]
 
 SERVICES = [
-    ('leistungen.html#strategisches-branding', 'Strategisches Branding'),
-    ('leistungen.html#markenidentitaet', 'Markenidentität'),
-    ('leistungen.html#design-print', 'Design &amp; Print'),
-    ('leistungen.html#websites', 'Websites'),
-    ('leistungen.html#sichtbarkeit', 'Sichtbarkeit'),
-    ('leistungen.html#betreuung', 'Betreuung'),
+    ('index.html#strategisches-branding', 'Strategisches Branding'),
+    ('index.html#markenidentitaet', 'Markenidentität'),
+    ('index.html#design-print', 'Design &amp; Print'),
+    ('index.html#websites', 'Websites'),
+    ('index.html#sichtbarkeit', 'Sichtbarkeit'),
+    ('index.html#betreuung', 'Betreuung'),
 ]
 
 HTML_CLASS = {'moos': '', 'gold': ' class="is-alt is-gold"', 'fell': ' class="is-alt"', 'chrom': ' class="is-alt"'}
@@ -97,7 +101,7 @@ def header(cur):
         <ul class="nav__list">%s
         </ul>
       </nav>
-      <a class="header__cta" href="kontakt.html">%sErstgespräch</a>
+      <a class="header__cta" href="index.html#kontakt">%sErstgespräch</a>
       <button class="burger" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
     </div>
   </div>
@@ -123,12 +127,11 @@ def footer():
         <div class="footer__col">
           <p class="mono">Agentur</p>
           <ul>
-            <li><a href="markenarchaeologie.html">Markenarchäologie</a></li>
-            <li><a href="arbeiten.html">Arbeiten</a></li>
-            <li><a href="ablauf.html">Ablauf &amp; Investition</a></li>
-            <li><a href="fuer-wen.html">Für wen</a></li>
-            <li><a href="ueber-uns.html">Über uns</a></li>
-            <li><a href="kontakt.html">Kontakt</a></li>
+            <li><a href="index.html#markenarchaeologie">Markenarchäologie</a></li>
+            <li><a href="index.html#ablauf">Ablauf</a></li>
+            <li><a href="index.html#ueber-uns">Über uns</a></li>
+            <li><a href="index.html#faq">Häufige Fragen</a></li>
+            <li><a href="index.html#kontakt">Kontakt</a></li>
           </ul>
         </div>
         <div class="footer__col">
@@ -263,6 +266,8 @@ var l=document.querySelectorAll('img[data-ms]');for(var i=0;i<l.length;i++){l[i]
 </body>
 </html>
 ''' % (title, desc, SPRITE, header(cur), body.strip(), end, footer())
+    if ONEPAGER:   # die ganze Seite ist Chrom, unabhängig vom Sitzungsspeicher
+        html = html.replace("m='moos';try{m=sessionStorage.getItem('eqv-mat')||'moos'}catch(e){}", "m='chrom';")
     with open(os.path.join(ROOT, fname), 'w', encoding='utf-8') as f:
         f.write(html)
     print('geschrieben:', fname)
@@ -1208,7 +1213,7 @@ def kontakt():
 def legal(fname, title, h1, inner):
     body = phead([('index.html', 'Start'), (None, title)], h1,
                  'Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.', 'moos',
-                 btn('kontakt.html', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
+                 btn('index.html#kontakt', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
 
 <section class="section section--surface">
   <div class="wrap">
@@ -1247,8 +1252,7 @@ def datenschutz():
       <ul>
         <li>Schriften und Bilder werden von dieser Website selbst geladen, nicht von fremden Servern.</li>
         <li>Die Website setzt in diesem Stand keine Cookies und bindet keine Auswertung ein.</li>
-        <li>Das Kontaktformular bereitet eine E-Mail in deinem eigenen E-Mail-Programm vor. Über die Website selbst wird nichts gesendet oder gespeichert.</li>
-        <li>Der Markencheck läuft nur in deinem Browser. Die Antworten werden nicht gespeichert und nicht übertragen.</li>
+        <li>Die Knöpfe zum Erstgespräch öffnen dein eigenes E-Mail-Programm. Über die Website selbst wird nichts gesendet oder gespeichert.</li>
       </ul>
       <p>Diese Punkte beschreiben den aktuellen Vorschau-Stand und müssen vor dem Livegang geprüft werden. %(t)s</p>
       <h2>Hosting</h2>
@@ -1260,13 +1264,14 @@ def datenschutz():
 
 
 if __name__ == '__main__':
-    markenarchaeologie()
-    leistungen()
-    arbeiten()
-    fallbeispiel()
-    ablauf()
-    fuer_wen()
-    ueber_uns()
-    kontakt()
+    if not ONEPAGER:
+        markenarchaeologie()
+        leistungen()
+        arbeiten()
+        fallbeispiel()
+        ablauf()
+        fuer_wen()
+        ueber_uns()
+        kontakt()
     impressum()
     datenschutz()
