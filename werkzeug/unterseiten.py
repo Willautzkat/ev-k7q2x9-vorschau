@@ -44,12 +44,12 @@ NAV = [
 ]
 
 SERVICES = [
-    ('strategisches-branding.html', 'Strategisches Branding'),
-    ('markenidentitaet.html', 'Markenidentität'),
-    ('design-print.html', 'Design &amp; Print'),
-    ('websites.html', 'Websites'),
-    ('sichtbarkeit.html', 'Sichtbarkeit'),
-    ('betreuung.html', 'Betreuung'),
+    ('leistungen.html#strategisches-branding', 'Strategisches Branding'),
+    ('leistungen.html#markenidentitaet', 'Markenidentität'),
+    ('leistungen.html#design-print', 'Design &amp; Print'),
+    ('leistungen.html#websites', 'Websites'),
+    ('leistungen.html#sichtbarkeit', 'Sichtbarkeit'),
+    ('leistungen.html#betreuung', 'Betreuung'),
 ]
 
 HTML_CLASS = {'moos': '', 'gold': ' class="is-alt is-gold"', 'fell': ' class="is-alt"', 'chrom': ' class="is-alt"'}
@@ -172,8 +172,11 @@ def cta(mat, h='Was liegt unter <br>deiner <em class="serif">Oberfläche</em>?')
 </section>''' % (mat, h, btn('kontakt.html', 'Erstgespräch vereinbaren', 'accent'))
 
 
-def phead(crumbs, h1, lead, mat, actions='', art=None):
-    """crumbs: Liste aus (href oder None, Text)"""
+def phead(crumbs, h1, lead, mat, actions, art=None):
+    """Einheitlicher Seitenkopf: Pfad, Überschrift in zwei Zeilen, Text mit höchstens drei Zeilen, zwei Knöpfe,
+    rechts eine Bühne mit Tilde oder Drehobjekt. crumbs: Liste aus (href oder None, Text)"""
+    assert h1.count('<br>') == 1, 'Überschrift im Seitenkopf braucht genau zwei Zeilen: ' + h1
+    assert actions.count('class="btn ') == 2, 'Seitenkopf braucht genau zwei Knöpfe'
     parts = []
     for href, text in crumbs:
         parts.append('<a href="%s">%s</a>' % (href, text) if href else '<span>%s</span>' % text)
@@ -184,15 +187,15 @@ def phead(crumbs, h1, lead, mat, actions='', art=None):
         visual = ('<div class="phead__art" aria-hidden="true" data-reveal="scale" style="--i:2"><div class="phead__float"><div class="phead__par">'
                   '<img src="assets/img/%s-tilde-800.webp" srcset="assets/img/%s-tilde-800.webp 800w, assets/img/%s-tilde.webp 1400w" sizes="(max-width: 1024px) 240px, 432px" width="800" height="452" alt="" fetchpriority="high" decoding="async" data-ms="assets/img/{m}-tilde-800.webp">'
                   '</div></div></div>' % (mat, mat, mat))
-    actions = '\n      <div class="phead__actions" data-reveal style="--i:3">%s</div>' % actions if actions else ''
+    actions = '\n      <div class="phead__actions" data-reveal style="--i:3">%s</div>' % actions
     return '''<section class="phead">
   <div class="wrap phead__in">
-    <div>
+    <div class="phead__txt">
       <p class="mono eyebrow crumb" data-reveal>%s</p>
       <h1 class="h2" data-reveal style="--i:1">%s</h1>
       <p class="lead" data-reveal style="--i:2">%s</p>%s
     </div>
-    %s
+    <div class="phead__stage">%s</div>
   </div>
 </section>''' % (crumb, h1, lead, actions, visual)
 
@@ -315,6 +318,7 @@ def markenarchaeologie():
         <article class="dig__ch" id="schicht-%s">
           <div>
             <span class="dig__no" aria-hidden="true" data-reveal="fade">%s</span>
+            <p class="mono eyebrow dig__eye" data-reveal>Schicht %s von 05</p>
             <h3 class="h3" data-reveal>%s</h3>
             <p class="lead" data-reveal style="--i:1">%s</p>
             <p class="text dig__why" data-reveal style="--i:2">%s</p>
@@ -332,7 +336,7 @@ def markenarchaeologie():
             </div>
           </div>
           <div class="dig__well" data-reveal="scale" aria-hidden="true"><div class="dig__objs"><img class="dig__obj" src="assets/img/%s.webp"%s width="440" height="440" alt="" loading="lazy" decoding="async"></div></div>
-        </article>''' % (no, no, name, desc, why, tags, lis, take, img, ' data-ms="assets/img/obj-kern{-m}.webp"' if img == 'obj-kern' else '')
+        </article>''' % (no, no, no, name, desc, why, tags, lis, take, img, ' data-ms="assets/img/obj-kern{-m}.webp"' if img == 'obj-kern' else '')
 
     questions = [
         ('Auftritt', 'Erkennt man dein Unternehmen überall sofort wieder – auf der Website, auf Papier und vor Ort?'),
@@ -362,9 +366,10 @@ def markenarchaeologie():
     body = phead(
         [('index.html', 'Start'), (None, 'Markenarchäologie')],
         'Wir graben, bevor <br>wir <em class="serif">gestalten</em>.',
-        'Fünf Schichten, ein Kern. Wir tragen Schicht um Schicht ab, bis sichtbar wird, wofür ein Unternehmen wirklich steht. Daraus entwickeln wir Positionierung und Strategie. Erst dann gestalten wir.',
+        'Fünf Schichten, ein Kern. Wir tragen Schicht um Schicht ab, bis sichtbar wird, wofür ein Unternehmen wirklich steht. Erst dann gestalten wir.',
         mat,
         btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('#check', 'Zum Markencheck', 'light'),
+        art='grabung',
     ) + '''
 
 <section class="section section--surface">
@@ -502,6 +507,54 @@ ICONS = {
     'sichtbarkeit': '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     'betreuung': '<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.6 3.4v3.9h-3.9M5.400 20.600v-3.900h3.900"/>',
 }
+SEQ = {'haus': (29, 6, 5), 'stufen': (21, 5, 5)}   # Bilder, Spalten, Zeilen der Bildfolgen (render/seq.py)
+
+
+def seq(name, stops=None, frm=0, to=0, cls=''):
+    """Bühne mit gerenderter Bildfolge. Mit stops läuft sie neben den Kapiteln mit (js/sub.js, Kapitel n -> Bild stops[n]),
+    mit frm/to spielt sie einmal von frm nach to, sobald sie im Bild ist (Handy und Tablet, je Kapitel)."""
+    n, c, r = SEQ[name]
+    # Die große Bühne am Desktop nimmt das große Raster (720 px je Bild), die kleinen Bühnen je Kapitel das kleine (480 px)
+    big, px = ('-gross', 720) if stops else ('', 480)
+    img = ('<img class="seq__s" src="assets/img/bau-%s-moos%s.webp" data-ms="assets/img/bau-%s-{m}%s.webp" width="%d" height="%d" alt="" loading="lazy" decoding="async">'
+           % (name, big, name, big, px * c, px * r))
+    data = 'data-stops="%s"' % ','.join(str(x) for x in stops) if stops else 'data-from="%d" data-to="%d"' % (frm, to)
+    return ('<div class="seq%s" data-seq="%d" data-cols="%d" %s style="--c:%d;--r:%d"><div class="seq__f seq__f--a">%s</div><div class="seq__f seq__f--b">%s</div></div>'
+            % (' ' + cls if cls else '', n, c, data, c, r, img, img))
+
+
+def rows(items):
+    return '<ol class="rows">%s</ol>' % ''.join(
+        '<li><span class="mono" aria-hidden="true">%02d</span><strong>%s</strong><span>%s</span></li>' % (k + 1, t, x)
+        for k, (t, x) in enumerate(items))
+
+
+def chapter(cid, eye, title, lead, why, blocks, well, no='', icon=''):
+    """Ein Kapitel neben der Bühne: gleiche Bauart auf allen Unterseiten (Markenarchäologie, Leistungen, Ablauf)."""
+    top = ''
+    if no:
+        top = '<div class="dig__top"><span class="dig__no" aria-hidden="true" data-reveal="fade">%s</span>%s</div>' % (no, icon)
+    return '''
+        <article class="dig__ch" id="%s">
+          <div>
+            %s
+            <p class="mono eyebrow dig__eye" data-reveal>%s</p>
+            <h3 class="h3" data-reveal>%s</h3>
+            <p class="lead" data-reveal style="--i:1">%s</p>
+            <p class="text dig__why" data-reveal style="--i:2">%s</p>%s
+          </div>
+          <div class="dig__well" data-reveal="scale" aria-hidden="true">%s</div>
+        </article>''' % (cid, top, eye, title, lead, why, blocks, well)
+
+
+def blk(label, inner, i=2, wide=False):
+    return '''
+            <div class="dig__blk%s" data-reveal style="--i:%d">
+              <p class="mono dig__lab">%s</p>
+              %s
+            </div>''' % (' dig__blk--wide' if wide else '', i, label, inner)
+
+
 CARDS = [
     ('markenidentitaet', '01', 'Markenidentität', 'Logo, Corporate Design, Bildsprache und Tonalität – universell angelegt.'),
     ('design-print', '02', 'Design &amp; Print', 'Geschäftsausstattung, Broschüren, Anzeigen, Raum und Außenwerbung.'),
@@ -535,11 +588,29 @@ def card(key, no, title, text, tall=False, i=0):
 
 def leistungen():
     mat = 'moos'
-    cards = ''.join(card(k, no, t, x, tall=(n == 0), i=(n + 1) % 3) for n, (k, no, t, x) in enumerate(CARDS))
+    stops = [4 * (e + 1) for e in range(7)]
+    icons = {'markenidentitaet': 'identitaet', 'design-print': 'print', 'websites': 'web', 'sichtbarkeit': 'sicht', 'betreuung': 'betreuung'}
+    chs = chapter(
+        'fundament', 'Das Fundament', 'Markenarchäologie',
+        'Wir legen frei, worauf alles steht.',
+        'Bevor wir etwas bauen, graben wir. Fünf Schichten, ein Kern: Wir tragen Schicht um Schicht ab, bis sichtbar wird, wofür dein Unternehmen wirklich steht. Darauf steht alles, was danach kommt.',
+        blk('Die fünf Schichten', '<ul class="taglist">%s</ul>' % ''.join('<li class="tagl">%s</li>' % x for x in ('Auftritt', 'Wahrnehmung', 'Haltung', 'Werte', 'Kern')))
+        + '\n            <div class="dig__more" data-reveal style="--i:3">%s</div>' % btn('markenarchaeologie.html', 'Zur Markenarchäologie', 'light'),
+        seq('haus', frm=0, to=stops[0]))
+    for n, d in enumerate(DETAILS[1:]):
+        chs += chapter(
+            d['file'], 'Raum %s von 05' % d['no'], d['title'], d['lead'], d['intro'],
+            blk('Dazu gehört', rows(d['items']), wide=True),
+            seq('haus', frm=stops[n], to=stops[n + 1]), no=d['no'], icon=gicon('dig__icon', icons[d['file']]))
+    d = DETAILS[0]
+    chs += chapter(
+        d['file'], 'Das Dach', d['title'], d['lead'], d['intro'],
+        blk('Dazu gehört', rows(d['items']), wide=True),
+        seq('haus', frm=stops[5], to=stops[6]))
     body = phead(
         [('index.html', 'Start'), (None, 'Leistungen')],
         'Vom Kern bis zur <br><em class="serif">Oberfläche</em>.',
-        'Ein Dach, fünf Räume, ein Fundament. Du entscheidest, womit wir anfangen. Jeder Baustein steht für sich und passt zu den anderen, weil alle auf demselben Kern stehen.',
+        'Ein Fundament, fünf Räume, ein Dach. Du entscheidest, womit wir anfangen. Jeder Baustein steht für sich und passt zu den anderen.',
         mat,
         btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('ablauf.html', 'So läuft es ab', 'light'),
         art='haus',
@@ -547,28 +618,10 @@ def leistungen():
 
 <section class="section section--surface">
   <div class="wrap">
-    <div class="services">
-      <article class="feature" data-reveal>
-        <p class="mono eyebrow">Das Dach</p>
-        <h3 class="feature__title">Strategisches <em class="serif">Branding</em></h3>
-        <p class="feature__text">Hier entscheidet sich, wofür deine Marke steht – und wofür nicht. Alles darunter folgt daraus.</p>
-        <div class="feature__foot">
-          <ul class="chips">
-            <li class="chip">Positionierung</li>
-            <li class="chip">Markenstrategie</li>
-            <li class="chip">Markenarchitektur</li>
-            <li class="chip">Naming</li>
-          </ul>
-          <a class="round round--sm" href="strategisches-branding.html" aria-label="Mehr zu Strategischem Branding">%s</a>
-        </div>
-      </article>
-      <div class="swipe">%s
+    <div class="dig dig--seq">
+      <div class="core" aria-hidden="true">%s</div>
+      <div class="dig__chs">%s
       </div>
-      <article class="base" data-reveal style="--i:1">
-        <p class="mono eyebrow">Das Fundament</p>
-        <h3 class="base__title">Markenarchäologie: Wir legen frei, worauf alles <em class="serif">steht</em>.</h3>
-        %s
-      </article>
     </div>
   </div>
 </section>
@@ -601,15 +654,36 @@ def leistungen():
     </div>
   </div>
 </section>
-'''.replace('FIG_HAUS', fig('haus')) % (ARROW, cards, btn('markenarchaeologie.html', 'Zur Markenarchäologie', 'light'))
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="mono eyebrow" data-reveal>Eckdaten</p>
+      <h2 class="h3" data-reveal style="--i:1">Was du vorher <br>wissen <em class="serif">willst</em>.</h2>
+    </div>
+    <dl class="facts">
+      <div class="fact" data-reveal><dt class="mono">Start</dt><dd>Erstgespräch</dd><span class="small">Kostenlos, etwa 45 Minuten, unverbindlich.</span></div>
+      <div class="fact" data-reveal style="--i:1"><dt class="mono">Preis</dt><dd>Fest je Baustein</dd><span class="small">Du bekommst ein Angebot, bevor etwas beginnt.</span></div>
+      <div class="fact" data-reveal style="--i:2"><dt class="mono">Dauer</dt><dd>%s</dd><span class="small">Übliche Laufzeit je Baustein ergänzt die Agentur.</span></div>
+      <div class="fact" data-reveal style="--i:3"><dt class="mono">Preisrahmen</dt><dd>%s</dd><span class="small">Ob und wie Preise gezeigt werden, entscheidet die Agentur.</span></div>
+    </dl>
+    <div class="stack-lg" data-reveal>
+      <a class="next" href="ablauf.html">
+        <span><span class="mono">Weiter</span><span class="next__title" style="display:block">So läuft es ab</span></span>
+        <span class="round" aria-hidden="true">%s</span>
+      </a>
+    </div>
+  </div>
+</section>
+''' % (seq('haus', stops=stops), chs, TODO, TODO, ARROW)
     page('leistungen.html', 'Leistungen',
-         'Leistungen von eq-valent: Strategisches Branding, Markenidentität, Design und Print, Websites, Sichtbarkeit und Betreuung.',
+         'Leistungen von eq-valent: Markenarchäologie, Markenidentität, Design und Print, Websites, Sichtbarkeit, Betreuung und Strategisches Branding.',
          mat, 'leistungen', body)
 
 
 DETAILS = [
     dict(file='strategisches-branding', no='Das Dach', title='Strategisches Branding', mat='moos',
-         h1='Wofür deine Marke steht. <br>Und wofür <em class="serif">nicht</em>.',
+         h1='Wofür deine <br>Marke <em class="serif">steht</em>.',
          lead='Hier entscheidet sich, wofür deine Marke steht – und wofür nicht. Alles darunter folgt daraus.',
          intro='Strategisches Branding ist das Dach über allem, was du nach außen zeigst. Es gibt deinem Team Orientierung und macht dich für andere unterscheidbar.',
          items=[('Positionierung', 'Der Platz, den nur du einnimmst: für wen du da bist und was dich unterscheidet.'),
@@ -641,7 +715,7 @@ DETAILS = [
                 ('Entwicklung', 'Sauberer Code nach WCAG 2.2, damit möglichst viele Menschen die Seite nutzen können.'),
                 ('Schnell und sicher', 'Kurze Ladezeiten und eine Technik, auf die du dich verlassen kannst.')]),
     dict(file='sichtbarkeit', no='04', title='Sichtbarkeit', mat='moos',
-         h1='Gefunden werden, wo <br>man dich <em class="serif">sucht</em>.',
+         h1='Gefunden werden, <br>wo man dich <em class="serif">sucht</em>.',
          lead='SEO, GEO, lokale Suche und Kampagnen mit messbarem Ziel.',
          intro='Wer in deiner Stadt nach deiner Leistung sucht, soll bei dir landen. Wir sagen dir vorher, womit du realistisch rechnen kannst.',
          items=[('SEO', 'Damit Suchmaschinen deine Seite verstehen und weit oben zeigen.'),
@@ -657,75 +731,6 @@ DETAILS = [
                 ('Weiterentwicklung', 'Dein Auftritt wächst mit deinem Unternehmen mit.'),
                 ('Datenschutz', 'Alles, was wir einrichten und messen, ist datenschutzkonform.')]),
 ]
-
-
-def leistung_detail(n, d):
-    nxt = DETAILS[(n + 1) % len(DETAILS)]
-    items = ''
-    for i, (t, x) in enumerate(d['items']):
-        items += ('\n      <li class="incl__item" data-reveal style="--i:%d"><span class="mono">%02d</span>'
-                  '<div><h3 class="title">%s</h3><p class="text">%s</p></div></li>' % (i % 2, i + 1, t, x))
-    body = phead(
-        [('index.html', 'Start'), ('leistungen.html', 'Leistungen'), (None, d['no'])],
-        d['h1'], d['lead'], d['mat'],
-        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('leistungen.html', 'Alle Leistungen', 'light'),
-    ) + '''
-
-<section class="section section--surface">
-  <div class="wrap">
-    <div class="svc-lead">
-      <div>
-        <p class="mono eyebrow" data-reveal>Worum es geht</p>
-        <h2 class="h3" data-reveal style="--i:1">%s</h2>
-      </div>
-      <p class="lead" data-reveal style="--i:2">%s</p>
-    </div>
-    <ol class="incl">%s
-    </ol>
-  </div>
-</section>
-
-<section class="section section--dark">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="mono eyebrow" data-reveal>Einblicke</p>
-      <h2 class="h2" data-reveal style="--i:1">So sieht das <br><em class="serif">aus</em>.</h2>
-      <p class="lead" data-reveal style="--i:2">Hier zeigen wir Beispiele aus echten Projekten. %s</p>
-    </div>
-    <div class="cols-3 stack-lg">
-      <div data-reveal>%s</div>
-      <div data-reveal style="--i:1">%s</div>
-      <div data-reveal style="--i:2">%s</div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="mono eyebrow" data-reveal>Eckdaten</p>
-      <h2 class="h3" data-reveal style="--i:1">Was du vorher <br>wissen <em class="serif">willst</em>.</h2>
-    </div>
-    <dl class="facts">
-      <div class="fact" data-reveal><dt class="mono">Start</dt><dd>Erstgespräch</dd><span class="small">Kostenlos, etwa 45 Minuten, unverbindlich.</span></div>
-      <div class="fact" data-reveal style="--i:1"><dt class="mono">Preis</dt><dd>Fest je Baustein</dd><span class="small">Du bekommst ein Angebot, bevor etwas beginnt.</span></div>
-      <div class="fact" data-reveal style="--i:2"><dt class="mono">Dauer</dt><dd>%s</dd><span class="small">Übliche Laufzeit ergänzt die Agentur.</span></div>
-      <div class="fact" data-reveal style="--i:3"><dt class="mono">Preisrahmen</dt><dd>%s</dd><span class="small">Ob und wie Preise gezeigt werden, entscheidet die Agentur.</span></div>
-    </dl>
-    <div class="stack-lg" data-reveal>
-      <a class="next" href="%s.html">
-        <span><span class="mono">Nächste Leistung</span><span class="next__title" style="display:block">%s</span></span>
-        <span class="round" aria-hidden="true">%s</span>
-      </a>
-    </div>
-  </div>
-</section>
-''' % (d['title'], d['intro'], items, TODO,
-       ph('Beispiel folgt', ar='4/5', cls=''), ph('Beispiel folgt', ar='4/5'), ph('Beispiel folgt', ar='4/5'),
-       TODO, TODO, nxt['file'], nxt['title'], ARROW)
-    page(d['file'] + '.html', re.sub(r'&amp;', '&amp;', d['title']),
-         re.sub(r'<[^>]+>', '', d['lead']).replace('&amp;', 'und') + ' Eine Leistung von eq-valent.',
-         d['mat'], 'leistungen', body)
 
 
 # =============================================================================
@@ -755,6 +760,7 @@ def arbeiten():
         'Erst gegraben. <br>Dann <em class="serif">gestaltet</em>.',
         'Jedes Projekt beginnt unter der Oberfläche. Hier zeigen wir, was wir gefunden haben und was daraus geworden ist.',
         mat,
+        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('ablauf.html', 'So läuft es ab', 'light'),
         art='kugel',
     ) + '''
 
@@ -801,6 +807,7 @@ def fallbeispiel():
         'Projektname <br><em class="serif">folgt</em>.',
         'Vorlage für ein Fallbeispiel. Ein Satz, der sagt, worum es ging und was am Ende stand.',
         mat,
+        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('arbeiten.html', 'Alle Arbeiten', 'light'),
     ) + '''
 
 <section class="section section--surface">
@@ -856,19 +863,23 @@ STEPS = [
 ]
 
 
+STEP_WHY = [
+    'Am Anfang steht kein Angebot, sondern ein Gespräch. Danach weißt du, ob und wie wir helfen können.',
+    'Bevor wir etwas gestalten, wollen wir verstehen, was dein Unternehmen ausmacht. Du entscheidest danach, womit wir anfangen.',
+    'Jeder Baustein hat einen festen Preis. Es kommt nichts dazu, das nicht vorher besprochen war.',
+    'Dein Auftritt wächst mit deinem Unternehmen mit. Inhalte und Technik bleiben aktuell.',
+]
+
+
 def ablauf():
     mat = 'moos'
-    nums = ''.join('<span class="flow__n%s">%02d</span>' % (' is-on' if i == 0 else '', i + 1) for i in range(4))
-    steps = ''
+    stops = [5 * (i + 1) for i in range(4)]
+    chs = ''
     for i, (t, x, meta) in enumerate(STEPS):
-        m = ''.join('<span>%s</span>' % s for s in meta) + '<span>Dauer %s</span>' % TODO
-        steps += '''
-        <li class="flow__step">
-          <span class="mono">Schritt %02d</span>
-          <h3 class="title" data-reveal>%s</h3>
-          <p class="lead" data-reveal style="--i:1">%s</p>
-          <p class="flow__meta" data-reveal style="--i:2">%s</p>
-        </li>''' % (i + 1, t, x, m)
+        tags = ''.join('<li class="tagl">%s</li>' % m for m in meta) + '<li class="tagl">Dauer %s</li>' % TODO
+        chs += chapter('schritt-%02d' % (i + 1), 'Schritt %02d von 04' % (i + 1), t, x, STEP_WHY[i],
+                       blk('Das steht fest', '<ul class="taglist">%s</ul>' % tags),
+                       seq('stufen', frm=stops[i] - 5, to=stops[i]), no='%02d' % (i + 1))
     prices = ''
     for i, (t, x) in enumerate([
         ('Ein erster Schritt', 'Für alle, die mit einem einzelnen Baustein anfangen wollen.'),
@@ -887,16 +898,16 @@ def ablauf():
         'Schicht für <br><em class="serif">Schicht</em>.',
         'Vier Schritte, vom ersten Gespräch bis zum Dranbleiben. Bei jedem weißt du, woran du bist.',
         mat,
-        btn('kontakt.html', 'Erstgespräch vereinbaren'),
+        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('leistungen.html', 'Alle Leistungen', 'light'),
         art='stufen',
     ) + '''
 
 <section class="section section--surface">
   <div class="wrap">
-    <div class="flow">
-      <div class="flow__num" aria-hidden="true">%s</div>
-      <ol class="flow__steps">%s
-      </ol>
+    <div class="dig dig--seq">
+      <div class="core" aria-hidden="true">%s</div>
+      <div class="dig__chs">%s
+      </div>
     </div>
   </div>
 </section>
@@ -925,7 +936,7 @@ def ablauf():
     </div>
   </div>
 </section>
-'''.replace('FIG_STUFEN', fig('stufen')) % (nums, steps, prices, faq(FAQ))
+''' % (seq('stufen', stops=stops), chs, prices, faq(FAQ))
     page('ablauf.html', 'Ablauf und Investition',
          'So läuft die Zusammenarbeit mit eq-valent ab: vier Schritte, fester Preis je Baustein, häufige Fragen.',
          mat, 'ablauf', body)
@@ -939,11 +950,11 @@ def fuer_wen():
     rows = ''
     for i, (key, t, x, links) in enumerate([
         ('unternehmen', 'Unternehmen', 'Du hast über Jahre etwas aufgebaut. Dein Auftritt soll zeigen, was dahintersteckt – für Kunden und für Menschen, die bei dir arbeiten wollen.',
-         [('strategisches-branding.html', 'Strategisches Branding'), ('sichtbarkeit.html', 'Sichtbarkeit')]),
+         [('leistungen.html#strategisches-branding', 'Strategisches Branding'), ('leistungen.html#sichtbarkeit', 'Sichtbarkeit')]),
         ('praxen', 'Praxen', 'Patientinnen und Patienten entscheiden oft vor dem ersten Termin. Dein Auftritt zeigt ihnen, wie es sich bei dir anfühlt: klar, zugänglich und vertrauenswürdig.',
-         [('markenidentitaet.html', 'Markenidentität'), ('websites.html', 'Websites')]),
+         [('leistungen.html#markenidentitaet', 'Markenidentität'), ('leistungen.html#websites', 'Websites')]),
         ('kanzleien', 'Kanzleien', 'Mandantinnen und Mandanten suchen Kompetenz und jemanden, der sie versteht. Deine Marke macht beides sichtbar, sachlich und nahbar.',
-         [('strategisches-branding.html', 'Strategisches Branding'), ('design-print.html', 'Design &amp; Print')]),
+         [('leistungen.html#strategisches-branding', 'Strategisches Branding'), ('leistungen.html#design-print', 'Design &amp; Print')]),
     ]):
         pills = ''.join('<a class="linkpill" href="%s">%s%s</a>' % (h, l, ARROW) for h, l in links)
         rows += '''
@@ -959,10 +970,10 @@ def fuer_wen():
     </article>''' % (key, ph('Bild folgt', '1500 × 1200 px'), i + 1, t, x, TODO, pills)
     body = phead(
         [('index.html', 'Start'), (None, 'Für wen')],
-        'Für alle, die <br>mehr zu sagen <em class="serif">haben</em>.',
+        'Für alle, die mehr <br>zu sagen <em class="serif">haben</em>.',
         'Für Unternehmen, Praxen und Kanzleien, von der Einzelpraxis bis zu rund 500 Mitarbeitenden.',
         mat,
-        btn('kontakt.html', 'Erstgespräch vereinbaren'),
+        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('leistungen.html', 'Alle Leistungen', 'light'),
         art='formen',
     ) + '''
 
@@ -1010,6 +1021,7 @@ def ueber_uns():
         'Die Menschen <br>hinter der <em class="serif">Grabung</em>.',
         'eq-valent entwickelt Marken aus ihrem Kern heraus. Dahinter stehen Menschen, die zuhören, bevor sie gestalten.',
         mat,
+        btn('kontakt.html', 'Erstgespräch vereinbaren') + btn('ablauf.html', 'So läuft es ab', 'light'),
         art='trio',
     ) + '''
 
@@ -1103,6 +1115,7 @@ def kontakt():
         'Was liegt unter <br>deiner <em class="serif">Oberfläche</em>?',
         'Ein Gespräch, kein Verkaufstermin. Du schilderst deine Situation. Fabienne hört zu und sagt dir ehrlich, ob und wie wir helfen können.',
         mat,
+        btn('#mailform', 'Nachricht schreiben') + btn('tel:+4917655198998', 'Anrufen', 'light'),
     ) + '''
 
 <section class="section section--surface">
@@ -1161,7 +1174,8 @@ def kontakt():
 # =============================================================================
 def legal(fname, title, h1, inner):
     body = phead([('index.html', 'Start'), (None, title)], h1,
-                 'Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.', 'moos') + '''
+                 'Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.', 'moos',
+                 btn('kontakt.html', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
 
 <section class="section section--surface">
   <div class="wrap">
@@ -1176,7 +1190,7 @@ def legal(fname, title, h1, inner):
 
 
 def impressum():
-    legal('impressum.html', 'Impressum', '<em class="serif">Impressum</em>.', '''
+    legal('impressum.html', 'Impressum', 'Rechtliches. <br><em class="serif">Impressum</em>.', '''
       <h2>Angaben zum Anbieter</h2>
       <p>eq-valent<br>Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen</p>
       <p>Rechtsform und vollständiger Firmenname %(t)s</p>
@@ -1193,7 +1207,7 @@ def impressum():
 
 
 def datenschutz():
-    legal('datenschutz.html', 'Datenschutz', '<em class="serif">Datenschutz</em>.', '''
+    legal('datenschutz.html', 'Datenschutz', 'Rechtliches. <br><em class="serif">Datenschutz</em>.', '''
       <h2>Verantwortliche Stelle</h2>
       <p>eq-valent<br>Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen<br>E-Mail: <a href="mailto:info@eq-valent.de">info@eq-valent.de</a></p>
       <h2>Was diese Website technisch tut</h2>
@@ -1215,8 +1229,6 @@ def datenschutz():
 if __name__ == '__main__':
     markenarchaeologie()
     leistungen()
-    for n, d in enumerate(DETAILS):
-        leistung_detail(n, d)
     arbeiten()
     fallbeispiel()
     ablauf()

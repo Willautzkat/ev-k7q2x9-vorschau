@@ -838,7 +838,8 @@ body{background:transparent}
 /* Bühne: der Bereich füllt den Bildschirm, rastet ein, zoomt leicht heran und läuft erst weiter, wenn Text und Kugel fertig sind */
 @media (min-width:64.0625rem) and (min-height:26rem){
   .js .haltung{padding-block:0}
-  .js .haltung::after{content:"";display:block;height:105vh}
+  /* Länge des Stands: bewusst kurz und fest (rund zwei bis drei Dreh am Mausrad), nicht an die Fensterhöhe gebunden */
+  .js .haltung::after{content:"";display:block;height:13.75rem}
   .js .haltung__pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:3rem}
   .js .haltung__stage{transform-origin:50% 55%;will-change:transform}
 }

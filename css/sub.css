@@ -435,3 +435,77 @@
   .when .incl__item{grid-template-columns:4.5rem minmax(0,1fr)}
   .when__no{font-size:2.75rem}
 }
+
+/* ---------- Einheitlicher Seitenkopf (alle Unterseiten gleich) ----------
+   Pfad, Überschrift in zwei Zeilen, Text mit Platz für drei Zeilen, zwei Knöpfe, rechts eine Bühne fester Größe.
+   Tilde oder Drehobjekt stehen mittig in derselben Bühne. Dadurch ist der Kopf auf jeder Seite gleich hoch,
+   und Knöpfe und Bild sitzen überall an derselben Stelle. */
+.phead__stage{min-width:0}
+/* Überschrift immer in genau zwei Zeilen: Die Schriftgröße folgt der Breite der Textspalte (cqi), die Zeilen brechen nicht um.
+   8,5em ist die breiteste Zeile aller Seiten („Schnell, sicher und“), deshalb höchstens 11,4 % der Spaltenbreite. */
+.phead__txt{container-type:inline-size;min-width:0}
+.phead .h2{font-size:min(var(--fs-h2),11.4cqi);white-space:nowrap}
+.phead .h2 br{display:inline}
+@media (min-width:64.0625rem){
+  .phead__in{grid-template-columns:minmax(0,1fr) clamp(17rem,29vw,27rem);align-items:center}
+  .phead .h2{min-height:calc(2em*var(--lh-h2))}
+  .phead .lead{min-height:calc(3em*var(--lh-lead))}
+  .phead__actions{flex-wrap:nowrap}
+  .phead__stage{display:grid;place-items:center;aspect-ratio:27/20}
+  .phead__stage .phead__art{justify-self:center;width:100%;margin:0}
+  .phead__stage .spin{justify-self:center;width:133.4%;max-width:none;margin:-29.6% -16.7%}
+}
+/* Schmale Desktops: Die Textspalte ist schmaler, der Text braucht bis zu vier Zeilen */
+@media (min-width:64.0625rem) and (max-width:80rem){.phead .lead{min-height:calc(4em*var(--lh-lead))}}
+@media (max-width:64rem){
+  .phead .lead{min-height:calc(2em*var(--lh-lead))}
+  .phead__stage{order:-1;display:flex;align-items:center;height:9.5rem;margin-bottom:2rem}
+  .phead__stage .phead__art{order:0;width:15rem;margin:0 0 0 -.25rem}
+  .phead__stage .spin{order:0;width:19rem;margin:-4.75rem 0 -4.75rem -3.25rem}
+}
+@media (max-width:40rem){
+  .phead .lead{min-height:calc(4em*var(--lh-lead))}
+  .phead__stage{height:6.5rem;margin-bottom:1.5rem}
+  .phead__stage .phead__art{width:9.5rem}
+  .phead__stage .spin{width:14rem;margin:-3.75rem 0 -3.75rem -2.75rem}
+}
+
+/* ---------- Bühne mit Bildfolge neben den Kapiteln (Leistungen, Ablauf) ----------
+   Ein gerendertes Objekt baut sich Kapitel für Kapitel auf. Das Bild ist ein Raster aus Einzelbildern (--c Spalten, --r Zeilen),
+   zwei Ebenen zeigen zwei benachbarte Bilder und blenden ineinander (js/sub.js). Bewegt werden nur transform und opacity. */
+.seq{position:relative;aspect-ratio:1;width:100%;pointer-events:none}
+.seq__f{position:absolute;inset:0;overflow:hidden}
+.seq__f--b{opacity:var(--o,0)}
+.seq__s{display:block;width:calc(var(--c)*100%);height:calc(var(--r)*100%);max-width:none;transform:translate(calc(var(--x,0)*-100%/var(--c)),calc(var(--y,0)*-100%/var(--r)))}
+.seq__f--b .seq__s{transform:translate(calc(var(--x2,0)*-100%/var(--c)),calc(var(--y2,0)*-100%/var(--r)))}
+.dig--seq .core{top:calc(50vh - 13.5rem)}
+.dig--seq .core .seq{width:118%;margin:-9%}
+.dig__well .seq{position:absolute;left:-9%;top:-9%;width:118%}
+@media (max-width:64rem){.dig--seq .core{display:none}}
+/* Kapitel: Kopfzeile mit gravierter Nummer und Glas-Icon, Vorzeile, Zeilenliste */
+.dig__top{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;max-width:40rem}
+.dig__icon{position:relative;flex:none;display:block;width:5.5rem;height:5.5rem;margin-bottom:.5rem;border-radius:50%;overflow:hidden}
+.dig__eye{margin-top:1.75rem}
+.dig__ch>div>.dig__eye:first-child{margin-top:0}
+.dig__eye + .h3{margin-top:1rem}
+.dig__blk--wide{max-width:46rem}
+.dig__more{margin-top:2.25rem}
+.rows{margin-top:1rem;border-bottom:1px solid var(--c-line)}
+.rows li{display:grid;grid-template-columns:2.75rem minmax(0,13rem) minmax(0,1fr);column-gap:1.25rem;align-items:baseline;padding:1rem 0;border-top:1px solid var(--c-line)}
+.rows li>.mono{padding:0}
+.rows strong{font-size:var(--fs-faq);line-height:1.35;font-weight:500;letter-spacing:-.012em}
+.rows li>span:last-child{color:var(--c-muted)}
+@media (min-width:64.0625rem) and (max-height:42rem){.dig--seq .core{top:calc(50vh - 10rem)}}
+@media (max-width:40rem){
+  .rows li{grid-template-columns:2.25rem minmax(0,1fr);row-gap:.25rem}
+  .rows li>span:last-child{grid-column:2}
+  .dig__icon{width:3.75rem;height:3.75rem}
+}
+@media (max-width:64rem){.dig--seq{grid-template-columns:minmax(0,1fr)}}
+.dig__ch>div{min-width:0}
+@media (max-width:40rem){.dig__ch .h3,.rows strong{hyphens:auto;overflow-wrap:anywhere}}
+/* Schmale Desktops: Titel und Text der Zeilen untereinander, damit der Text nicht in einer schmalen Spalte umbricht */
+@media (min-width:40.0625rem) and (max-width:80rem){
+  .rows li{grid-template-columns:2.75rem minmax(0,1fr);row-gap:.25rem}
+  .rows li>span:last-child{grid-column:2}
+}

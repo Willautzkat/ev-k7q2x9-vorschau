@@ -384,12 +384,13 @@
          so läuft die Animation immer zu Ende, auch bei schnellem Scrollen */
       var gate = window.__scrollGate ? window.__scrollGate() : null;
       if (gate) {
-        var LEAD = 92;
+        /* höchstens knapp die halbe Strecke voraus: Der Stand ist kurz, soll aber nicht in einem Zug durchrauschen */
+        var LEAD = Math.max(92, (gate[1] - gate[0]) * 0.44);
         if (dy > 0 && from < gate[1] && to > gate[0]) to = Math.min(to, Math.max(from, gate[0]) + LEAD);
         else if (dy < 0 && from > gate[0] && to < gate[1]) to = Math.max(to, Math.min(from, gate[1]) - LEAD);
       }
       var gated = gate && to !== (sRun ? sTarget : window.scrollY) + dy;
-      sGo(to, gated ? 7 : Math.abs(dy) < 40 ? 16 : 7);
+      sGo(to, gated ? 6 : Math.abs(dy) < 40 ? 16 : 7);
     }, { passive: false });
     /* Tastatur, Scrollleiste und Co. laufen nativ – der Nachlauf übernimmt deren Stand */
     window.addEventListener('keydown', function () { sRun = false; }, { passive: true });

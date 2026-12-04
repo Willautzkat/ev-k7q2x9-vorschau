@@ -195,6 +195,61 @@
     spins.forEach(function (s) { spinDraw(s); spinIO.observe(s.el); });
   }
 
+  /* Bildfolgen: gerendertes Raster aus Einzelbildern. Die Bühne neben den Kapiteln läuft zum Bild des aktiven Kapitels (stops),
+     die kleinen Fassungen je Kapitel (Handy, Tablet) spielen einmal von from nach to, sobald sie im Bild sind. */
+  var seqs = $$('.seq').map(function (el) {
+    var st = el.getAttribute('data-stops');
+    return { el: el, n: parseInt(el.getAttribute('data-seq'), 10) || 1, cols: parseInt(el.getAttribute('data-cols'), 10) || 1,
+      stops: st ? st.split(',').map(Number) : null, from: parseInt(el.getAttribute('data-from'), 10) || 0, to: parseInt(el.getAttribute('data-to'), 10) || 0,
+      cur: 0, target: 0, speed: 12, k: -1, o: -1 };
+  });
+  var seqMain = seqs.filter(function (q) { return q.stops; })[0] || null, seqRun = false, seqLast = 0;
+  function seqDraw(q) {
+    var k = Math.floor(q.cur + 1e-4), o = q.cur - k;
+    if (k >= q.n - 1) { k = q.n - 1; o = 0; }
+    if (o < 0.02) o = 0;
+    if (k !== q.k) {
+      q.k = k;
+      var k2 = Math.min(q.n - 1, k + 1), st = q.el.style;
+      st.setProperty('--x', k % q.cols); st.setProperty('--y', Math.floor(k / q.cols));
+      st.setProperty('--x2', k2 % q.cols); st.setProperty('--y2', Math.floor(k2 / q.cols));
+    }
+    if (o !== q.o) { q.o = o; q.el.style.setProperty('--o', o.toFixed(3)); }
+  }
+  function seqTick(t) {
+    var dt = Math.min(0.05, (t - seqLast) / 1000 || 0.016), busy = false;
+    seqLast = t;
+    seqs.forEach(function (q) {
+      var d = q.target - q.cur;
+      if (!d) return;
+      var step = q.speed * dt;
+      if (Math.abs(d) <= step) q.cur = q.target; else { q.cur += d > 0 ? step : -step; busy = true; }
+      seqDraw(q);
+    });
+    if (busy) requestAnimationFrame(seqTick); else seqRun = false;
+  }
+  function seqTo(q, f) {
+    if (q.target === f) return;
+    q.target = f;
+    /* weite Sprünge (Klick im Menü, schnelles Scrollen) laufen schneller, damit die Bühne nie lange hinterherhinkt */
+    q.speed = Math.max(12, Math.abs(f - q.cur) / 0.9);
+    if (reduce) { q.cur = f; seqDraw(q); return; }
+    if (!seqRun) { seqRun = true; seqLast = performance.now(); requestAnimationFrame(seqTick); }
+  }
+  function seqGo(n) { if (seqMain) seqTo(seqMain, n < 0 ? 0 : seqMain.stops[Math.min(n, seqMain.stops.length - 1)]); }
+  seqs.forEach(function (q) { if (!q.stops) { q.cur = q.target = reduce ? q.to : q.from; } seqDraw(q); });
+  if (!reduce && 'IntersectionObserver' in window) {
+    var seqIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        seqs.forEach(function (q) {
+          if (q.el !== e.target) return;
+          if (e.isIntersecting) seqTo(q, q.to); else if (e.boundingClientRect.top > 0) seqTo(q, q.from);
+        });
+      });
+    }, { threshold: 0.6 });
+    seqs.forEach(function (q) { if (!q.stops) seqIO.observe(q.el); });
+  }
+
   var M = { ready: false };
   /* Tellerstapel neben den Kapiteln: gleitet zur aktiven Schicht (--p = abgetragene Schichten, wie auf der Startseite) */
   var digStack = $('#digstack'), dsCur = 0, dsTarget = 0, dsRun = false, dsLast = 0;
@@ -267,6 +322,7 @@
       if (cur !== digCur) {
         digCur = cur;
         dsGo(cur);
+        seqGo(cur);
         coreBtns.forEach(function (b, idx) {
           var on = idx === cur;
           b.classList.toggle('is-on', on);
