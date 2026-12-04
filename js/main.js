@@ -502,7 +502,8 @@
       } else if (M.rings) {
         var rt = M.rings.top - y, rc = rt + M.rings.h / 2;
         if (rt + M.rings.h > 0 && rt < vh) {
-          if (archTop) { vw = smooth01(0, 1, (vh * 0.84 - rc) / (vh * 0.18)); raw = clamp01((vh * 0.64 - rc) / (vh * 0.4)); }
+          /* ohne Stand (Handy, Tablet): die Drehung hat doppelt so viel Scrollweg wie früher (92 % bis 56 % der Fensterhöhe), direkt danach wird abgetragen */
+          if (archTop) { vw = smooth01(0, 1, (vh * 0.92 - rc) / (vh * 0.36)); raw = clamp01((vh * 0.56 - rc) / (vh * 0.34)); }
           else raw = clamp01((vh * 0.78 - rc) / (vh * 0.5));
         }
       }
@@ -524,7 +525,7 @@
   var pT = 4, pC = 4, pRaf = 0, pLast = 0;
   /* Blick von oben (nur mit der Klasse arch--top am Abschnitt): vT/vC 0 = Draufsicht, 1 = Schrägsicht wie bisher */
   var plateFaces = $$('.plate__face');
-  var vT = 1, vC = 1, vOpen = null, vNear = false, vHole = -1;
+  var vT = 1, vC = 1, vOpen = null, vNear = false, vHole = -1, vLite = false;
   /* Ausschnitt für die Oberseite eines Tellers: alles außer einem Kreis in der Mitte (r = Anteil am Tellerradius) */
   function ringClip(r) {
     if (r <= 0.002) return '';
@@ -540,6 +541,12 @@
     /* Löcher schließen erst langsam, zum Ende zügig, damit kein kleines Restloch stehen bleibt */
     /* Schattenrichtung in 3°-Schritten nachführen: so werden die Stufen nicht in jedem Bild neu gezeichnet */
     var cx = Math.max(0, (vC - 0.36) / 0.64), c = cx * cx * (0.4 + 0.6 * cx), ang = (45 + Math.round(42 * vC / 3) * 3) * Math.PI / 180, st = rings.style, open = c < 1 && vNear;
+    /* Leichte Fassung ohne Stand (Handy, Tablet): keine Löcher in den Tellern. Die weiche Draufsicht (.crater__soft) liegt auf dem
+       obersten Teller, kippt mit und blendet erst in der zweiten Hälfte der Drehung aus. So bewegen sich dort nur transform und opacity,
+       es wird nichts in jedem Bild neu gezeichnet (die Löcher kosteten am Handy sichtbar Bilder). */
+    var lite = !M.pinned, lt = lite && vNear && vC < 0.8;
+    if (lite) open = false;
+    if (lt !== vLite) { vLite = lt; rings.classList.toggle('is-lite', lt); }
     st.setProperty('--v', vC.toFixed(4));
     st.setProperty('--h', (1 - c).toFixed(4));
     st.setProperty('--a', smooth01(0.86, 1, c).toFixed(4));

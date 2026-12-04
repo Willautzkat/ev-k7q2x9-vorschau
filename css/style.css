@@ -1445,3 +1445,9 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 @media (min-width:112.5rem) and (min-height:59rem){html{font-size:112.5%}}
 @media (min-width:143.75rem) and (min-height:72rem){html{font-size:131.25%}}
 @media (min-width:187.5rem) and (min-height:84rem){html{font-size:150%}}
+
+/* ---------- 03 Markenarchäologie am Handy und Tablet: leichte Drehung (04.12.2026) ----------
+   Ohne Stand setzt main.js is-lite statt is-open: keine Löcher, die weiche Draufsicht bleibt bis zur Hälfte der Drehung
+   auf dem obersten Teller und blendet dann aus. */
+.arch--top .is-lite .crater__soft{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
+  transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc((.74 - var(--v))*4.2),1)}
