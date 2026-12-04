@@ -509,3 +509,16 @@
   .rows li{grid-template-columns:2.75rem minmax(0,1fr);row-gap:.25rem}
   .rows li>span:last-child{grid-column:2}
 }
+
+/* ---------- Haus in Ebenen (Leistungen, 04.12.2026) ----------
+   Ersetzt für das Haus die Bildfolge .seq: je Bauzustand ein scharfes Bild (.bau__f, Raster 4 x 2), je Bauteil ein freigestellter
+   Ausschnitt (.bau__p), der sich per transform absenkt (js/sub.js). Lage und Größe kommen aus data-geo (werkzeug/unterseiten.py). */
+.bau{position:relative;aspect-ratio:1;width:100%;pointer-events:none}
+.bau__f{position:absolute;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);overflow:hidden}
+.bau__f--b{opacity:0}
+.bau__s{display:block;width:400%;height:200%;max-width:none}
+.bau__p{position:absolute;overflow:hidden}
+.bau__p--b{opacity:0;will-change:transform,opacity}
+.bau__t{display:block;max-width:none}
+.dig--seq .core .bau{width:118%;margin:-9%}
+.dig__well .bau{position:absolute;left:-9%;top:-9%;width:118%}

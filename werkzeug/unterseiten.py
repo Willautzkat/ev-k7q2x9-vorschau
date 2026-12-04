@@ -13,6 +13,7 @@ beim nächsten Lauf verloren). Logo und Symbol-Vorlagen werden aus index.html ü
 
 Alles, was noch von der Agentur kommen muss, ist auf den Seiten mit „folgt“ markiert.
 """
+import json
 import os
 import re
 
@@ -523,6 +524,38 @@ def seq(name, stops=None, frm=0, to=0, cls=''):
             % (' ' + cls if cls else '', n, c, data, c, r, img, img))
 
 
+# Haus in Ebenen: Maße aus render/ebenen.py (out/haus-geo.json). frame = Ausschnitt der Zustandsbilder in der Bühne (links, oben,
+# Breite, Höhe als Anteil), fpx/spx = Bildpunkte je Zustandsbild und des Teile-Streifens (große Fassung), fly = Fallhöhe als Anteil
+# der Bühnenhöhe, parts = je Bauteil Lage und Größe in der Bühne und Beginn im Streifen (Anteil der Streifenbreite).
+HAUS_GEO = {'frame': [0.05278, 0.29583, 0.875, 0.52917], 'fpx': [1260, 762], 'spx': [2580, 414], 'fly': 0.26358,
+            'parts': [[0.19306, 0.41806, 0.5, 0.27361, 0.0],
+                      [0.25278, 0.30139, 0.16111, 0.2625, 0.28217],
+                      [0.30833, 0.31667, 0.16111, 0.2625, 0.37519],
+                      [0.3625, 0.33333, 0.16111, 0.2625, 0.46822],
+                      [0.41806, 0.34861, 0.16111, 0.2625, 0.56124],
+                      [0.47222, 0.36389, 0.16111, 0.2625, 0.65426],
+                      [0.21667, 0.2125, 0.45278, 0.2875, 0.74729]]}
+
+
+def bau(stops=None, frm=0, to=0):
+    """Bühne mit dem Haus in Ebenen. Mit stops läuft sie neben den Kapiteln mit (Kapitel n -> stops[n] gesetzte Teile),
+    mit frm/to setzt sie einmal die Teile frm bis to, sobald sie im Bild ist (Handy und Tablet, je Kapitel)."""
+    g = HAUS_GEO
+    big, k = ('', 1) if stops else ('-klein', 2)
+    fw, fh = g['fpx'][0] // k, g['fpx'][1] // k
+    sw, sh = g['spx'][0] // k, g['spx'][1] // k
+    fimg = ('<img class="bau__s" src="assets/img/haus-ebenen-moos%s.webp" data-ms="assets/img/haus-ebenen-{m}%s.webp" width="%d" height="%d" alt="" loading="lazy" decoding="async">'
+            % (big, big, fw * 4, fh * 2))
+    pimg = ('<img class="bau__t" src="assets/img/haus-teile-moos%s.webp" data-ms="assets/img/haus-teile-{m}%s.webp" width="%d" height="%d" alt="" loading="lazy" decoding="async">'
+            % (big, big, sw, sh))
+    geo = json.dumps({'fly': round(g['fly'], 5), 'sw': round(g['spx'][0] / g['fpx'][0] * g['frame'][2], 5), 'sh': round(g['spx'][1] / g['fpx'][1] * g['frame'][3], 5),
+                      'parts': [[round(v, 5) for v in p] for p in g['parts']]}, separators=(',', ':'))
+    data = 'data-stops="%s"' % ','.join(str(x) for x in stops) if stops else 'data-from="%d" data-to="%d"' % (frm, to)
+    st = '--fx:%.3f%%;--fy:%.3f%%;--fw:%.3f%%;--fh:%.3f%%' % tuple(v * 100 for v in g['frame'])
+    return ('<div class="bau" %s data-geo=\'%s\' style="%s"><div class="bau__f">%s</div><div class="bau__p">%s</div>'
+            '<div class="bau__f bau__f--b">%s</div><div class="bau__p bau__p--b">%s</div></div>' % (data, geo, st, fimg, pimg, fimg, pimg))
+
+
 def rows(items):
     return '<ol class="rows">%s</ol>' % ''.join(
         '<li><span class="mono" aria-hidden="true">%02d</span><strong>%s</strong><span>%s</span></li>' % (k + 1, t, x)
@@ -588,7 +621,7 @@ def card(key, no, title, text, tall=False, i=0):
 
 def leistungen():
     mat = 'moos'
-    stops = [4 * (e + 1) for e in range(7)]
+    stops = [e + 1 for e in range(7)]   # gesetzte Bauteile je Kapitel
     icons = {'markenidentitaet': 'identitaet', 'design-print': 'print', 'websites': 'web', 'sichtbarkeit': 'sicht', 'betreuung': 'betreuung'}
     chs = chapter(
         'fundament', 'Das Fundament', 'Markenarchäologie',
@@ -596,17 +629,17 @@ def leistungen():
         'Bevor wir etwas bauen, graben wir. Fünf Schichten, ein Kern: Wir tragen Schicht um Schicht ab, bis sichtbar wird, wofür dein Unternehmen wirklich steht. Darauf steht alles, was danach kommt.',
         blk('Die fünf Schichten', '<ul class="taglist">%s</ul>' % ''.join('<li class="tagl">%s</li>' % x for x in ('Auftritt', 'Wahrnehmung', 'Haltung', 'Werte', 'Kern')))
         + '\n            <div class="dig__more" data-reveal style="--i:3">%s</div>' % btn('markenarchaeologie.html', 'Zur Markenarchäologie', 'light'),
-        seq('haus', frm=0, to=stops[0]))
+        bau(frm=0, to=stops[0]))
     for n, d in enumerate(DETAILS[1:]):
         chs += chapter(
             d['file'], 'Raum %s von 05' % d['no'], d['title'], d['lead'], d['intro'],
             blk('Dazu gehört', rows(d['items']), wide=True),
-            seq('haus', frm=stops[n], to=stops[n + 1]), no=d['no'], icon=gicon('dig__icon', icons[d['file']]))
+            bau(frm=stops[n], to=stops[n + 1]), no=d['no'], icon=gicon('dig__icon', icons[d['file']]))
     d = DETAILS[0]
     chs += chapter(
         d['file'], 'Das Dach', d['title'], d['lead'], d['intro'],
         blk('Dazu gehört', rows(d['items']), wide=True),
-        seq('haus', frm=stops[5], to=stops[6]))
+        bau(frm=stops[5], to=stops[6]))
     body = phead(
         [('index.html', 'Start'), (None, 'Leistungen')],
         'Vom Kern bis zur <br><em class="serif">Oberfläche</em>.',
@@ -675,7 +708,7 @@ def leistungen():
     </div>
   </div>
 </section>
-''' % (seq('haus', stops=stops), chs, TODO, TODO, ARROW)
+''' % (bau(stops=stops), chs, TODO, TODO, ARROW)
     page('leistungen.html', 'Leistungen',
          'Leistungen von eq-valent: Markenarchäologie, Markenidentität, Design und Print, Websites, Sichtbarkeit, Betreuung und Strategisches Branding.',
          mat, 'leistungen', body)

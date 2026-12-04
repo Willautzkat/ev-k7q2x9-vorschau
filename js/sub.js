@@ -250,6 +250,77 @@
     seqs.forEach(function (q) { if (!q.stops) seqIO.observe(q.el); });
   }
 
+  /* Haus in Ebenen (Leistungen): je Bauzustand ein scharfes gerendertes Bild, je Bauteil ein freigestellter Ausschnitt.
+     Das Bauteil senkt sich per transform ab, sein Schatten (im nächsten Zustandsbild) blendet dabei ein. Dadurch läuft die
+     Bewegung in voller Bildrate statt über wenige Einzelbilder. cur = Zahl der gesetzten Teile (0 bis n), auch Bruchteile. */
+  var baus = $$('.bau').map(function (el) {
+    var st = el.getAttribute('data-stops'), g = JSON.parse(el.getAttribute('data-geo'));
+    var f = $$('.bau__f', el), p = $$('.bau__p', el);
+    return { el: el, n: g.parts.length, g: g, fa: f[0].firstChild, fb: f[1], fbi: f[1].firstChild, pa: p[0], pb: p[1],
+      stops: st ? st.split(',').map(Number) : null, from: parseFloat(el.getAttribute('data-from')) || 0, to: parseFloat(el.getAttribute('data-to')) || 0,
+      cur: 0, target: 0, speed: 1.5, k: -1 };
+  });
+  var bauMain = baus.filter(function (q) { return q.stops; })[0] || null, bauRun = false, bauLast = 0;
+  function bauFrame(img, k) { img.style.transform = 'translate(' + (-(k % 4) * 25) + '%,' + (-Math.floor(k / 4) * 50) + '%)'; }
+  function bauPart(q, box, e) {
+    if (e < 0 || e >= q.n) { box.style.visibility = 'hidden'; return; }
+    var a = q.g.parts[e], s = box.style, i = box.firstChild.style;
+    s.visibility = ''; s.left = a[0] * 100 + '%'; s.top = a[1] * 100 + '%'; s.width = a[2] * 100 + '%'; s.height = a[3] * 100 + '%';
+    i.width = 100 / a[2] * q.g.sw + '%'; i.height = 100 / a[3] * q.g.sh + '%'; i.transform = 'translateX(' + (-a[4] * 100) + '%)';
+  }
+  function bauDraw(q) {
+    var k = Math.floor(q.cur + 1e-4), t = q.cur - k;
+    if (k >= q.n) { k = q.n; t = 0; }
+    if (t < 0.004) t = 0;
+    if (k !== q.k) {
+      q.k = k;
+      bauFrame(q.fa, k); bauPart(q, q.pa, k - 1);
+      bauFrame(q.fbi, Math.min(q.n, k + 1)); bauPart(q, q.pb, k);
+      q.pa.style.transform = 'none'; q.pa.style.opacity = 1;
+    }
+    /* Höhe über dem Platz: läuft weich aus (sanftes Aufsetzen). Der Schatten erscheint erst, wenn das Teil nah ist. */
+    var z = (1 - t) * (1 - t), sh = t ? 1 - z / 0.3 : 0;
+    sh = sh < 0 ? 0 : sh * sh;
+    q.fb.style.opacity = sh.toFixed(3);
+    if (k < q.n) {
+      q.pb.style.opacity = t ? Math.min(1, t / 0.2).toFixed(3) : 0;
+      q.pb.style.transform = 'translate3d(0,' + (-z * q.g.fly / q.g.parts[k][3] * 100).toFixed(3) + '%,0)';
+    }
+  }
+  function bauTick(now) {
+    var dt = Math.min(0.05, (now - bauLast) / 1000 || 0.016), busy = false;
+    bauLast = now;
+    baus.forEach(function (q) {
+      var d = q.target - q.cur;
+      if (!d) return;
+      var step = q.speed * dt;
+      if (Math.abs(d) <= step) q.cur = q.target; else { q.cur += d > 0 ? step : -step; busy = true; }
+      bauDraw(q);
+    });
+    if (busy) requestAnimationFrame(bauTick); else bauRun = false;
+  }
+  function bauTo(q, f) {
+    if (q.target === f) return;
+    q.target = f;
+    /* ein Teil braucht rund 0,7 s; weite Sprünge (Klick im Menü, schnelles Scrollen) laufen schneller */
+    q.speed = Math.max(1.45, Math.abs(f - q.cur) / 1.1);
+    if (reduce) { q.cur = f; bauDraw(q); return; }
+    if (!bauRun) { bauRun = true; bauLast = performance.now(); requestAnimationFrame(bauTick); }
+  }
+  function bauGo(n) { if (bauMain) bauTo(bauMain, n < 0 ? 0 : bauMain.stops[Math.min(n, bauMain.stops.length - 1)]); }
+  baus.forEach(function (q) { if (!q.stops) { q.cur = q.target = reduce ? q.to : q.from; } bauDraw(q); });
+  if (!reduce && baus.length && 'IntersectionObserver' in window) {
+    var bauIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        baus.forEach(function (q) {
+          if (q.el !== e.target) return;
+          if (e.isIntersecting) bauTo(q, q.to); else if (e.boundingClientRect.top > 0) bauTo(q, q.from);
+        });
+      });
+    }, { threshold: 0.6 });
+    baus.forEach(function (q) { if (!q.stops) bauIO.observe(q.el); });
+  }
+
   var M = { ready: false };
   /* Tellerstapel neben den Kapiteln: gleitet zur aktiven Schicht (--p = abgetragene Schichten, wie auf der Startseite) */
   var digStack = $('#digstack'), dsCur = 0, dsTarget = 0, dsRun = false, dsLast = 0;
@@ -323,6 +394,7 @@
         digCur = cur;
         dsGo(cur);
         seqGo(cur);
+        bauGo(cur);
         coreBtns.forEach(function (b, idx) {
           var on = idx === cur;
           b.classList.toggle('is-on', on);
