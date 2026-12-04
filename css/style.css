@@ -1323,6 +1323,8 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 .bau__t{display:block;max-width:none}
 .haus{display:grid;grid-template-columns:minmax(0,26rem) minmax(0,1fr);gap:clamp(2.5rem,7vw,7rem);align-items:start;margin-top:4.5rem}
 .haus__stage{position:sticky;top:max(6.5rem,calc(50vh - 13rem))}
+/* etwas Luft unter den Zeilen: Die Bühne bleibt dadurch stehen, bis das Dach sitzt, und das fertige Haus ist kurz in Ruhe zu sehen */
+@media (min-width:64.0625rem){.haus{padding-bottom:clamp(4rem,14vh,9rem)}}
 .haus__stage .bau{width:118%;margin:-9%}
 .haus__list{border-bottom:1px solid var(--c-line)}
 .haus__ch{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:2.75rem 0;border-top:1px solid var(--c-line);scroll-margin-top:7rem}

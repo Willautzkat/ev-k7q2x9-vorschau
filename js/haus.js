@@ -1,7 +1,7 @@
 /* Haus in Ebenen auf der Startseite (Abschnitt 04 Leistungen, Sonntags-Version).
    Je Bauzustand ein scharfes gerendertes Bild, je Bauteil ein freigestellter Ausschnitt, der sich per transform absenkt.
-   Am Desktop bleibt die Bühne stehen und folgt der Zeile in der Bildmitte, auf schmalen Geräten baut sich das Haus
-   einmal ganz auf, sobald es im Bild ist. Dieselbe Technik wie früher auf der Unterseite Leistungen (js/sub.js). */
+   Am Desktop bleibt die Bühne stehen, jedes Bauteil senkt sich genau so weit ab, wie seine Zeile gescrollt ist.
+   Auf schmalen Geräten wächst das Haus, während die Bühne durchs Bild wandert. Dieselbe Technik wie früher auf der Unterseite Leistungen (js/sub.js). */
 (function () {
   'use strict';
   var el = document.getElementById('haus');
@@ -10,7 +10,7 @@
   var g = JSON.parse(el.getAttribute('data-geo')), n = g.parts.length;
   var f = el.querySelectorAll('.bau__f'), p = el.querySelectorAll('.bau__p');
   var fa = f[0].firstChild, fb = f[1], fbi = f[1].firstChild, pa = p[0], pb = p[1];
-  var cur = 0, target = 0, speed = 1.5, kNow = -1, run = false, last = 0;
+  var cur = 0, target = 0, kNow = -1, run = false, last = 0;
   function frame(img, k) { img.style.transform = 'translate(' + (-(k % 4) * 25) + '%,' + (-Math.floor(k / 4) * 50) + '%)'; }
   function part(box, e) {
     if (e < 0 || e >= n) { box.style.visibility = 'hidden'; return; }
@@ -36,48 +36,58 @@
       pb.style.transform = 'translate3d(0,' + (-z * g.fly / g.parts[k][3] * 100).toFixed(3) + '%,0)';
     }
   }
+  /* Das Haus hängt direkt am Scrollen: Aus der Scroll-Lage ergibt sich, wie weit es gebaut ist (target, auch Bruchteile).
+     cur folgt target fast sofort (rund ein Zwanzigstel Sekunde Nachlauf, damit einzelne Mausrad-Schritte nicht hart springen).
+     Es läuft nichts mehr nach der Uhr ab: Wer schnell scrollt, sieht das Haus genauso schnell wachsen, wer zurückscrollt, sieht es abbauen. */
   function tick(now) {
-    var dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0.016)), d = target - cur, step = speed * dt;   /* nie rückwärts: der Zeitstempel des ersten Bildes kann vor dem Start liegen */
+    var dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0.016)), d = target - cur;
     last = now;
-    if (Math.abs(d) <= step) { cur = target; run = false; } else { cur += d > 0 ? step : -step; requestAnimationFrame(tick); }
+    /* weite Sprünge (Menü, Scrollleiste) holen sofort auf, nur das letzte Stück gleitet */
+    if (Math.abs(d) > 1.2) { cur = target - (d > 0 ? 1.2 : -1.2); d = target - cur; }
+    if (Math.abs(d) < 0.002) { cur = target; run = false; } else { cur += d * (1 - Math.exp(-dt / 0.045)); requestAnimationFrame(tick); }
     draw();
   }
-  function to(v, slow) {
+  function to(v) {
     if (target === v) return;
     target = v;
-    /* ein Teil braucht rund 0,7 s; weite Sprünge laufen schneller, das ganze Haus am Stück in rund 3,5 s */
-    speed = slow ? 2 : Math.max(1.45, Math.abs(v - cur) / 1.1);
     if (reduce) { cur = v; draw(); return; }
     if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); }
   }
   draw();
 
   var wide = window.matchMedia('(min-width:64.0625rem)');
-  var chs = Array.prototype.slice.call(document.querySelectorAll('.haus__ch')), tops = [], vh = 0, cur0 = -2, queued = false, inView = false;
-  /* Lage der Zeilen einmal messen (nach dem Laden und bei Größenänderung), beim Scrollen wird nur gerechnet */
+  var chs = Array.prototype.slice.call(document.querySelectorAll('.haus__ch')), tops = [], hs = [], stTop = 0, stH = 0, vh = 0, on = -2, queued = false;
+  var LINE = 0.7, SPAN = 0.55;   /* Ein Teil startet, wenn die Oberkante seiner Zeile 70 % der Fensterhöhe erreicht, und sitzt nach 55 % der Zeilenhöhe */
+  /* Lage der Zeilen und der Bühne einmal messen (nach dem Laden und bei Größenänderung), beim Scrollen wird nur gerechnet */
   function measure() {
-    var y = window.scrollY || window.pageYOffset;
-    tops = chs.map(function (c) { return c.getBoundingClientRect().top + y; });
-    vh = window.innerHeight; cur0 = -2; active();
+    var y = window.scrollY || window.pageYOffset, r;
+    tops = []; hs = [];
+    chs.forEach(function (c) { r = c.getBoundingClientRect(); tops.push(r.top + y); hs.push(r.height || 1); });
+    r = el.getBoundingClientRect(); stTop = r.top + y; stH = r.height || 1;
+    vh = window.innerHeight; on = -2; sync();
   }
-  function active() {
+  function sync() {
     queued = false;
-    /* aktiv ist die unterste Zeile, deren Oberkante die Bildmitte schon erreicht hat */
-    var mid = (window.scrollY || window.pageYOffset) + vh * 0.5, best = -1;
-    for (var i = 0; i < tops.length; i++) if (tops[i] <= mid) best = i;
-    if (best === cur0) return;
-    cur0 = best;
-    chs.forEach(function (c, i) { c.classList.toggle('is-on', i === best); });
-    if (wide.matches) to(best + 1);
+    var y = window.scrollY || window.pageYOffset, v = 0, best = -1, i, p;
+    if (wide.matches) {
+      /* Desktop: jedes Bauteil gehört zu seiner Zeile */
+      var line = y + vh * LINE;
+      for (i = 0; i < tops.length; i++) {
+        p = (line - tops[i]) / (hs[i] * SPAN);
+        if (p <= 0) break;
+        best = i; v = i + (p < 1 ? p : 1);
+      }
+    } else {
+      /* Handy und Tablet: Die Bühne steht über den Zeilen. Das Haus wächst, während sie von unten bis über die Bildmitte wandert. */
+      p = (y + vh * 0.92 - (stTop + stH * 0.35)) / (vh * 0.5);
+      v = n * (p < 0 ? 0 : p > 1 ? 1 : p);
+    }
+    to(v);
+    if (best !== on) { on = best; chs.forEach(function (c, k) { c.classList.toggle('is-on', k === best); }); }
   }
-  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(active); } }, { passive: true });
+  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(sync); } }, { passive: true });
   window.addEventListener('resize', measure, { passive: true });
   window.addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   measure();
-  /* schmale Geräte: einmal ganz aufbauen, sobald die Bühne gut im Bild ist */
-  new IntersectionObserver(function (es) {
-    inView = es[0].isIntersecting;
-    if (!wide.matches) { if (inView) to(n, true); else if (es[0].boundingClientRect.top > 0) to(0); }
-  }, { threshold: 0.6 }).observe(el);
 })();
