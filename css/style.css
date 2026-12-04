@@ -1362,3 +1362,15 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 .plate__side{transform:translateZ(calc(var(--k)*-.28cqw))}
 .plate:nth-child(5) .plate__shadow{transform:translate3d(1.6cqw,3.2cqw,-1.8cqw) scale(1.05)}
 .arch--top .plate:nth-child(5) .plate__shadow{transform:rotateZ(calc((1 - var(--v))*-45deg)) translate3d(1.6cqw,3.2cqw,-1.8cqw) scale(1.05)}
+
+/* ---------- Dunkler Knopf: helle Mulde (04.12.2026, Sids Wahl: Fassung C der Skizze) ----------
+   Im dunklen Knopf sitzt ein Loch, durch das die helle Fläche scheint: Licht von links oben, also Schatten innen links oben.
+   Überfahren: Knopf und Mulde werden einen Hauch heller, nichts wächst. Drücken: der Knopf sinkt ein, die Mulde wird tiefer. */
+.btn--dark .btn__icon{background:var(--c-surface);color:var(--c-ink);box-shadow:inset 3px 3px 5px rgba(var(--c-shadow),1),inset -2px -2px 4px rgba(255,255,255,.95);
+  transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+@media (hover:hover){
+  .btn--dark:hover{background:var(--c-ink-soft);box-shadow:none}
+  .btn--dark:hover .btn__icon{background:var(--c-bg);transform:none}
+}
+.btn--dark:active,.btn--dark.is-pressed{transform:translateY(1px);background:var(--c-ink-press);box-shadow:var(--sh-press-dark)}
+.btn--dark:active .btn__icon,.btn--dark.is-pressed .btn__icon{transform:none;background:var(--c-surface);box-shadow:inset 4px 4px 7px rgba(var(--c-shadow),1),inset -1px -1px 3px rgba(255,255,255,.9);transition-duration:var(--t-press)}
