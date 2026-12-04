@@ -1340,3 +1340,25 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
   .js .haus__ch>*{opacity:1}
 }
 @media (max-width:40rem){.haus__ch{padding:2rem 0;gap:1.25rem}.haus__icon{width:3.5rem;height:3.5rem}}
+
+/* ---------- 03 Markenarchäologie: weiche Draufsicht (04.12.2026) ----------
+   Von oben gesehen liegt eine ruhige Fassung über dem Stapel: fünf eingelassene Kreise mit weichem Licht von links oben,
+   wie im ersten Entwurf (Figma „Hintergrund/Schichten“). Sie sitzt auf Höhe des obersten Tellers, kippt die ersten Grad mit
+   und blendet dabei aus, darunter kommt der echte Stapel zum Vorschein. Die Radien folgen den Löchern der Teller, wie man sie
+   von oben mit der Perspektive der Grafik sieht. Nummern und Punkt der früheren Draufsicht entfallen. */
+.crater__soft{display:none}
+.arch--top .is-open .crater__soft{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
+  transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc(1 - var(--v)*5),1)}
+.crater__soft i{position:absolute;left:calc(var(--r)*-1cqw);top:calc(var(--r)*-1cqw);width:calc(var(--r)*2cqw);height:calc(var(--r)*2cqw);border-radius:50%;background:var(--c-surface);
+  box-shadow:inset 1cqw 1cqw 2.1cqw rgba(var(--c-shadow),.72),inset -1cqw -1cqw 2.1cqw rgba(255,255,255,.85)}
+.crater__soft i:first-child{box-shadow:inset 1cqw 1cqw 2.1cqw rgba(var(--c-shadow),.72),inset -1cqw -1cqw 2.1cqw rgba(255,255,255,.85),-1.6cqw -1.6cqw 3.4cqw rgba(255,255,255,.85),1.6cqw 1.6cqw 3.6cqw rgba(var(--c-shadow),.7)}
+.arch--top .is-open .crater__no,.arch--top .is-open .crater__dot{display:none}
+/* der kräftige Bodenschatten gehört zur Schrägsicht: von oben ist er aus und kommt mit der Drehung */
+.arch--top .plate:nth-child(5) .plate__shadow{opacity:clamp(0,calc(var(--v)*4),1)}
+
+/* ---------- 03 Markenarchäologie: dünnere Teller (04.12.2026) ----------
+   Sid: Die Teller wirken zu dick, dünner ist edler. Der Durchmesser bleibt, nur die Kante nach unten ist flacher:
+   sechs Kantenlagen im Abstand von .28cqw statt .44cqw (Dicke rund 1,7cqw statt 2,6cqw). Der Bodenschatten rückt mit nach oben. */
+.plate__side{transform:translateZ(calc(var(--k)*-.28cqw))}
+.plate:nth-child(5) .plate__shadow{transform:translate3d(1.6cqw,3.2cqw,-1.8cqw) scale(1.05)}
+.arch--top .plate:nth-child(5) .plate__shadow{transform:rotateZ(calc((1 - var(--v))*-45deg)) translate3d(1.6cqw,3.2cqw,-1.8cqw) scale(1.05)}
