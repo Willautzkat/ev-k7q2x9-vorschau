@@ -227,7 +227,7 @@ def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None):
 <title>%s · eq-valent</title>
 <meta name="description" content="%s">
 <meta name="theme-color" content="#ECEFF4">
-<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/sub.css">
