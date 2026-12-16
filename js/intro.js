@@ -48,12 +48,37 @@
       /* Kreis im Uhrzeigersinn, Start und Ende links oben (dort steht das Licht der ganzen Seite) */
       light(function (p) { var w = (135 - 360 * ease(p)) * Math.PI / 180; return [0.5 + 0.62 * Math.cos(w), 0.5 + 1.02 * Math.sin(w)]; }, 350, 2000);
       return content(2850, e);
+    },
+    /* f · nach dem Film: die Tilde steht schon groß in der Bildmitte (dort endet der Film). Kurze Lichtrunde, dann an ihren Platz */
+    f: function (e, g) {
+      var T = 2700, k = function (ms) { return ms / T; };
+      anim(e.art, [
+        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: 0, easing: 'linear' },
+        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: k(1600), easing: INOUT },
+        { opacity: 1, transform: 'none', offset: 1 }
+      ], { duration: T });
+      light(function (p) { var w = (135 - 360 * ease(p)) * Math.PI / 180; return [0.5 + 0.62 * Math.cos(w), 0.5 + 1.02 * Math.sin(w)]; }, 350, 1500);
+      return content(2300, e);
     }
   };
+
+  /* Film vor der Animation (assets/video/tilde-film.mp4, 1280 × 720, ohne Ton): Erde, Gras, Feuer, am Ende liegt die Chrom-Tilde
+     in der Bildmitte. tw ist der Anteil der Tilde an der Bildbreite im letzten Bild, ratio ihr Seitenverhältnis Höhe zu Breite.
+     Der Film wird so groß gezeigt, dass er das Fenster füllt. Wäre die Tilde dann zu groß (Hochformat), wird er kleiner gezeigt
+     und läuft an den Rändern weich in den Seitenhintergrund aus (CSS-Maske). */
+  var FILM = { src: 'assets/video/tilde-film.mp4', w: 1280, h: 720, tw: 0.4557, ratio: 494 / 875 };
+  var film = null, filmTimer = 0;
+  function filmGeo() {
+    var vw = window.innerWidth, vh = window.innerHeight, c = Math.max(vw / FILM.w, vh / FILM.h), t = FILM.tw * FILM.w * c;
+    if (t > vw * 0.92 || t * FILM.ratio > vh * 0.66) { t = Math.min(vw * 0.9, vh * 0.62 / FILM.ratio); c = t / (FILM.tw * FILM.w); }
+    return { t: t, w: FILM.w * c, h: FILM.h * c, left: (vw - FILM.w * c) / 2, top: (vh - FILM.h * c) / 2 };
+  }
+  function filmOff() { clearTimeout(filmTimer); if (film && film.parentNode) film.parentNode.removeChild(film); film = null; }
 
   function geo(art) {
     var r = art.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
     var s = Math.max(1, Math.min(1.5, vw * 0.9 / r.width, vh * 0.62 / r.height));
+    if (film) s = filmGeo().t / r.width;
     return { dx: vw / 2 - (r.left + r.width / 2), dy: vh / 2 - (r.top + r.height / 2), s: s };
   }
 
@@ -68,7 +93,7 @@
     /* erst die Übergänge sperren, dann die Animationen lösen: so springt beim Übergeben an die normalen Regeln nichts */
     doc.classList.add('intro-hold'); doc.classList.remove('intro');
     window.evArtScale = 1; if (window.evArtSize) window.evArtSize();
-    clear();
+    clear(); filmOff();
     requestAnimationFrame(function () { requestAnimationFrame(function () { doc.classList.remove('intro-hold'); }); });
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.removeEventListener(n, skip, true); });
   }
@@ -89,11 +114,43 @@
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, skip, { capture: true, passive: true }); });
   }
 
-  window.evIntro = { play: play };
+  /* Film zeigen, danach nahtlos an die Tilde der Seite übergeben. Lädt der Film nicht rechtzeitig oder darf er nicht von
+     selbst starten, läuft stattdessen gleich die normale Lichtrunde. */
+  function playFilm() {
+    var art = $('#hero-art');
+    if (!art || !art.animate) { play('a'); return; }
+    var v = document.createElement('video'), box = document.createElement('div'), started = false, handed = false;
+    box.className = 'film'; v.className = 'film__v';
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('aria-hidden', 'true');
+    function place() { var g = filmGeo(); v.style.width = g.w + 'px'; v.style.height = g.h + 'px'; v.style.left = g.left + 'px'; v.style.top = g.top + 'px'; }
+    place(); box.appendChild(v); document.body.appendChild(box); film = box;
+    window.scrollTo(0, 0);
+    playing = true;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, skip, { capture: true, passive: true }); });
+    function fallback() { if (started || handed || film !== box) return; handed = true; filmOff(); playing = false; play('a'); }
+    function hand() {
+      if (handed || film !== box) return; handed = true;
+      /* Die Tilde der Seite steht jetzt genau dort, wo sie im letzten Filmbild liegt. Dann blendet der Film aus. */
+      play('f');
+      window.evLight = [0.06, 1.22];
+      var a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-in-out', fill: 'both' });
+      a.onfinish = function () { if (film === box) filmOff(); };
+    }
+    v.addEventListener('playing', function () { started = true; });
+    v.addEventListener('ended', hand);
+    v.addEventListener('error', fallback);
+    window.addEventListener('resize', function () { if (film === box) place(); }, { passive: true });
+    filmTimer = setTimeout(fallback, 3500);
+    v.src = FILM.src;
+    var pr = v.play(); if (pr && pr.catch) pr.catch(fallback);
+  }
+
+  window.evIntro = { play: play, film: playFilm };
 
   if (!doc.classList.contains('intro')) return;
   var first = 'a', img = $('.hero__moss'), went = false;
-  function go() { if (went) return; went = true; play(first); }
+  function go() { if (went) return; went = true; playFilm(); }
   /* kurz warten, bis Bild und Schrift da sind, damit nichts nachspringt (höchstens 0,9 Sekunden) */
   var need = 2, ok = function () { if (--need <= 0) go(); };
   if (img && !img.complete) { img.addEventListener('load', ok); img.addEventListener('error', ok); } else ok();
