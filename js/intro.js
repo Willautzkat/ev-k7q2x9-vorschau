@@ -62,11 +62,11 @@
     }
   };
 
-  /* Film vor der Animation (assets/video/tilde-film.mp4, 1280 × 720, ohne Ton): Erde, Gras, Feuer, am Ende liegt die Chrom-Tilde
+  /* Film vor der Animation (assets/video/tilde-film.mp4 mit 1280 × 720 und tilde-film-1080.mp4, beide ohne Ton): Erde, Gras, Feuer, am Ende liegt die Chrom-Tilde
      in der Bildmitte. tw ist der Anteil der Tilde an der Bildbreite im letzten Bild, ratio ihr Seitenverhältnis Höhe zu Breite.
      Der Film wird so groß gezeigt, dass er das Fenster füllt. Wäre die Tilde dann zu groß (Hochformat), wird er kleiner gezeigt
      und läuft an den Rändern weich in den Seitenhintergrund aus (CSS-Maske). */
-  var FILM = { src: 'assets/video/tilde-film.mp4', w: 1280, h: 720, tw: 0.4557, ratio: 494 / 875 };
+  var FILM = { src: 'assets/video/tilde-film.mp4', big: 'assets/video/tilde-film-1080.mp4', w: 1280, h: 720, tw: 0.4557, ratio: 494 / 875 };
   var film = null, filmTimer = 0;
   function filmGeo() {
     var vw = window.innerWidth, vh = window.innerHeight, c = Math.max(vw / FILM.w, vh / FILM.h), t = FILM.tw * FILM.w * c;
@@ -142,7 +142,8 @@
     v.addEventListener('error', fallback);
     window.addEventListener('resize', function () { if (film === box) place(); }, { passive: true });
     filmTimer = setTimeout(fallback, 3500);
-    v.src = FILM.src;
+    /* große Bildschirme bekommen die hochgerechnete, nachgeschärfte Fassung (1920 × 1080), Handys die kleine */
+    v.src = window.innerWidth * (window.devicePixelRatio || 1) >= 1500 ? FILM.big : FILM.src;
     var pr = v.play(); if (pr && pr.catch) pr.catch(fallback);
   }
 
