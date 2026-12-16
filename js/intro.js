@@ -67,6 +67,7 @@
     playing = false;
     /* erst die Übergänge sperren, dann die Animationen lösen: so springt beim Übergeben an die normalen Regeln nichts */
     doc.classList.add('intro-hold'); doc.classList.remove('intro');
+    window.evArtScale = 1; if (window.evArtSize) window.evArtSize();
     clear();
     requestAnimationFrame(function () { requestAnimationFrame(function () { doc.classList.remove('intro-hold'); }); });
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.removeEventListener(n, skip, true); });
@@ -80,7 +81,10 @@
     window.scrollTo(0, 0);
     doc.classList.remove('intro-hold'); doc.classList.add('intro');
     playing = true;
-    var end = RUN[name](e, geo(e.art));
+    var g = geo(e.art);
+    /* die Tilde steht gleich vergrößert im Bild: Zeichenfläche in dieser Größe rechnen lassen */
+    window.evArtScale = g.s; if (window.evArtSize) window.evArtSize();
+    var end = RUN[name](e, g);
     timer = setTimeout(done, end + 60);
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, skip, { capture: true, passive: true }); });
   }

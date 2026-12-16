@@ -1176,21 +1176,62 @@
         im.src = src;
       }
       loadNext();
+      var fitChrom = null;
       if (FIX_MAT === 'chrom') {
         /* festes Chrom: Relief für das Mauslicht laden, auf großen Bildschirmen das große Bild nachziehen (harte Kanten) */
         var fnm = new Image();
         fnm.onload = function () { try { nmSet(fnm); } catch (err) {} };
         fnm.src = 'assets/img/chrom-normal.webp';
-        if (base.indexOf('-tilde-800') > -1 && img.clientWidth * (window.devicePixelRatio || 1) > 560) {
+        if (base.indexOf('-tilde-800') > -1 && img.clientWidth * Math.max(1.5, window.devicePixelRatio || 1) * 1.5 > 640) {
           var fbig = new Image();
-          fbig.onload = function () { try { upload('chrom', fbig); bind(0, 'chrom'); bind(1, 'chrom'); } catch (err) {} };
+          fbig.onload = function () { chromSrc = fbig; fitW = 0; fitChrom(); };
           fbig.src = base.replace('-tilde-800', '-tilde');
         }
+        /* Schärfe: Das Tilden-Bild wird vorab sauber auf die Größe der Zeichenfläche verkleinert. Vorher tastete der Shader das
+           große Bild direkt ab, beim starken Verkleinern flimmerten feine Linien (körnige Stellen im Licht). */
+        var chromSrc = img, fitW = 0;
+        fitChrom = function () {
+          var sw = chromSrc.naturalWidth || 0, w = c.width, h = c.height;
+          if (!sw || w === fitW) return;
+          fitW = w;
+          try {
+            var srcEl = chromSrc;
+            if (w < sw * 0.92) {
+              var o = document.createElement('canvas'); o.width = w; o.height = h;
+              var ox = o.getContext('2d', { willReadFrequently: true }); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high'; ox.drawImage(chromSrc, 0, 0, w, h);
+              /* Nachschärfen nach dem Verkleinern (unscharf maskieren, 3 × 3): holt die feinen Kanten der Spiegelung zurück.
+                 Nur bis 1,6 Millionen Bildpunkte, darüber ist das Bild fast in Originalgröße und die Rechnung zu teuer. */
+              if (w * h <= 1600000) {
+                var id = ox.getImageData(0, 0, w, h), px = id.data, cp = new Uint8ClampedArray(px), AMT = 0.7, row = w * 4, yy, xx, k, i0, bl;
+                for (yy = 1; yy < h - 1; yy++) {
+                  for (xx = 1; xx < w - 1; xx++) {
+                    i0 = yy * row + xx * 4;
+                    if (cp[i0 + 3] < 8) continue;
+                    for (k = 0; k < 3; k++) {
+                      bl = (cp[i0 + k] * 4 + (cp[i0 + k - 4] + cp[i0 + k + 4] + cp[i0 + k - row] + cp[i0 + k + row]) * 2 + cp[i0 + k - row - 4] + cp[i0 + k - row + 4] + cp[i0 + k + row - 4] + cp[i0 + k + row + 4]) / 16;
+                      px[i0 + k] = cp[i0 + k] + AMT * (cp[i0 + k] - bl);
+                    }
+                  }
+                }
+                ox.putImageData(id, 0, 0);
+              }
+              srcEl = o;
+            }
+            if (texs.chrom) gl.deleteTexture(texs.chrom);
+            upload('chrom', srcEl); bind(0, 'chrom'); bind(1, 'chrom');
+          } catch (err) {}
+        };
       }
       function size() {
-        var d = Math.min(window.devicePixelRatio || 1, 1.5);
+        /* Schärfe: auf normalen Bildschirmen genau doppelt rechnen (der Browser halbiert sauber, das glättet Kanten ohne Weichzeichnen),
+           auf dichten Bildschirmen in deren Dichte (bis 2,5-fach).
+           Während der Start-Animation steht die Tilde vergrößert im Bild: evArtScale rechnet sie dafür in der gezeigten Größe.
+           Deckel bei 2400 px Breite, damit schwache Geräte nicht ins Stocken kommen. */
+        var dp = window.devicePixelRatio || 1, d = (dp < 1.5 ? 2 : Math.min(dp, 2.5)) * (window.evArtScale || 1);
+        d = Math.min(d, 2400 / Math.max(1, img.clientWidth));
         var w = Math.max(1, Math.round(img.clientWidth * d)), h = Math.max(1, Math.round(img.clientHeight * d));
         if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); }
+        if (fitChrom) fitChrom();
       }
       img.parentNode.appendChild(c);
       size();
@@ -1283,6 +1324,7 @@
         new IntersectionObserver(function (es) { on = es[0].isIntersecting; if (!on && running) { finish(); } kick(); }).observe(heroSec);
       } else { on = true; kick(); }
       window.addEventListener('resize', size, { passive: true });
+      window.evArtSize = size;
       document.addEventListener('visibilitychange', kick);
       c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); on = false; c.style.display = 'none'; img.classList.remove('is-live'); if (altEl) altEl.classList.remove('is-live'); heroMat.gl = null; heroMat.busy = false; heroMat.queued = false; });
     }
