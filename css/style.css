@@ -1453,3 +1453,9 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
    auf dem obersten Teller und blendet dann aus. */
 .arch--top .is-lite .crater__soft{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
   transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc((.74 - var(--v))*4.2),1)}
+
+/* ---------- Start-Animation des Heros (16.12.2026, js/intro.js) ----------
+   Solange html die Klasse intro trägt, sind Menü und Hero-Inhalt verdeckt und ohne eigene Übergänge: die Animation führt sie.
+   intro-hold sperrt die Übergänge noch zwei Bilder lang, wenn die Animation an die normalen Regeln übergibt. */
+html.intro .header,html.intro #top [data-reveal]{opacity:0}
+html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.intro-hold #top [data-reveal]{transition:none!important}

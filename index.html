@@ -16,6 +16,8 @@
 <link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 1024px) 86vw, 736px" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js')</script>
+<script>/* Start-Animation: läuft einmal je Sitzung (nicht bei „Bewegung reduzieren“). Der Hero bleibt verdeckt, bis js/intro.js übernimmt. Nach 4 Sekunden ohne Start wird er auf jeden Fall gezeigt. */
+(function(){var d=document.documentElement;try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}try{if(sessionStorage.getItem('ev-start'))return;sessionStorage.setItem('ev-start','1')}catch(e){}d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.remove('intro')},4000)})()</script>
 </head>
 <body>
 <div class="veil" aria-hidden="true"><i></i></div>
@@ -449,6 +451,7 @@
 
 <script src="js/haus.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/intro.js" defer></script>
 <script src="js/icons.js" defer></script>
 <script src="js/ball.js" defer></script>
 <script src="js/tilde.js" defer></script>

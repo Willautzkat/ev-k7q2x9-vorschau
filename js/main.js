@@ -1204,7 +1204,9 @@
         if (running) rp = Math.min(1, rp + dt / dur * (heroMat.fast ? 3.5 : 1));
         /* Touch-Geräte immer, sonst nur während gescrollt wird: jedes zweite Bild reicht für den Wind */
         /* Festes Chrom steht still: ohne Mausbewegung wandert nur das Licht ganz langsam, dafür reicht jedes zweite Bild */
-        if (!finePointer || (scrolling() && !running) || (FIX_MAT === 'chrom' && !running && now - mAt > 5000)) { skip = !skip; if (skip) return; }
+        /* Start-Animation (intro.js) führt das Licht selbst über window.evLight: dann wird jedes Bild gerechnet */
+        var ovL = window.evLight || null;
+        if (!ovL && (!finePointer || (scrolling() && !running) || (FIX_MAT === 'chrom' && !running && now - mAt > 5000))) { skip = !skip; if (skip) return; }
         gl.uniform1f(uT, (now - t0) / 1000);
         var uNow = 0;
         if (running) {
@@ -1214,14 +1216,15 @@
         gl.uniform1f(uGt, (now - since) / 1000);
         if (A === 'chrom' || (running && B === 'chrom')) {
           var tx_, ty_, sec = now / 1000;
-          if (now - mAt < 5000) {
+          if (ovL) { tx_ = ovL[0]; ty_ = ovL[1]; }
+          else if (now - mAt < 5000) {
             if (!cRect) cRect = img.getBoundingClientRect();
             tx_ = Math.max(-0.8, Math.min(1.8, (mX - cRect.left) / (cRect.width || 1)));
             ty_ = Math.max(-0.8, Math.min(1.8, 1 - (mY - cRect.top) / (cRect.height || 1)));
           } else {
             tx_ = 0.5 + 0.4 * Math.sin(sec * 0.33); ty_ = 0.6 + 0.22 * Math.sin(sec * 0.21 + 1.2);
           }
-          var lk = Math.min(1, dt / 1000 * (now - mAt < 5000 ? 9 : 1.5));
+          var lk = Math.min(1, dt / 1000 * (ovL ? 16 : now - mAt < 5000 ? 9 : 1.5));
           lx += (tx_ - lx) * lk; ly += (ty_ - ly) * lk; la += (1 - la) * Math.min(1, dt / 1000 * 2.5);
           gl.uniform3f(uLp, lx, ly, la);
         } else if (la) { la = 0; gl.uniform3f(uLp, lx, ly, 0); }
