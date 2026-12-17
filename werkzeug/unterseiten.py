@@ -1292,7 +1292,6 @@ def barrierefreiheit():
       </ul>
       <h2>Woran wir noch arbeiten</h2>
       <ul>
-        <li>Im Abschnitt „Leistungen“ sind die Räume, die gerade nicht an der Reihe sind, bewusst blasser dargestellt. In diesem Moment liegt ihr Kontrast unter dem Richtwert.</li>
         <li>Ein Test mit Vorleseprogrammen und mit Menschen, die sie täglich nutzen, steht noch aus.</li>
         <li>Geprüft wurde bisher im Browser Chrome. Safari und Firefox folgen.</li>
       </ul>
