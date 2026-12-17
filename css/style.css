@@ -690,7 +690,7 @@ html.is-alt .hero__moss{opacity:0}
   .stats{grid-column:auto}
   .portrait{width:10rem}
   .faq__grid{grid-template-columns:1fr;gap:3rem}
-  .contact{grid-template-columns:1fr;padding:3rem}
+  .contact{grid-template-columns:minmax(0,1fr);padding:3rem}
   .contact__moss{left:auto;right:1.5rem;top:-7rem;width:min(18rem,45%)}
   .kontakt{padding-top:9rem;padding-bottom:var(--sec)}
   .footer__top{flex-direction:column}
@@ -1489,3 +1489,23 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 @media (max-width:47.5rem){.bcband{grid-template-columns:1fr}.bcband .btn{width:100%;justify-content:space-between}.bcband__icons li{width:3.75rem}}
 /* Sechs Menüpunkte (mit Brand-Check): auf schmalen Desktops enger setzen */
 @media (max-width:75rem) and (min-width:64.0625rem){.nav__list{gap:1.125rem}.nav__link{padding-inline:.625rem}}
+
+/* Kleine Handys (bis 380 px): Der Knopf in der Kontaktkarte füllt die Zeile, statt die Karte aufzudrücken. */
+@media (max-width:380px){
+  .contact .btn{width:100%;justify-content:space-between;gap:.5rem;padding-left:1.25rem}
+}
+
+/* Kleine Desktops und Tablets quer (1025 bis 1312 px): Die Menüpunkte bleiben einzeilig und verteilen sich über den freien Platz. */
+.nav__link{white-space:nowrap}
+@media (max-width:82rem) and (min-width:64.0625rem){
+  .nav{flex:1 1 auto;margin-inline:clamp(1.5rem,8vw - 4rem,5rem) clamp(1rem,6vw - 3.25rem,3rem)}
+  .nav__list{justify-content:space-between;gap:0}
+  .nav__link{margin:0;padding-inline:.375rem}
+}
+.header__cta{flex-shrink:0}
+@media (max-width:70rem) and (min-width:64.0625rem){.nav__link{font-size:.875rem}.nav{margin-inline:1.25rem 0}.header__bar{padding-left:1.5rem}.header__cta{padding:0 1.25rem 0 1.125rem}}
+/* Aufgeklapptes Menü in niedrigen Fenstern (Handy quer): bleibt im Bild und lässt sich scrollen. */
+@media (max-width:64rem){
+  .nav{max-height:calc(100svh - 7.5rem);overflow-y:auto;overscroll-behavior:contain}
+}
+@media (max-width:340px){.contact .btn{padding-left:1rem;font-size:.875rem}}
