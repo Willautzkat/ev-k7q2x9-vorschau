@@ -11,17 +11,18 @@
   var checks = $$('.rchk__i', room), answers = $$('.rans__i', room);
   var view = $('.room__view', room), next = $('[data-next]', room), back = $('[data-back]', room), errEl = $('.room__bar .ck-err', room);
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var D = { url: '', firma: '', branche: '', anlass: [], notiz: '', name: '', mail: '', tel: '', ok: false };
-  var STEPS = ['url', 'firma', 'anlass', 'kontakt'], step = 0, reached = 0, sent = false, isOpen = false;
-  var LABEL = ['Weiter', 'Weiter', 'Weiter', 'Zur Zusammenfassung', 'Brand-Check anfragen', 'Zurück zur Seite'];
+  var D = { url: '', umfang: ['Datenschutz', 'Barrierefreiheit', 'Marke'], firma: '', branche: '', anlass: [], notiz: '', name: '', mail: '', tel: '', ok: false };
+  var STEPS = ['url', 'umfang', 'firma', 'anlass', 'kontakt'], N = STEPS.length, step = 0, reached = 0, sent = false, isOpen = false;
+  var LABEL = ['Weiter', 'Weiter', 'Weiter', 'Weiter', 'Zur Zusammenfassung', 'Brand-Check anfragen', 'Zurück zur Seite'];
 
   /* Eingaben: Kopf und Raum schreiben in denselben Stand */
   function read(el) {
     var f = el.getAttribute('data-f');
-    if (f === 'anlass') {
-      var i = D.anlass.indexOf(el.value);
-      if (el.checked && i < 0) D.anlass.push(el.value);
-      if (!el.checked && i >= 0) D.anlass.splice(i, 1);
+    if (f === 'anlass' || f === 'umfang') {
+      var i = D[f].indexOf(el.value);
+      if (el.checked && i < 0) D[f].push(el.value);
+      if (!el.checked && i >= 0) D[f].splice(i, 1);
+      if (f === 'umfang' && isOpen) paint();   /* der Verlauf links zeigt sofort, welche Prüfungen gewählt sind */
     } else if (f === 'branche') { if (el.checked) D.branche = el.value; }
     else if (f === 'ok') D.ok = el.checked;
     else {
@@ -37,6 +38,7 @@
   var okMail = function () { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(D.mail); };
   function check(s) {
     if (s === 'url') return okUrl() ? '' : 'Bitte die Adresse eurer Website eintragen, zum Beispiel www.eure-website.de.';
+    if (s === 'umfang') return D.umfang.length ? '' : 'Bitte mindestens eine Prüfung wählen.';
     if (s === 'firma') return D.firma ? '' : 'Wie heißt das Unternehmen?';
     if (s === 'anlass') return '';
     if (!D.name) return 'Bitte einen Namen eintragen.';
@@ -46,6 +48,7 @@
   }
   function val(s) {
     if (s === 'url') return D.url;
+    if (s === 'umfang') return ['Datenschutz', 'Barrierefreiheit', 'Marke'].filter(function (t) { return D.umfang.indexOf(t) >= 0; }).join(', ');
     if (s === 'firma') return [D.firma, D.branche].filter(Boolean).join(' · ');
     if (s === 'anlass') return D.anlass.join(', ') || (D.notiz ? 'Eigene Notiz' : 'Offen gelassen');
     return [D.name, D.mail].filter(Boolean).join(' · ');
@@ -59,17 +62,17 @@
       el.classList.toggle('is-on', i === step); el.classList.toggle('is-past', i < step);
       if (i === step) el.removeAttribute('inert'); else el.setAttribute('inert', '');
     });
-    segs.forEach(function (el, i) { el.classList.toggle('is-on', i < step || step >= 4); });
-    $('.room__count', room).textContent = step < 4 ? 'Frage ' + (step + 1) + ' von 4' : step === 4 ? 'Zusammenfassung' : 'Angefragt';
+    segs.forEach(function (el, i) { el.classList.toggle('is-on', i < step || step >= N); });
+    $('.room__count', room).textContent = step < N ? 'Frage ' + (step + 1) + ' von ' + N : step === N ? 'Zusammenfassung' : 'Angefragt';
     $('[data-next-label]', room).textContent = LABEL[step];
-    back.hidden = step === 0 || step === 5;
-    if (step === 4) STEPS.forEach(function (s) { $('[data-sum="' + s + '"]', room).textContent = val(s); });
-    /* Verlauf links: Mit der Adresse sind Datenschutz und Barrierefreiheit bereit, mit dem Unternehmen auch die Marke */
+    back.hidden = step === 0 || step === N + 1;
+    if (step === N) STEPS.forEach(function (s) { $('[data-sum="' + s + '"]', room).textContent = val(s); });
+    /* Verlauf links: Gewählte Prüfungen sind mit der Adresse bereit, abgewählte treten zurück */
     checks.forEach(function (li, i) {
-      var on = reached >= (i < 2 ? 1 : 2), ic = $('[data-aicon]', li);
+      var sel = D.umfang.indexOf(li.getAttribute('data-check')) >= 0, on = sel && reached >= 1, ic = $('[data-aicon]', li);
       if (on && !li.classList.contains('is-on')) setTimeout(function () { if (window.evIcon) window.evIcon(ic, true); }, 420 + i * 200);
       li.classList.toggle('is-on', on);
-      $('.rchk__st', li).textContent = sent ? 'angefragt' : on ? 'bereit' : 'wartet';
+      $('.rchk__st', li).textContent = !sel ? 'aus' : sent ? 'angefragt' : on ? 'bereit' : 'wartet';
     });
     answers.forEach(function (b, i) {
       var on = reached > i;
@@ -80,20 +83,20 @@
   function go(i) {
     step = i; if (i > reached) reached = i; err(errEl, ''); paint();
     view.scrollTop = 0; steps[i].scrollTop = 0;   /* der Rahmen bleibt stehen, auch wenn der Browser ein Feld in den Blick holen wollte */
-    if (i < 4) setTimeout(function () { if (isOpen && step === i) first(steps[i]); }, reduce ? 0 : 380);
+    if (i < N) setTimeout(function () { if (isOpen && step === i) first(steps[i]); }, reduce ? 0 : 380);
     else next.focus({ preventScroll: true });
   }
   function send() {
     /* OFFEN: hier die Angaben aus D an den Formular-Dienst schicken und erst bei Erfolg den Abschluss zeigen. */
     sent = true;
     $('[data-name]', room).textContent = D.name ? ', ' + D.name.split(' ')[0] : '';
-    go(5);
+    go(N + 1);
     hero.classList.add('is-sent');
     $('[data-h1]', hero).innerHTML = 'Danke. Die Anfrage ist <em class="serif">angekommen</em>.';
   }
   function forward() {
-    if (step === 5) { close(); return; }
-    if (step === 4) { send(); return; }
+    if (step === N + 1) { close(); return; }
+    if (step === N) { send(); return; }
     var m = check(STEPS[step]); err(errEl, m); if (m) { first(steps[step]); return; }
     go(step + 1);
   }
@@ -115,7 +118,7 @@
     room.hidden = false; isOpen = true;
     document.documentElement.classList.add('room-open');
     others().forEach(function (el) { el.setAttribute('inert', ''); });
-    go(sent ? 5 : Math.max(step, 1));
+    go(sent ? N + 1 : Math.max(step, 1));
     if (reduce || !card.animate || !r0 || !r0.width) return;
     var r1 = card.getBoundingClientRect(), E = 'cubic-bezier(.16,1,.3,1)';
     room.animate([{ backgroundColor: 'rgba(236,239,244,0)' }, { backgroundColor: getComputedStyle(room).backgroundColor }], { duration: 420, easing: 'ease-out' });
