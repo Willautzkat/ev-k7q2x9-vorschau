@@ -73,7 +73,16 @@
     if (t > vw * 0.92 || t * FILM.ratio > vh * 0.66) { t = Math.min(vw * 0.9, vh * 0.62 / FILM.ratio); c = t / (FILM.tw * FILM.w); }
     return { t: t, w: FILM.w * c, h: FILM.h * c, left: (vw - FILM.w * c) / 2, top: (vh - FILM.h * c) / 2 };
   }
-  function filmOff() { clearTimeout(filmTimer); if (film && film.parentNode) film.parentNode.removeChild(film); film = null; }
+  function filmOff() {
+    clearTimeout(filmTimer);
+    if (film) {
+      /* Laden des Films beenden, falls er noch nicht fertig geladen ist (zum Beispiel nach dem Überspringen) */
+      var fv = film.querySelector('video');
+      if (fv) { try { fv.pause(); fv.removeAttribute('src'); fv.load(); } catch (e) {} }
+      if (film.parentNode) film.parentNode.removeChild(film);
+    }
+    film = null;
+  }
 
   function geo(art) {
     var r = art.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
@@ -119,6 +128,9 @@
   function playFilm() {
     var art = $('#hero-art');
     if (!art || !art.animate) { play('a'); return; }
+    /* Wer im Browser „Daten sparen“ eingeschaltet hat oder eine sehr langsame Verbindung meldet, bekommt den Film (rund 1,8 MB) nicht geladen, sondern gleich die Lichtrunde. */
+    var cn = navigator.connection;
+    if (cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ''))) { play('a'); return; }
     var v = document.createElement('video'), box = document.createElement('div'), started = false, handed = false;
     box.className = 'film'; v.className = 'film__v';
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
