@@ -1,0 +1,6 @@
+# eq-valent. Die Vorschau ist über die Angabe "noindex" in jeder Seite für Suchmaschinen gesperrt.
+# Diese Datei sperrt nichts, damit Suchmaschinen diese Angabe lesen können.
+User-agent: *
+Allow: /
+
+Sitemap: https://willautzkat.github.io/ev-k7q2x9-vorschau/sitemap.xml

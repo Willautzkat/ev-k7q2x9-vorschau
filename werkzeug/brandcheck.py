@@ -1,12 +1,19 @@
 # Baut brand-check.html. Kopf, Menü und Fuß kommen aus impressum.html (dort pflegt sie werkzeug/unterseiten.py).
 # Aufruf im Hauptordner: python3 werkzeug/brandcheck.py
-import re, os
+import re, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kopf import kopf
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..') + os.sep
 src = open(R + 'impressum.html', encoding='utf-8').read()
 head, rest = src.split('<main id="inhalt">', 1)
 foot = rest.split('</main>', 1)[1]
-head = head.replace('<title>Impressum · eq-valent</title>', '<title>Brand-Check · eq-valent</title>')
-head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Der Brand-Check von eq-valent: Datenschutz, Barrierefreiheit und Marke in einem Check.">', head)
+TITEL = 'Brand-Check für deine Website · eq-valent'
+TEXT = 'Der Brand-Check von eq-valent: Wir sehen uns deine Website an – Datenschutz, Barrierefreiheit und Marke in einem Check. Adresse eingeben und in vier Schritten anfragen.'
+head = head.replace('<title>Impressum · eq-valent</title>', '<title>%s</title>' % TITEL)
+# Icons, Teilen-Angaben und strukturierte Daten: der Block der Impressum-Seite wird durch den der Brand-Check-Seite ersetzt
+_a, _b = head.index('<link rel="icon" href="favicon.ico"'), head.index('<link rel="preload" href="assets/fonts/atkinson')
+head = head[:_a] + kopf('brand-check.html', TITEL, TEXT, [('index.html', 'Start'), ('brand-check.html', 'Brand-Check')]) + '\n' + head[_b:]
+head = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="%s">' % TEXT, head)
 head = head.replace('<link rel="stylesheet" href="css/sub.css">', '<link rel="stylesheet" href="css/sub.css">\n<link rel="stylesheet" href="css/check.css">')
 head = head.replace('<a class="nav__link" href="brand-check.html">', '<a class="nav__link is-active" href="brand-check.html" aria-current="page">')
 foot = foot.replace('<script src="js/sub.js" defer></script>', '<script src="js/sub.js" defer></script>\n<script src="js/aicon.js" defer></script>\n<script src="js/check.js" defer></script>')

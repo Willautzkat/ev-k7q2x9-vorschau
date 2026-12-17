@@ -16,6 +16,10 @@ Alles, was noch von der Agentur kommen muss, ist auf den Seiten mit „folgt“ 
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kopf import kopf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
@@ -218,8 +222,12 @@ def faq(items, prefix='f'):
     return out
 
 
-def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None):
+def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None, teilen=True, basis=False):
+    """teilen=False: nur Icons im Kopf (Fehlerseite). basis=True: Pfade auch aus Unterordnern heraus richtig (Fehlerseite)."""
     end = (cta(mat, cta_h) if cta_h else cta(mat)) if with_cta else ''
+    extra = kopf(fname, title + ' · eq-valent', desc, [('index.html', 'Start'), (fname, title)], teilen=teilen)
+    if basis:   # GitHub Pages zeigt 404.html auch für Adressen in Unterordnern; die Vorschau liegt in einem Unterordner
+        extra = ("<script>(function(){var p=location.pathname;if(/\\/404\\.html$/.test(p))return;document.write('<base href=\"'+(p.indexOf('/ev-k7q2x9-vorschau/')===0?'/ev-k7q2x9-vorschau/':'/')+'\">')})()</script>\n" + extra)
     html = '''<!doctype html>
 <html lang="de" data-mat="moos">
 <head>
@@ -229,6 +237,7 @@ def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None):
 <title>%s · eq-valent</title>
 <meta name="description" content="%s">
 <meta name="theme-color" content="#ECEFF4">
+%s
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
@@ -267,7 +276,7 @@ var l=document.querySelectorAll('img[data-ms]');for(var i=0;i<l.length;i++){l[i]
 <script src="js/icons.js" defer></script>
 </body>
 </html>
-''' % (title, desc, SPRITE, header(cur), body.strip(), end, footer())
+''' % (title, desc, extra, SPRITE, header(cur), body.strip(), end, footer())
     if ONEPAGER:   # die ganze Seite ist Chrom, unabhängig vom Sitzungsspeicher
         html = html.replace("m='moos';try{m=sessionStorage.getItem('eqv-mat')||'moos'}catch(e){}", "m='chrom';")
     with open(os.path.join(ROOT, fname), 'w', encoding='utf-8') as f:
@@ -1212,7 +1221,7 @@ def kontakt():
 # =============================================================================
 # Impressum und Datenschutz (Gerüst, Inhalte kommen von der Agentur)
 # =============================================================================
-def legal(fname, title, h1, inner):
+def legal(fname, title, h1, inner, desc):
     body = phead([('index.html', 'Start'), (None, title)], h1,
                  'Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.', 'moos',
                  btn('index.html#kontakt', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
@@ -1226,7 +1235,7 @@ def legal(fname, title, h1, inner):
   </div>
 </section>
 ''' % (TODO, inner)
-    page(fname, title, title + ' von eq-valent.', 'moos', '', body, with_cta=False)
+    page(fname, title, desc, 'moos', '', body, with_cta=False)
 
 
 def impressum():
@@ -1243,7 +1252,8 @@ def impressum():
       <h2>Weitere Pflichtangaben</h2>
       <p>Registereintrag, Aufsichtsbehörde, Berufshaftpflicht und Hinweise zur Streitbeilegung, soweit sie zutreffen %(t)s</p>
       <h2>Bildnachweise</h2>
-      <p>Urheber der verwendeten Fotos und Grafiken %(t)s</p>''' % {'t': TODO})
+      <p>Urheber der verwendeten Fotos und Grafiken %(t)s</p>''' % {'t': TODO},
+          'Impressum von eq-valent, Agentur für strategisches Branding in Gersthofen bei Augsburg: Anbieter, Kontakt und rechtliche Angaben.')
 
 
 def datenschutz():
@@ -1262,7 +1272,22 @@ def datenschutz():
       <h2>Kontaktaufnahme</h2>
       <p>Zweck, Rechtsgrundlage und Speicherdauer bei Anfragen per E-Mail oder Telefon %(t)s</p>
       <h2>Deine Rechte</h2>
-      <p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit und Beschwerde bei einer Aufsichtsbehörde %(t)s</p>''' % {'t': TODO})
+      <p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit und Beschwerde bei einer Aufsichtsbehörde %(t)s</p>''' % {'t': TODO},
+          'Datenschutz bei eq-valent: was diese Website technisch tut, welche Daten bei einer Anfrage verarbeitet werden und welche Rechte du hast.')
+
+
+
+# =============================================================================
+# Fehlerseite (GitHub Pages zeigt 404.html automatisch, wenn es eine Adresse nicht gibt)
+# =============================================================================
+def fehlerseite():
+    body = phead([('index.html', 'Start'), (None, 'Seite nicht gefunden')],
+                 'Hier liegt nichts <br><em class="serif">vergraben</em>.',
+                 'Diese Seite gibt es nicht oder nicht mehr. Was du suchst, liegt ganz sicher eine Schicht weiter oben.', 'moos',
+                 btn('index.html', 'Zur Startseite') + btn('index.html#kontakt', 'Erstgespräch vereinbaren', 'light'))
+    body = body.replace('<section class="phead">', '<section class="phead phead--solo">')
+    page('404.html', 'Seite nicht gefunden', 'Diese Seite gibt es nicht oder nicht mehr.', 'moos', '', body,
+         with_cta=False, teilen=False, basis=True)
 
 
 if __name__ == '__main__':
@@ -1277,3 +1302,4 @@ if __name__ == '__main__':
         kontakt()
     impressum()
     datenschutz()
+    fehlerseite()
