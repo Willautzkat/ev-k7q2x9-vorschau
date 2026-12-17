@@ -1464,3 +1464,21 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 .film__v{position:absolute;display:block;max-width:none;object-fit:fill;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+
+/* ---------- Icons mit eigener Bewegung (16.12.2026, js/aicon.js): Brand-Check und sein Band auf der Startseite ----------
+   Gerenderter Bildstreifen mit 14 Bildern. Grundfassung im Material der Seite, beim Abspielen blendet die Moos-Fassung darüber. */
+.aicon{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(var(--c-shadow),.35)}
+.aicon__f{position:absolute;inset:0;overflow:hidden;border-radius:50%}
+.aicon__f img{display:block;height:100%;width:calc(var(--n)*100%);max-width:none;transform:translateX(calc(var(--k,0)*-100%/var(--n)))}
+.aicon__f--play{opacity:0;transition:opacity .45s var(--ease)}
+.aicon.is-play .aicon__f--play{opacity:1}
+/* Band zum Brand-Check am Ende der Leistungen */
+.bcband{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:clamp(1.5rem,4vw,4rem);margin-top:clamp(3rem,6vw,5.5rem);padding:clamp(1.5rem,3vw,2.75rem) clamp(1.5rem,3.5vw,3.25rem);border-radius:var(--r-lg);background:var(--c-surface);box-shadow:var(--sh-raised)}
+.bcband__title{font-size:var(--fs-h3);line-height:var(--lh-h3);letter-spacing:var(--ls-h3);font-weight:400;margin:1rem 0 0}
+.bcband .text{margin-top:.875rem;max-width:30rem}
+.bcband__icons{display:flex;gap:.75rem;margin:0;padding:0;list-style:none}
+.bcband__icons li{width:clamp(3.75rem,5.4vw,5rem);padding:.3125rem;border-radius:50%;background:var(--c-bg);box-shadow:var(--sh-inset-sm)}
+@media (max-width:64rem){.bcband{grid-template-columns:minmax(0,1fr) auto}.bcband__icons{grid-column:1/-1;grid-row:1}}
+@media (max-width:47.5rem){.bcband{grid-template-columns:1fr}.bcband .btn{width:100%;justify-content:space-between}.bcband__icons li{width:3.75rem}}
+/* Sechs Menüpunkte (mit Brand-Check): auf schmalen Desktops enger setzen */
+@media (max-width:75rem) and (min-width:64.0625rem){.nav__list{gap:1.125rem}.nav__link{padding-inline:.625rem}}

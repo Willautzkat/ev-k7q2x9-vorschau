@@ -43,6 +43,7 @@ ONEPAGER = True
 NAV = [
     ('index.html#markenarchaeologie', 'Markenarchäologie', 'markenarchaeologie'),
     ('index.html#leistungen', 'Leistungen', 'leistungen'),
+    ('brand-check.html', 'Brand-Check', 'brand-check'),
     ('index.html#ablauf', 'Ablauf', 'ablauf'),
     ('index.html#ueber-uns', 'Über uns', 'ueber-uns'),
     ('index.html#faq', 'Häufige Fragen', 'faq'),
@@ -129,6 +130,7 @@ def footer():
           <ul>
             <li><a href="index.html#markenarchaeologie">Markenarchäologie</a></li>
             <li><a href="index.html#ablauf">Ablauf</a></li>
+            <li><a href="brand-check.html">Brand-Check</a></li>
             <li><a href="index.html#ueber-uns">Über uns</a></li>
             <li><a href="index.html#faq">Häufige Fragen</a></li>
             <li><a href="index.html#kontakt">Kontakt</a></li>
