@@ -105,7 +105,7 @@ if __name__ == '__main__':
     p = os.path.join(ROOT, 'index.html')
     src = open(p, encoding='utf-8').read()
     block = kopf('index.html', 'eq-valent · Marketing, das in die Tiefe geht.',
-                 'Strategisches Branding für Unternehmen, Praxen und Kanzleien, die mehr zu sagen haben, als man ihnen bisher ansieht.',
+                 'Strategisches Branding für mittelständische Unternehmen, Praxen und Kanzleien, die mehr leisten, als ihr Auftritt bisher zeigt.',
                  faq=faq_aus(src))
     neu, n = re.subn(r'<!-- kopf:anfang -->.*?<!-- kopf:ende -->',
                      lambda m: '<!-- kopf:anfang -->\n' + block + '\n<!-- kopf:ende -->', src, flags=re.S)

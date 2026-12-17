@@ -170,11 +170,14 @@ address{font-style:normal}
 .text{color:var(--c-muted)}
 .small{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
 .mono{font-family:var(--ff-mono);font-size:var(--fs-mono);line-height:1rem;font-weight:500;letter-spacing:var(--ls-mono);text-transform:uppercase;color:var(--c-muted);position:relative;top:.0625rem}
-.eyebrow{display:flex;align-items:center;gap:.625rem;font-size:var(--fs-eyebrow);line-height:1.125rem;font-weight:700;letter-spacing:.1em}
-.eyebrow__sep{margin:0 .1em;font-size:1.5em;line-height:0;letter-spacing:0;color:var(--c-ink);position:relative;top:-.02em}
-.section--dark .eyebrow__sep,.contact .eyebrow__sep{color:var(--c-accent)}
-.card>.mono,.inset>.mono,.value>.mono{font-size:var(--fs-eyebrow);line-height:1.125rem;font-weight:700;letter-spacing:.1em}
-.eyebrow::before{content:"";flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--c-accent)}
+/* Überzeilen: normale Schreibung, ohne Punkt davor und ohne Tilde (Wunsch 17.12.2026). Die Nummer steht dunkel, die Bezeichnung grau. */
+.eyebrow{display:flex;align-items:center;gap:.625rem;font-size:var(--fs-eyebrow);line-height:1.125rem;font-weight:700;letter-spacing:.01em;text-transform:none}
+.eyebrow__no{color:var(--c-ink)}
+.section--dark .eyebrow__no,.contact .eyebrow__no{color:var(--c-white)}
+/* Trenner nur noch im Pfad der Unterseiten (Start / Impressum) */
+.eyebrow__sep{margin:0 -.125rem;color:var(--c-muted)}
+.card>.mono,.inset>.mono,.value>.mono{font-size:var(--fs-eyebrow);line-height:1.125rem;font-weight:700;letter-spacing:.01em;text-transform:none}
+.eyebrow::before{content:none}
 
 .section{position:relative;padding-block:var(--sec)}
 .section--surface{background:var(--c-surface)}

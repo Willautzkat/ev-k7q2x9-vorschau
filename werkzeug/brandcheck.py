@@ -7,8 +7,8 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..') + os.sep
 src = open(R + 'impressum.html', encoding='utf-8').read()
 head, rest = src.split('<main id="inhalt">', 1)
 foot = rest.split('</main>', 1)[1]
-TITEL = 'Brand-Check für deine Website · eq-valent'
-TEXT = 'Der Brand-Check von eq-valent: Wir sehen uns deine Website an – Datenschutz, Barrierefreiheit und Marke in einem Check. Adresse eingeben und in vier Schritten anfragen.'
+TITEL = 'Brand-Check für eure Website · eq-valent'
+TEXT = 'Der Brand-Check von eq-valent: Wir sehen uns eure Website an – Datenschutz, Barrierefreiheit und Marke in einem Check. Adresse eingeben und in vier Schritten anfragen.'
 head = head.replace('<title>Impressum · eq-valent</title>', '<title>%s</title>' % TITEL)
 # Icons, Teilen-Angaben und strukturierte Daten: der Block der Impressum-Seite wird durch den der Brand-Check-Seite ersetzt
 _a, _b = head.index('<link rel="icon" href="favicon.ico"'), head.index('<link rel="preload" href="assets/fonts/atkinson')
@@ -31,54 +31,54 @@ def aicon(name, rest=0, extra=''):
 
 def f_url(v, big=False):
     if big:
-        return '<input class="ckb__big" type="text" inputmode="url" autocomplete="url" data-f="url" aria-label="Adresse deiner Website" placeholder="www.deine-website.de">'
-    return '<label class="field"><span class="mono">Adresse deiner Website</span><input type="text" inputmode="url" autocomplete="url" data-f="url" placeholder="www.deine-website.de"></label>'
+        return '<input class="ckb__big" type="text" inputmode="url" autocomplete="url" data-f="url" aria-label="Adresse eurer Website" placeholder="www.eure-website.de">'
+    return '<label class="field"><span class="mono">Adresse eurer Website</span><input type="text" inputmode="url" autocomplete="url" data-f="url" placeholder="www.eure-website.de"></label>'
 def f_firma(v):
     picks = ''.join('<label class="pick"><input type="radio" name="br-%s" value="%s" data-f="branche"><span>%s</span></label>' % (v, b.replace('&amp;', '&'), b) for b in BR)
     return ('<label class="field"><span class="mono">Name des Unternehmens</span><input type="text" autocomplete="organization" data-f="firma" placeholder="Zum Beispiel Praxis Dr. Muster"></label>'
-            '<div class="field"><span class="mono">Branche <span class="ck-opt">· wenn du magst</span></span><div class="picks">%s</div></div>') % picks
+            '<div class="field"><span class="mono">Branche <span class="ck-opt">· optional</span></span><div class="picks">%s</div></div>') % picks
 def f_anlass(v):
     picks = ''.join('<label class="pick"><input type="checkbox" value="%s" data-f="anlass"><span>%s</span></label>' % (a, a) for a in AN)
     return ('<div class="field"><span class="mono">Mehrere Antworten möglich</span><div class="picks">%s</div></div>'
-            '<label class="field"><span class="mono">Noch etwas, das wir wissen sollten? <span class="ck-opt">· wenn du magst</span></span><textarea data-f="notiz" placeholder="Ein Satz genügt."></textarea></label>') % picks
+            '<label class="field"><span class="mono">Noch etwas, das wir wissen sollten? <span class="ck-opt">· optional</span></span><textarea data-f="notiz" placeholder="Ein Satz genügt."></textarea></label>') % picks
 def f_kontakt(v):
-    return ('<div class="ck-row"><label class="field"><span class="mono">Dein Name</span><input type="text" autocomplete="name" data-f="name"></label>'
+    return ('<div class="ck-row"><label class="field"><span class="mono">Name</span><input type="text" autocomplete="name" data-f="name"></label>'
             '<label class="field"><span class="mono">E-Mail</span><input type="email" autocomplete="email" data-f="mail"></label></div>'
-            '<label class="field"><span class="mono">Telefon <span class="ck-opt">· wenn du lieber sprichst</span></span><input type="tel" autocomplete="tel" data-f="tel"></label>'
+            '<label class="field"><span class="mono">Telefon <span class="ck-opt">· für Rückfragen</span></span><input type="tel" autocomplete="tel" data-f="tel"></label>'
             '<label class="ck-consent small"><span><input type="checkbox" data-f="ok"><i></i></span><span>Ich bin einverstanden, dass eq-valent meine Angaben nutzt, um die Anfrage zu bearbeiten. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label>')
 
 Q = [('Welche Website sollen wir uns ansehen?', 'Die Adresse genügt für den Anfang.'),
      ('Wer steht dahinter?', 'So wissen wir, mit wem wir es zu tun haben.'),
-     ('Was ist gerade dein Anlass?', 'Damit schauen wir an den richtigen Stellen genauer hin.'),
-     ('Wohin dürfen wir uns melden?', 'Du hörst persönlich von uns.')]
+     ('Was ist der Anlass?', 'Damit schauen wir an den richtigen Stellen genauer hin.'),
+     ('Wohin dürfen wir uns melden?', 'Wir melden uns persönlich.')]
 F = [f_url, f_firma, f_anlass, f_kontakt]
-NAMES = ['Deine Website', 'Dein Unternehmen', 'Dein Anlass', 'Dein Kontakt']
+NAMES = ['Eure Website', 'Euer Unternehmen', 'Der Anlass', 'Der Kontakt']
 
 # ---------- Kopf: Frage 1 ist die Überschrift der Seite. "Check starten" öffnet den Raum. ----------
-HGO = ('<div class="hgo"><input class="hgo__in" type="text" inputmode="url" autocomplete="url" data-f="url" aria-label="Adresse deiner Website" placeholder="www.deine-website.de">'
+HGO = ('<div class="hgo"><input class="hgo__in" type="text" inputmode="url" autocomplete="url" data-f="url" aria-label="Adresse eurer Website" placeholder="www.eure-website.de">'
        '<button class="btn btn--dark" type="button" data-open><span data-open-label>Check starten</span>%s</button></div><p class="ck-err" role="alert" hidden></p>') % ARROW
-QH = ['Welche Website sollen wir uns <em class="serif">ansehen</em>?', 'Wer steht <em class="serif">dahinter</em>?', 'Was ist gerade dein <em class="serif">Anlass</em>?', 'Wohin dürfen wir uns <em class="serif">melden</em>?']
+QH = ['Welche Website sollen wir uns <em class="serif">ansehen</em>?', 'Wer steht <em class="serif">dahinter</em>?', 'Was ist der <em class="serif">Anlass</em>?', 'Wohin dürfen wir uns <em class="serif">melden</em>?']
 SHORT = ['Website', 'Unternehmen', 'Anlass', 'Kontakt']
 KEYS = ['url', 'firma', 'anlass', 'kontakt']
 
 # ---------- Der Raum: füllt das Fenster. Links der Verlauf (drei Icons, die Antworten), rechts immer genau eine Frage. ----------
 def f_url_room():
-    return '<label class="field"><span class="mono">Adresse deiner Website</span><input type="text" inputmode="url" autocomplete="url" data-f="url" placeholder="www.deine-website.de"></label>'
+    return '<label class="field"><span class="mono">Adresse eurer Website</span><input type="text" inputmode="url" autocomplete="url" data-f="url" placeholder="www.eure-website.de"></label>'
 FR = [lambda: f_url_room(), lambda: f_firma('r'), lambda: f_anlass('r'), lambda: f_kontakt('r')]
 steps = ''
 for i in range(4):
     steps += ('<section class="rstep" data-step="%d" aria-label="Frage %d von 4"><div class="rstep__in"><h2 class="rstep__q">%s</h2><p class="lead rstep__hint">%s</p><div class="ck-fields">%s</div></div></section>') % (i, i + 1, QH[i], Q[i][1], FR[i]())
 summ = ''.join('<div><dt class="mono">%s</dt><dd><span data-sum="%s"></span> <button class="ck-back" type="button" data-edit="%d">Ändern</button></dd></div>' % (SHORT[i], k, i) for i, k in enumerate(KEYS))
-steps += ('<section class="rstep" data-step="4" aria-label="Zusammenfassung"><div class="rstep__in"><h2 class="rstep__q">Passt alles <em class="serif">so</em>?</h2><p class="lead rstep__hint">Ein letzter Blick, dann geht deine Anfrage an uns.</p><dl class="rsum">%s</dl></div></section>') % summ
+steps += ('<section class="rstep" data-step="4" aria-label="Zusammenfassung"><div class="rstep__in"><h2 class="rstep__q">Passt alles <em class="serif">so</em>?</h2><p class="lead rstep__hint">Ein letzter Blick, dann geht die Anfrage an uns.</p><dl class="rsum">%s</dl></div></section>') % summ
 steps += ('<section class="rstep" data-step="5" aria-label="Angefragt"><div class="rstep__in"><h2 class="rstep__q">Danke<span data-name></span>. <em class="serif">Angekommen</em>.</h2>'
-          '<p class="lead rstep__hint">Deine Anfrage für den Brand-Check ist bei uns. Wir melden uns persönlich bei dir.</p>'
-          '<ol class="ck-done__next"><li>Wir sehen uns deinen Auftritt in Ruhe an.</li><li>Du bekommst unsere Einschätzung zu Datenschutz, Barrierefreiheit und Marke.</li><li>Wir besprechen gemeinsam, was als Nächstes zählt.</li></ol>'
+          '<p class="lead rstep__hint">Die Anfrage für den Brand-Check ist bei uns. Wir melden uns persönlich.</p>'
+          '<ol class="ck-done__next"><li>Wir sehen uns euren Auftritt in Ruhe an.</li><li>Ihr bekommt unsere Einschätzung zu Datenschutz, Barrierefreiheit und Marke.</li><li>Wir besprechen gemeinsam, was als Nächstes zählt.</li></ol>'
           '<p class="small" style="margin-top:1.5rem">Dauer und Form des Ergebnisses <span class="todo">folgt</span></p></div></section>')
 checks = ''.join('<li class="rchk__i"><span class="rchk__ring">%s</span><span class="rchk__t">%s</span><span class="rchk__st">wartet</span></li>' % (aicon(n, r, ' data-room'), t) for n, t, r in IC)
 answers = ''.join('<li><button class="rans__i" type="button" data-edit="%d" disabled><span class="mono">%s</span><span class="rans__v" data-ans="%s"></span></button></li>' % (i, SHORT[i], k) for i, k in enumerate(KEYS))
 room = ('\n<div class="room" id="room" role="dialog" aria-modal="true" aria-label="Brand-Check anfragen" hidden>\n  <div class="room__card">\n'
         '    <div class="room__top"><p class="mono eyebrow">Brand-Check</p><button class="room__close" type="button" data-close>Schließen<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>\n'
-        '    <aside class="room__side" aria-label="Verlauf">\n      <ul class="rchk">' + checks + '</ul>\n      <div class="rans"><p class="mono">Deine Angaben</p><ol>' + answers + '</ol></div>\n    </aside>\n'
+        '    <aside class="room__side" aria-label="Verlauf">\n      <ul class="rchk">' + checks + '</ul>\n      <div class="rans"><p class="mono">Eure Angaben</p><ol>' + answers + '</ol></div>\n    </aside>\n'
         '    <div class="room__main">\n      <div class="room__head"><p class="mono room__count" aria-live="polite">Frage 1 von 4</p><div class="room__segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>\n'
         '      <div class="room__view">' + steps + '</div>\n'
         '      <div class="room__bar"><button class="ck-back" type="button" data-back>Zurück</button><p class="ck-err" role="alert" hidden></p><button class="btn btn--dark" type="button" data-next><span data-next-label>Weiter</span>' + ARROW + '</button></div>\n'
@@ -86,27 +86,27 @@ room = ('\n<div class="room" id="room" role="dialog" aria-modal="true" aria-labe
 
 # ---------- Drei Kapitel: links stehen die drei Icons, rechts ziehen die Kapitel vorbei ----------
 # Kurzsatz und Stichworte sind Vorschläge von Claude. Den verbindlichen Umfang je Prüfung liefert die Agentur.
-CHAPS = [('datenschutz', 'Datenschutz', 'Wie deine Website mit Daten umgeht.', 'Von der Einwilligung bis zu den Diensten, die im Hintergrund mitlaufen. Wir prüfen Technik und Gestaltung, die rechtliche Bewertung bleibt bei deiner Rechtsberatung.', ['Einwilligung', 'Eingebundene Dienste', 'Datenschutzerklärung']),
-         ('barrierefrei', 'Barrierefreiheit', 'Wie gut alle Menschen deine Website nutzen können.', 'Mit Maus, Tastatur oder Vorleseprogramm, bei Sonne und am Handy.', ['Kontraste', 'Bedienung', 'Lesbarkeit']),
-         ('marke', 'Marke', 'Wie klar deine Marke wirkt.', 'Ob Auftritt, Sprache und Bilder dasselbe erzählen und man dich wiedererkennt.', ['Auftritt', 'Sprache', 'Wiedererkennung'])]
+CHAPS = [('datenschutz', 'Datenschutz', 'Wie eure Website mit Daten umgeht.', 'Von der Einwilligung bis zu den Diensten, die im Hintergrund mitlaufen. Wir prüfen Technik und Gestaltung, die rechtliche Bewertung bleibt bei eurer Rechtsberatung.', ['Einwilligung', 'Eingebundene Dienste', 'Datenschutzerklärung']),
+         ('barrierefrei', 'Barrierefreiheit', 'Wie gut alle Menschen eure Website nutzen können.', 'Mit Maus, Tastatur oder Vorleseprogramm, bei Sonne und am Handy.', ['Kontraste', 'Bedienung', 'Lesbarkeit']),
+         ('marke', 'Marke', 'Wie klar eure Marke wirkt.', 'Ob Auftritt, Sprache und Bilder dasselbe erzählen und man euch wiedererkennt.', ['Auftritt', 'Sprache', 'Wiedererkennung'])]
 REST = {'datenschutz': 13, 'barrierefrei': 0, 'marke': 0}
 rail = ''.join('<li class="rail__i%s"><span class="rail__ring">%s</span></li>' % (' is-on' if i == 0 else '', aicon(n, REST[n], ' data-rail')) for i, (n, t, l, x, tags) in enumerate(CHAPS))
-chaps = ''.join(('<article class="chap" data-chap="%d" data-aicon-host><span class="chap__ic">%s</span><p class="mono eyebrow">0%d<span class="eyebrow__sep">~</span>von 03</p>'
+chaps = ''.join(('<article class="chap" data-chap="%d" data-aicon-host><span class="chap__ic">%s</span><p class="mono eyebrow"><span class="eyebrow__no">0%d</span>von 03</p>'
                  '<h3 class="h2 chap__title">%s</h3><p class="lead chap__lead">%s</p><p class="text chap__text">%s</p>'
                  '<ul class="tags chap__tags">%s<li><span class="todo">Umfang folgt</span></li></ul></article>') % (
                  i, aicon(n, REST[n], ' data-view="0"'), i + 1, t, l, x, ''.join('<li class="tag">%s</li>' % g for g in tags)) for i, (n, t, l, x, tags) in enumerate(CHAPS))
-STEPS3 = [('Du fragst an', 'Vier kurze Angaben, mehr braucht es nicht.', ''), ('Wir prüfen', 'Wir sehen uns deinen Auftritt in Ruhe an, mit allen drei Blicken.', 'Dauer folgt'), ('Du bekommst Klarheit', 'Eine ehrliche Einschätzung und die nächsten sinnvollen Schritte.', 'Form folgt')]
+STEPS3 = [('Ihr fragt an', 'Vier kurze Angaben, mehr braucht es nicht.', ''), ('Wir prüfen', 'Wir sehen uns euren Auftritt in Ruhe an, mit allen drei Blicken.', 'Dauer folgt'), ('Ihr bekommt Klarheit', 'Eine klare Einschätzung und die nächsten sinnvollen Schritte.', 'Form folgt')]
 way = ''.join('<li class="way__i" data-reveal style="--i:%d"><span class="way__no">%d</span><h3 class="way__t">%s</h3><p class="text">%s</p>%s</li>' % (i, i + 1, t, x, '<span class="todo">%s</span>' % td if td else '') for i, (t, x, td) in enumerate(STEPS3))
 
 main = '''<main id="inhalt">
 
 <section class="chero chero--mid" id="anfrage">
   <div class="wrap chero__mid">
-    <p class="mono eyebrow crumb" data-reveal><a href="index.html">Start</a><span class="eyebrow__sep">~</span><span>Brand-Check</span></p>
+    <p class="mono eyebrow crumb" data-reveal><a href="index.html">Start</a><span class="eyebrow__sep">/</span><span>Brand-Check</span></p>
     <h1 class="h2" data-reveal style="--i:1" data-h1>''' + QH[0] + '''</h1>
     <div class="chero__go" data-reveal style="--i:2">''' + HGO + '''</div>
     <ul class="chero__icons">''' + ''.join('<li class="ico" data-aicon-host data-reveal style="--i:%d"><span class="ico__ring">%s</span><span class="mono">%s</span></li>' % (3 + i, aicon(n, r, ' data-intro="%d"' % i), t) for i, (n, t, r) in enumerate(IC)) + '''</ul>
-    <p class="lead chero__lead" data-reveal style="--i:6">Ein Check, drei Blicke. Danach weißt du, wo du stehst und was als Nächstes zählt.</p>
+    <p class="lead chero__lead" data-reveal style="--i:6">Ein Check, drei Blicke. Danach wisst ihr, wo ihr steht und was als Nächstes zählt.</p>
   </div>
 </section>
 

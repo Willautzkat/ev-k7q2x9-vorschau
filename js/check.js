@@ -36,12 +36,12 @@
   var okUrl = function () { return /^(https?:\/\/)?([a-z0-9äöüß-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(D.url); };
   var okMail = function () { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(D.mail); };
   function check(s) {
-    if (s === 'url') return okUrl() ? '' : 'Trag bitte die Adresse deiner Website ein, zum Beispiel www.deine-website.de.';
-    if (s === 'firma') return D.firma ? '' : 'Wie heißt dein Unternehmen?';
+    if (s === 'url') return okUrl() ? '' : 'Bitte die Adresse eurer Website eintragen, zum Beispiel www.eure-website.de.';
+    if (s === 'firma') return D.firma ? '' : 'Wie heißt das Unternehmen?';
     if (s === 'anlass') return '';
-    if (!D.name) return 'Wie dürfen wir dich ansprechen?';
-    if (!okMail()) return 'Trag bitte eine E-Mail-Adresse ein, unter der wir dich erreichen.';
-    if (!D.ok) return 'Setz bitte noch den Haken, damit wir deine Angaben für die Anfrage nutzen dürfen.';
+    if (!D.name) return 'Bitte einen Namen eintragen.';
+    if (!okMail()) return 'Bitte eine E-Mail-Adresse eintragen, unter der wir euch erreichen.';
+    if (!D.ok) return 'Bitte noch den Haken setzen, damit wir die Angaben für die Anfrage nutzen dürfen.';
     return '';
   }
   function val(s) {
@@ -89,7 +89,7 @@
     $('[data-name]', room).textContent = D.name ? ', ' + D.name.split(' ')[0] : '';
     go(5);
     hero.classList.add('is-sent');
-    $('[data-h1]', hero).innerHTML = 'Danke. Deine Anfrage ist <em class="serif">angekommen</em>.';
+    $('[data-h1]', hero).innerHTML = 'Danke. Die Anfrage ist <em class="serif">angekommen</em>.';
   }
   function forward() {
     if (step === 5) { close(); return; }

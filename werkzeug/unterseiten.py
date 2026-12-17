@@ -191,7 +191,7 @@ def phead(crumbs, h1, lead, mat, actions, art=None):
     parts = []
     for href, text in crumbs:
         parts.append('<a href="%s">%s</a>' % (href, text) if href else '<span>%s</span>' % text)
-    crumb = '<span class="eyebrow__sep">~</span>'.join(parts)
+    crumb = '<span class="eyebrow__sep">/</span>'.join(parts)
     if art:
         visual = fig(art)
     else:
