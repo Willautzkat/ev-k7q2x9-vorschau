@@ -86,7 +86,7 @@ room = ('\n<div class="room" id="room" role="dialog" aria-modal="true" aria-labe
 
 # ---------- Drei Kapitel: links stehen die drei Icons, rechts ziehen die Kapitel vorbei ----------
 # Kurzsatz und Stichworte sind Vorschläge von Claude. Den verbindlichen Umfang je Prüfung liefert die Agentur.
-CHAPS = [('datenschutz', 'Datenschutz', 'Wie deine Website mit Daten umgeht.', 'Von der Einwilligung bis zu den Diensten, die im Hintergrund mitlaufen.', ['Einwilligung', 'Eingebundene Dienste', 'Datenschutzerklärung']),
+CHAPS = [('datenschutz', 'Datenschutz', 'Wie deine Website mit Daten umgeht.', 'Von der Einwilligung bis zu den Diensten, die im Hintergrund mitlaufen. Wir prüfen Technik und Gestaltung, die rechtliche Bewertung bleibt bei deiner Rechtsberatung.', ['Einwilligung', 'Eingebundene Dienste', 'Datenschutzerklärung']),
          ('barrierefrei', 'Barrierefreiheit', 'Wie gut alle Menschen deine Website nutzen können.', 'Mit Maus, Tastatur oder Vorleseprogramm, bei Sonne und am Handy.', ['Kontraste', 'Bedienung', 'Lesbarkeit']),
          ('marke', 'Marke', 'Wie klar deine Marke wirkt.', 'Ob Auftritt, Sprache und Bilder dasselbe erzählen und man dich wiedererkennt.', ['Auftritt', 'Sprache', 'Wiedererkennung'])]
 REST = {'datenschutz': 13, 'barrierefrei': 0, 'marke': 0}
