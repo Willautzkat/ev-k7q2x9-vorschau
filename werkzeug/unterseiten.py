@@ -145,6 +145,7 @@ def footer():
           <ul>
             <li><a href="impressum.html">Impressum</a></li>
             <li><a href="datenschutz.html">Datenschutz</a></li>
+            <li><a href="barrierefreiheit.html">Barrierefreiheit</a></li>
           </ul>
         </div>
       </nav>
@@ -1221,9 +1222,9 @@ def kontakt():
 # =============================================================================
 # Impressum und Datenschutz (Gerüst, Inhalte kommen von der Agentur)
 # =============================================================================
-def legal(fname, title, h1, inner, desc):
+def legal(fname, title, h1, inner, desc, lead='Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.'):
     body = phead([('index.html', 'Start'), (None, title)], h1,
-                 'Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.', 'moos',
+                 lead, 'moos',
                  btn('index.html#kontakt', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
 
 <section class="section section--surface">
@@ -1277,6 +1278,33 @@ def datenschutz():
 
 
 
+def barrierefreiheit():
+    # Nur eintragen, was am jeweiligen Stand wirklich geprüft wurde (Protokoll: Projektdokument aenderungen-2026-12-17.md)
+    legal('barrierefreiheit.html', 'Barrierefreiheit', 'Für alle. <br><em class="serif">Barrierefreiheit</em>.', '''
+      <h2>Unser Anspruch</h2>
+      <p>Diese Website soll für möglichst viele Menschen funktionieren: mit Maus, Tastatur, Finger und Vorleseprogramm. Wir richten uns dabei nach den Richtlinien für barrierefreie Webinhalte (WCAG 2.2, Stufe AA).</p>
+      <h2>Was wir geprüft haben</h2>
+      <ul>
+        <li>Alle Seiten mit dem Prüfwerkzeug axe, am Rechner und am Handy.</li>
+        <li>Die Bedienung nur mit der Tastatur: Jede Stelle ist erreichbar, und man sieht immer, wo man gerade ist.</li>
+        <li>Die Kontraste der Text- und Flächenfarben.</li>
+        <li>Bewegung: Wer am eigenen Gerät „Bewegung reduzieren“ eingestellt hat, sieht die Seite ohne Start-Animation und ohne Film.</li>
+      </ul>
+      <h2>Woran wir noch arbeiten</h2>
+      <ul>
+        <li>Im Abschnitt „Leistungen“ sind die Räume, die gerade nicht an der Reihe sind, bewusst blasser dargestellt. In diesem Moment liegt ihr Kontrast unter dem Richtwert.</li>
+        <li>Ein Test mit Vorleseprogrammen und mit Menschen, die sie täglich nutzen, steht noch aus.</li>
+        <li>Geprüft wurde bisher im Browser Chrome. Safari und Firefox folgen.</li>
+      </ul>
+      <h2>Deine Rückmeldung</h2>
+      <p>Dir ist eine Hürde aufgefallen? Schreib an <a href="mailto:info@eq-valent.de?subject=Barrierefreiheit">info@eq-valent.de</a> oder ruf an: <a href="tel:+4917655198998">0176-55198998</a>. Jede Rückmeldung hilft, die Seite besser zu machen.</p>
+      <h2>Stand</h2>
+      <p>Diese Angaben beschreiben den Vorschau-Stand vom 17. Dezember 2026.</p>
+      <p>Rechtliche Erklärung zur Barrierefreiheit, soweit sie für eq-valent nötig ist %(t)s</p>''' % {'t': TODO},
+          'Barrierefreiheit bei eq-valent: was an dieser Website geprüft ist, woran wir noch arbeiten und wie du uns eine Hürde meldest.',
+          lead='Was an dieser Website geprüft ist, woran wir noch arbeiten und wie du uns eine Hürde meldest.')
+
+
 # =============================================================================
 # Fehlerseite (GitHub Pages zeigt 404.html automatisch, wenn es eine Adresse nicht gibt)
 # =============================================================================
@@ -1302,4 +1330,5 @@ if __name__ == '__main__':
         kontakt()
     impressum()
     datenschutz()
+    barrierefreiheit()
     fehlerseite()

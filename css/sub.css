@@ -214,7 +214,7 @@
 .field input,.field textarea{width:100%;padding:1rem 1.25rem;border:0;border-radius:1.125rem;background:var(--c-surface);box-shadow:var(--sh-inset-sm);font:inherit;color:var(--c-ink);transition:box-shadow var(--t-fast) var(--ease)}
 .field textarea{min-height:9rem;resize:vertical}
 .field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
-.field input::placeholder,.field textarea::placeholder{color:var(--c-muted);opacity:.75}
+.field input::placeholder,.field textarea::placeholder{color:var(--c-muted);opacity:1}
 .picks{display:flex;flex-wrap:wrap;gap:.625rem}
 .pick{position:relative}
 .pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}

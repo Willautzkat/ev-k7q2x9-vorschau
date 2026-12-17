@@ -59,7 +59,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 /* Eingabe im Kopf: eingelassene Bahn, der Knopf sitzt erhaben darin */
 .hgo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem;margin-top:2rem;max-width:36rem;padding:.5rem;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--sh-inset)}
 .hgo__in{min-width:0;height:3.5rem;padding:0 1.25rem;border:0;border-radius:var(--r-pill);background:transparent;font:inherit;font-size:1.1875rem;letter-spacing:-.01em;color:var(--c-ink)}
-.hgo__in::placeholder{color:var(--c-muted);opacity:.7}
+.hgo__in::placeholder{color:var(--c-muted);opacity:1}
 .hgo__in:focus-visible{outline:2px solid var(--c-ink);outline-offset:-2px}
 .chero .ck-err{margin-left:1.75rem}
 .scan__bar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.875rem;height:3.25rem;padding:0 1.25rem;border-radius:var(--r-pill);box-shadow:var(--sh-inset-sm)}
