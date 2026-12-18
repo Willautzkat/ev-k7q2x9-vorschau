@@ -11,7 +11,7 @@
 .phead .h2{margin-top:1.75rem}
 .phead .lead{margin-top:1.875rem;max-width:38rem}
 .phead__actions{display:flex;flex-wrap:wrap;gap:.875rem;margin-top:2.5rem}
-.crumb a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--t-med) var(--ease)}
+.crumb a{display:inline-block;margin-block:-.5rem;padding-block:.5rem;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .5rem)/0 1px no-repeat;transition:background-size var(--t-med) var(--ease)}
 @media (hover:hover){.crumb a:hover{background-size:100% 1px}}
 .phead__art{justify-self:end;width:100%;margin:0 -1.5rem 1rem 0;aspect-ratio:800/452;transform:rotate(-7deg);pointer-events:none}
 .phead__float{width:100%;height:100%;animation:pheadFloat 9s var(--ease-soft) infinite alternate}

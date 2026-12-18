@@ -791,7 +791,7 @@ html.is-alt .header.on-dark .logoimg__i--moos-hell{opacity:0}
 html.is-gold .header.on-dark .logoimg__i--gold-hell,html[data-mat="fell"] .header.on-dark .logoimg__i--fell-hell,html[data-mat="chrom"] .header.on-dark .logoimg__i--chrom-hell{opacity:1}
 .header .logoimg__i{transition-duration:.45s}
 html.is-gold .header .logoimg__i,html:not(.is-gold) .header .logoimg__i{transition:opacity .45s var(--ease)}
-.footer__logo{display:block;width:max-content;margin-bottom:1.5rem;border-radius:.5rem}
+.footer__logo{display:block;width:max-content;margin:-.625rem 0 .875rem;padding-block:.625rem;border-radius:.5rem}   /* Polster nach oben und unten: größere Tippfläche, gleiche Lage */
 .footer__bottom{margin-top:4rem}
 @media (max-width:40rem){.logoimg{width:6.75rem}.footer__bottom{margin-top:2.5rem}}
 @media (prefers-reduced-motion:reduce){.logoimg__i{transition:none}}
@@ -1561,8 +1561,8 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 @media (max-width:900px){
   .u-pl__pv{left:50%;top:calc(var(--pl) + 1.75rem);transform:translateX(-50%);text-align:center;justify-items:center;padding:.5rem .75rem .5625rem}.u-pl__pv b,.u-pl__pv small{display:none}.u-pl__pv i{margin:0}
   .u-stage{height:auto;min-height:0;padding-bottom:2.5rem}
-  .u-stage__txt{position:relative;left:auto;top:auto;padding:3rem var(--pad) 0;max-width:none}
-  .u-stage__hint{position:relative;left:auto;bottom:auto;padding:.75rem var(--pad) 0;text-align:center}
+  .u-stage__txt{position:relative;left:auto;top:auto;padding:5.5rem var(--pad) 0;max-width:none}   /* Platz für die schwebende Kopfzeile, wenn man über das Menü hierher springt */
+  .u-stage__hint{position:relative;left:auto;bottom:auto;padding:2.5rem var(--pad) 0;text-align:center}
   .u-sys{position:relative;left:auto;top:auto;width:100%;height:23rem;margin-top:-1.5rem}.u-sys__c{position:absolute;left:50%;top:50%;width:0;height:0}
   .u-stage__card{position:relative;right:auto;top:auto;width:auto;margin:1rem var(--pad) 0;transform:translateY(.75rem);display:none}.u-stage__card.is-on{display:block;transform:none}
 }
