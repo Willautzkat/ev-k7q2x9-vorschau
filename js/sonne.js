@@ -35,7 +35,7 @@ function Corona(cv){
  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
  var uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T');gl.uniform3fv(gl.getUniformLocation(pr,'C'),dark?[.89,.91,.94]:[.42,.46,.53]);gl.uniform1f(gl.getUniformLocation(pr,'K'),dark?.95:.7);
- function fit(){var w=cv.clientWidth,d=.5;   /* die Flammen sind weich, halbe Auflösung genügt und kostet ein Viertel */if(!w)return;var px=Math.round(w*d);if(cv.width!==px){cv.width=cv.height=px;gl.viewport(0,0,px,px)}gl.uniform2f(uR,cv.width,cv.height)}
+ function fit(){var w=cv.clientWidth,d=Math.min(Math.max(.75,(devicePixelRatio||1)*.5),650/(w||1));   /* halbe Geräte-Auflösung, höchstens 650 Bildpunkte Kante: am Handy scharf genug für den Rand, am Rechner weiter sparsam */if(!w)return;var px=Math.round(w*d);if(cv.width!==px){cv.width=cv.height=px;gl.viewport(0,0,px,px)}gl.uniform2f(uR,cv.width,cv.height)}
  function draw(t){fit();gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  var on=false,t0=performance.now(),tl=0;function loop(now){if(!on)return;if(now-tl>=32){tl=now;draw((now-t0)/1000)}requestAnimationFrame(loop)}
  cv._draw=function(){draw((performance.now()-t0)/1000)};draw(0);if(reduce)return;
@@ -74,7 +74,7 @@ function Orb(cv, base){
  var uAng=gl.getUniformLocation(pr,'ang'),uPx=gl.getUniformLocation(pr,'px'),ready=0,api={ang:0,ok:false};
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  ['ua-glas-a.webp','ua-glas-b.webp','ua-logo.png','ua-kern.webp'].forEach(function(f,i){var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+i);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i===3?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,['tA','tB','tL','tM'][i]),i);if(++ready===4){api.ok=true;api.draw();cv.classList.add('is-ready')}};im.src=base+f});
- api.draw=function(){if(!api.ok)return;var w=cv.clientWidth,d=Math.min(2,devicePixelRatio||1),s=Math.round(w*d);if(!s)return;if(cv.width!==s){cv.width=cv.height=s;gl.viewport(0,0,s,s)}gl.uniform1f(uPx,2/s);gl.uniform1f(uAng,api.ang);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+ api.draw=function(){if(!api.ok)return;var w=cv.clientWidth,d=Math.min(3,devicePixelRatio||1,760/(w||1)),s=Math.round(w*Math.max(1,d));   /* volle Geräte-Auflösung bis 760 Bildpunkte Kante, damit der Glasrand am Handy scharf bleibt */if(!s)return;if(cv.width!==s){cv.width=cv.height=s;gl.viewport(0,0,s,s)}gl.uniform1f(uPx,2/s);gl.uniform1f(uAng,api.ang);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  return api;
 }
 
