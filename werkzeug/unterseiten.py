@@ -97,7 +97,9 @@ def header(cur):
     items = ''
     for href, label, key in NAV:
         on = ' is-active" aria-current="page' if key == cur else ''
-        items += '\n          <li><a class="nav__link%s" href="%s">%s</a></li>' % (on, href, label)
+        # Brand-Check ist eine eigene Seite, alle anderen Punkte führen zu Abschnitten der Startseite: kleiner Pfeil als Kennzeichen
+        ext = '<svg class="nav__ext" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.6 7.4 7.4 2.6M3.4 2.6h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only"> (eigene Seite)</span>' if href == 'brand-check.html' else ''
+        items += '\n          <li><a class="nav__link%s" href="%s">%s%s</a></li>' % (on, href, label, ext)
     return '''<header class="header" id="header">
   <div class="wrap">
     <div class="header__bar">

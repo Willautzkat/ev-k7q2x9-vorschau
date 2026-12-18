@@ -1572,3 +1572,7 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 @media (min-width:901px){.u-sys__c{position:absolute;left:0;top:0;width:0;height:0}.u-stage.is-open .u-sys__c{transform:translateX(-8rem)}}
 @media (max-height:720px) and (min-width:901px){.u-stage{height:calc(100svh - 2rem);min-height:27rem}.u-stage__txt{top:5.75rem}.u-stage__card{top:55%}}
 @media (prefers-reduced-motion:reduce){.u-stage__card,.u-sys__c{transition:none}}
+
+/* Kennzeichen am Menüpunkt Brand-Check: Er führt auf eine eigene Seite, alle anderen zu Abschnitten der Startseite */
+.nav__ext{display:inline-block;width:.5625rem;height:.5625rem;margin-left:.3125rem;vertical-align:.0625em;opacity:.75}
+.nav__link[aria-current="page"] .nav__ext{display:none}
