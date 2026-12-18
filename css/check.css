@@ -267,3 +267,63 @@ html.room-open{overflow:hidden}
   .room__bar{padding-block:.5rem}
   .room__bar .btn{min-height:2.75rem;justify-self:end}
 }
+
+/* ══ Raum, Fassung „geteilt, dunkel“ ═══════════════════════════════════════
+   Links eine dunkle Fläche mit der Website und den drei Prüfungen, rechts die Fragen.
+   Überschreibt die Regeln des Raums weiter oben. */
+.room__card{grid-template-columns:minmax(17rem,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.room__side{align-content:center;gap:1.5rem;padding:clamp(1.5rem,4vw,3.5rem);border-right:0;background:var(--c-ink);color:var(--c-white)}
+.room__for{color:var(--c-muted-dark)}
+.room__site{margin-top:-.75rem;font-size:clamp(1.75rem,2.7vw,2.75rem);line-height:1.08;letter-spacing:-.03em;overflow-wrap:anywhere}
+.rchk{gap:1.125rem;margin-top:.5rem}
+.rchk__i{grid-template-columns:3.5rem minmax(0,1fr) auto;gap:1rem;transition:opacity .5s var(--ease)}
+.rchk__i.is-off .rchk__ring{opacity:.32}
+.rchk__i.is-off .rchk__t{color:var(--c-muted-dark);font-weight:400}
+.rchk__i.is-off .rchk__d{display:none}
+.rchk__ring{padding:.1875rem;background:var(--c-ink-hover);box-shadow:none}
+.rchk__t,.rchk__i.is-on .rchk__t{display:block;color:var(--c-white)}
+.rchk__d{display:block;font-size:var(--fs-small);line-height:1.4;color:var(--c-muted-dark)}
+.rchk__st{color:var(--c-muted-dark)}
+.room__foot{margin-top:.5rem;padding-top:1.25rem;border-top:1px solid var(--c-line-dark);font-size:var(--fs-small);color:var(--c-muted-dark)}
+.room__head{justify-content:flex-start;gap:1.125rem;padding-top:.875rem}
+.room__close{margin-left:auto}
+/* Auswahl der Prüfungen: Zeilen mit Ankreuzfeld, damit sofort klar ist, dass man an- und abwählen kann */
+.wahlen{display:grid;gap:.75rem;margin-top:clamp(1.75rem,5vh,2.75rem)}
+.wahlen__hint{top:0;margin-bottom:.25rem}
+.wahl{position:relative;display:block}
+.wahl input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wahl__box{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.875rem 1.25rem .875rem 1rem;border-radius:1.25rem;background:var(--c-surface);box-shadow:var(--sh-raised-sm);transition:box-shadow var(--t-fast) var(--ease)}
+.wahl__chk{display:grid;place-items:center;width:1.875rem;height:1.875rem;border-radius:.5625rem;background:var(--c-bg);box-shadow:var(--sh-inset-sm),inset 0 0 0 1.5px var(--c-line-strong);color:var(--c-white);transition:background-color var(--t-fast) var(--ease)}
+.wahl__chk svg{width:.9375rem;height:.9375rem;opacity:0;transition:opacity var(--t-fast) var(--ease)}
+.wahl input:checked+.wahl__box .wahl__chk{background:var(--c-ink);box-shadow:none}
+.wahl input:checked+.wahl__box .wahl__chk svg{opacity:1}
+.wahl__t{display:block;font-weight:700;transition:color var(--t-fast) var(--ease)}
+.wahl__d{display:block;font-size:var(--fs-small);line-height:1.4;color:var(--c-muted)}
+.wahl__st{font-family:var(--ff-mono);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted)}
+.wahl__st::after{content:"abgewählt"}
+.wahl input:checked+.wahl__box .wahl__st{color:var(--c-ink)}
+.wahl input:checked+.wahl__box .wahl__st::after{content:"gewählt"}
+.wahl input:not(:checked)+.wahl__box .wahl__t{color:var(--c-muted)}
+.wahl input:active+.wahl__box{box-shadow:var(--sh-press-light)}
+.wahl input:focus-visible+.wahl__box{outline:2px solid var(--c-ink);outline-offset:2px}
+@media (max-width:900px){
+  .room__card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .room__side{align-content:start;gap:.625rem;padding:.875rem var(--rp);border-bottom:0}
+  .room__for,.room__foot,.rchk__tx,.rchk__st{display:none}
+  .room__site{margin:0;font-size:1.375rem}
+  .rchk{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:2.5rem;justify-content:start;justify-items:stretch;gap:.5rem;margin:0}
+  .rchk__i{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .room__close{width:2.5rem;padding:0;justify-content:center}
+  .room__close span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .wahl__st{display:none}
+}
+@media (max-height:520px) and (max-width:900px){.room__card{grid-template-rows:minmax(0,1fr)}}
+@media (max-height:760px) and (min-width:901px){
+  .room__side{gap:1rem;padding-block:1.25rem}.rchk{gap:.75rem}.rchk__i{grid-template-columns:3rem minmax(0,1fr) auto}
+  .wahlen{margin-top:1.375rem;gap:.625rem}.wahl__box{padding-block:.6875rem}
+}
+@media (prefers-reduced-motion:reduce){.rchk__i,.wahl__box,.wahl__chk,.wahl__chk svg{transition:none}}
+.room__main{grid-template-columns:minmax(0,1fr)}
+@media (max-width:350px){.room__head{gap:.625rem}.room__segs{grid-auto-columns:1rem}}

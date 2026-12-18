@@ -35,8 +35,10 @@ def f_url(v, big=False):
     return '<label class="field"><span class="mono">Adresse eurer Website</span><input type="text" inputmode="url" autocomplete="url" data-f="url" placeholder="www.eure-website.de"></label>'
 def f_umfang(v):
     # Die drei Prüfungen sind einzeln wählbar, alle drei sind vorausgewählt
-    picks = ''.join('<label class="pick"><input type="checkbox" value="%s" data-f="umfang" checked><span>%s</span></label>' % (t, t) for n, t, r in IC)
-    return '<div class="field"><span class="mono">Einzeln wählbar · jede Prüfung ist kostenlos</span><div class="picks picks--gross">%s</div></div>' % picks
+    kurz = {'Datenschutz': 'Wie eure Website mit Daten umgeht.', 'Barrierefreiheit': 'Wie gut alle Menschen eure Website nutzen können.', 'Marke': 'Wie klar eure Marke wirkt.'}
+    haken = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    opts = ''.join('<label class="wahl"><input type="checkbox" value="%s" data-f="umfang" checked><span class="wahl__box"><span class="wahl__chk">%s</span><span class="wahl__tx"><b class="wahl__t">%s</b><span class="wahl__d">%s</span></span><span class="wahl__st" aria-hidden="true"></span></span></label>' % (t, haken, t, kurz[t]) for n, t, r in IC)
+    return '<div class="wahlen" role="group" aria-label="Prüfungen auswählen"><p class="mono wahlen__hint">An- und abwählbar · jede Prüfung ist kostenlos</p>%s</div>' % opts
 def f_firma(v):
     picks = ''.join('<label class="pick"><input type="radio" name="br-%s" value="%s" data-f="branche"><span>%s</span></label>' % (v, b.replace('&amp;', '&'), b) for b in BR)
     return ('<label class="field"><span class="mono">Name des Unternehmens</span><input type="text" autocomplete="organization" data-f="firma" placeholder="Zum Beispiel Praxis Dr. Muster"></label>'
@@ -52,7 +54,7 @@ def f_kontakt(v):
             '<label class="ck-consent small"><span><input type="checkbox" data-f="ok"><i></i></span><span>Ich bin einverstanden, dass eq-valent meine Angaben nutzt, um die Anfrage zu bearbeiten. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label>')
 
 Q = [('Welche Website sollen wir uns ansehen?', 'Die Adresse genügt für den Anfang.'),
-     ('Was sollen wir prüfen?', 'Alle drei Bereiche oder nur einzelne.'),
+     ('Was sollen wir prüfen?', 'Alle drei sind vorausgewählt. Was ihr nicht braucht, wählt ihr einfach ab.'),
      ('Wer steht dahinter?', 'So wissen wir, mit wem wir es zu tun haben.'),
      ('Was ist der Anlass?', 'Damit schauen wir an den richtigen Stellen genauer hin.'),
      ('Wohin dürfen wir uns melden?', 'Für den Termin zum Videocall, in dem wir die Ergebnisse vorstellen.')]
@@ -80,12 +82,11 @@ steps += ('<section class="rstep" data-step="6" aria-label="Angefragt"><div clas
           '<p class="lead rstep__hint">Die Anfrage für den Brand-Check ist bei uns. Wir melden uns mit einem Terminvorschlag für den Videocall.</p>'
           '<ol class="ck-done__next"><li>Wir prüfen euren Auftritt in den gewählten Bereichen.</li><li>Im kostenlosen Videocall stellen wir euch die Ergebnisse vor.</li><li>Dabei bekommt ihr auch das Dokument mit allen Ergebnissen.</li></ol>'
           '<p class="small" style="margin-top:1.5rem">Dauer der Prüfung <span class="todo">folgt</span></p></div></section>')
-checks = ''.join('<li class="rchk__i" data-check="%s"><span class="rchk__ring">%s</span><span class="rchk__t">%s</span><span class="rchk__st">wartet</span></li>' % (t, aicon(n, r, ' data-room'), t) for n, t, r in IC)
+checks = ''.join('<li class="rchk__i" data-check="%s"><span class="rchk__ring">%s</span><span class="rchk__tx"><b class="rchk__t">%s</b><small class="rchk__d">%s</small></span><span class="rchk__st">wartet</span></li>' % (t, aicon(n, r, ' data-room'), t, d) for (n, t, r), d in zip(IC, ['Wie eure Website mit Daten umgeht.', 'Wie gut alle Menschen eure Website nutzen können.', 'Wie klar eure Marke wirkt.']))
 answers = ''.join('<li><button class="rans__i" type="button" data-edit="%d" disabled><span class="mono">%s</span><span class="rans__v" data-ans="%s"></span></button></li>' % (i, SHORT[i], k) for i, k in enumerate(KEYS))
 room = ('\n<div class="room" id="room" role="dialog" aria-modal="true" aria-label="Brand-Check anfragen" hidden>\n  <div class="room__card">\n'
-        '    <div class="room__top"><p class="mono eyebrow">Brand-Check</p><button class="room__close" type="button" data-close>Schließen<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>\n'
-        '    <aside class="room__side" aria-label="Verlauf">\n      <ul class="rchk">' + checks + '</ul>\n      <div class="rans"><p class="mono">Eure Angaben</p><ol>' + answers + '</ol></div>\n    </aside>\n'
-        '    <div class="room__main">\n      <div class="room__head"><p class="mono room__count" aria-live="polite">Frage 1 von 5</p><div class="room__segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>\n'
+        '    <aside class="room__side" aria-label="Euer Brand-Check">\n      <p class="mono room__for">Brand-Check für</p>\n      <p class="room__site" data-site></p>\n      <ul class="rchk">' + checks + '</ul>\n      <p class="room__foot">Kostenlos · Ergebnisse im Videocall</p>\n    </aside>\n'
+        '    <div class="room__main">\n      <div class="room__head"><p class="mono room__count" aria-live="polite">Frage 1 von 5</p><div class="room__segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button class="room__close" type="button" data-close><span>Schließen</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button></div>\n'
         '      <div class="room__view">' + steps + '</div>\n'
         '      <div class="room__bar"><button class="ck-back" type="button" data-back>Zurück</button><p class="ck-err" role="alert" hidden></p><button class="btn btn--dark" type="button" data-next><span data-next-label>Weiter</span>' + ARROW + '</button></div>\n'
         '    </div>\n  </div>\n</div>\n')
