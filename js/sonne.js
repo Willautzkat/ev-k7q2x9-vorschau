@@ -35,9 +35,9 @@ function Corona(cv){
  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
  var uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T');gl.uniform3fv(gl.getUniformLocation(pr,'C'),dark?[.89,.91,.94]:[.42,.46,.53]);gl.uniform1f(gl.getUniformLocation(pr,'K'),dark?.95:.7);
- function fit(){var w=cv.clientWidth,d=Math.min(1.5,devicePixelRatio||1);if(!w)return;var px=Math.round(w*d);if(cv.width!==px){cv.width=cv.height=px;gl.viewport(0,0,px,px)}gl.uniform2f(uR,cv.width,cv.height)}
+ function fit(){var w=cv.clientWidth,d=.5;   /* die Flammen sind weich, halbe Auflösung genügt und kostet ein Viertel */if(!w)return;var px=Math.round(w*d);if(cv.width!==px){cv.width=cv.height=px;gl.viewport(0,0,px,px)}gl.uniform2f(uR,cv.width,cv.height)}
  function draw(t){fit();gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- var on=false,t0=performance.now();function loop(now){if(!on)return;draw((now-t0)/1000);requestAnimationFrame(loop)}
+ var on=false,t0=performance.now(),tl=0;function loop(now){if(!on)return;if(now-tl>=32){tl=now;draw((now-t0)/1000)}requestAnimationFrame(loop)}
  cv._draw=function(){draw((performance.now()-t0)/1000)};draw(0);if(reduce)return;
  new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop)}else if(!v)on=false}).observe(cv);
 }
@@ -48,12 +48,10 @@ $$('[data-corona]').forEach(Corona);
    Der Kern mit Maserung und Logo wird auf der Grafikkarte gerechnet, durch das Glas gebrochen, und kann sich deshalb stufenlos drehen. */
 function Orb(cv, base){
  var gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)return null;
+ var HI=(devicePixelRatio||1)>=1.5;   /* feine Bildschirme: zwei statt vier Abtastungen je Bildpunkt reichen */
  var vs='attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
- var fs='precision highp float;varying vec2 v;uniform sampler2D tA,tB,tL;uniform float ang,px;'+
+ var fs='precision highp float;varying vec2 v;uniform sampler2D tA,tB,tL,tM;uniform float ang,px;'+
  'const float D=4.4722,SP=.98,HW=.21818;const vec3 L1=vec3(-.3613,.3613,.8603),L2=vec3(.4319,-.2592,.8639);'+
- 'float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}'+
- 'float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}'+
- 'float fbm(vec3 p){return n(p)*.52+n(p*2.07+5.)*.27+n(p*4.3+2.)*.14+n(p*8.9+9.)*.07;}'+
  'vec3 rot(vec3 q){float c=cos(ang),s=sin(ang);return vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z);}'+
  'float one(float lon,float lat){vec2 u=vec2(lon/(2.*SP)+.5,(lat+.09)/(2.*SP*HW)+.5);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;return texture2D(tL,u).r;}'+
  'float logo(vec3 q){q=rot(normalize(q));float lat=asin(clamp(q.y,-1.,1.)),lon=atan(q.x,q.z);float l2=lon>0.?lon-3.14159265:lon+3.14159265;return max(one(lon,lat),one(l2,lat));}'+
@@ -64,18 +62,18 @@ function Orb(cv, base){
  ' vec3 q=P+T*t0;float a=smoothstep(.42,.58,logo(q));vec3 top=lit(normalize(q),vec3(.86),0.);if(a>.995)return top;'+
  ' vec3 under=vec3(.2,.215,.24);float got=0.;'+
  ' for(int k=1;k<5;k++){float t=hit(P,T,.635-.00875*float(k));if(t<0.)break;vec3 w=P+T*t;if(logo(w)>.5){under=vec3(.86)*(.34+.22*float(4-k)/4.);got=1.;break;}}'+
- ' if(got<.5){float tc=hit(P,T,.6);if(tc>0.){vec3 c=P+T*tc,nn=normalize(c),o=rot(nn);float m=fbm(o*2.5+1.7*vec3(fbm(o*1.9+3.),fbm(o*1.9+11.),fbm(o*1.9+23.)));'+
+ ' if(got<.5){float tc=hit(P,T,.6);if(tc>0.){vec3 c=P+T*tc,nn=normalize(c),o=rot(nn);float m=texture2D(tM,vec2(atan(o.x,o.z)/6.2831853+.5,asin(clamp(o.y,-1.,1.))/3.14159265+.5)).r;'+
  '   vec3 alb=mix(vec3(.035,.04,.05),vec3(.27,.30,.36),smoothstep(.3,.74,m));float sh=smoothstep(.3,.7,logo(nn*.6+L1*.05));under=lit(nn,alb,.12)*(1.-.5*sh);}}'+
  ' return mix(under,top,a);}'+
  'void main(){vec2 uv=v;vec2 tc=uv*.5+.5;vec4 A=texture2D(tA,tc);vec3 B=pow(texture2D(tB,tc).rgb,vec3(2.2));if(A.a<.003){gl_FragColor=vec4(0.);return;}'+
- ' vec3 I=(inner(uv+vec2(-.25,-.25)*px)+inner(uv+vec2(.25,-.25)*px)+inner(uv+vec2(-.25,.25)*px)+inner(uv+vec2(.25,.25)*px))*.25;'+
+ (HI?' vec3 I=(inner(uv+vec2(-.25,-.25)*px)+inner(uv+vec2(.25,.25)*px))*.5;':' vec3 I=(inner(uv+vec2(-.25,-.25)*px)+inner(uv+vec2(.25,-.25)*px)+inner(uv+vec2(-.25,.25)*px)+inner(uv+vec2(.25,.25)*px))*.25;')+
  ' vec3 c=pow(A.rgb,vec3(2.2))+B*I;c=pow(clamp(c/A.a,0.,1.),vec3(1./2.2))*A.a;gl_FragColor=vec4(c,A.a);}';
  function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o}
  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
  var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
  var uAng=gl.getUniformLocation(pr,'ang'),uPx=gl.getUniformLocation(pr,'px'),ready=0,api={ang:0,ok:false};
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
- ['ua-glas-a.webp','ua-glas-b.webp','ua-logo.png'].forEach(function(f,i){var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+i);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,['tA','tB','tL'][i]),i);if(++ready===3){api.ok=true;api.draw();cv.classList.add('is-ready')}};im.src=base+f});
+ ['ua-glas-a.webp','ua-glas-b.webp','ua-logo.png','ua-kern.webp'].forEach(function(f,i){var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+i);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i===3?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,['tA','tB','tL','tM'][i]),i);if(++ready===4){api.ok=true;api.draw();cv.classList.add('is-ready')}};im.src=base+f});
  api.draw=function(){if(!api.ok)return;var w=cv.clientWidth,d=Math.min(2,devicePixelRatio||1),s=Math.round(w*d);if(!s)return;if(cv.width!==s){cv.width=cv.height=s;gl.viewport(0,0,s,s)}gl.uniform1f(uPx,2/s);gl.uniform1f(uAng,api.ang);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  return api;
 }
@@ -84,7 +82,7 @@ function Orb(cv, base){
 (function(){
  var sys=$('[data-sys]'),stage=$('[data-stage]'),card=$('[data-card]'),pls=$$('.u-pl',sys),sel=-1,hover=false,ang=0,last=0,on=false,a=0,b=0;
  function size(){var w=stage.clientWidth,m=w<700;mob=m;a=m?Math.min(w*.4,150):Math.min(w*.31,400);b=a*(m?.5:.3);var sun=m?150:Math.min(340,stage.clientHeight*.5);if(!m)b=Math.min(a*.34,stage.clientHeight*.24);sys.style.setProperty('--sun',sun+'px');stage.style.setProperty('--pl',(m?78:118)+'px');sys.style.setProperty('--pl',(m?78:118)+'px')}
- function place(){pls.forEach(function(p,i){var th=ang+i*2.0944,x=Math.cos(th)*a,z=Math.sin(th),y=z*b+x*.07,s=.78+.3*(z+1)/2,f=Math.max(0,Math.min(1,(z-.5)/.28));p.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')';p.style.zIndex=z<0?2:(f>0?5:4);p._pv.style.opacity=f.toFixed(2);p._n.style.opacity=mob?1:(1-f).toFixed(2);})}
+ function place(){pls.forEach(function(p,i){var th=ang+i*2.0944,x=Math.cos(th)*a,z=Math.sin(th),y=z*b+x*.07,s=.78+.3*(z+1)/2,f=Math.max(0,Math.min(1,(z-.5)/.28));p.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')';var zi=z<0?2:(f>0?5:4),fo=f.toFixed(2);if(zi!==p._z){p._z=zi;p.style.zIndex=zi}if(fo!==p._f){p._f=fo;p._pv.style.opacity=fo;p._n.style.opacity=mob?1:(1-f).toFixed(2)}})}
  function loop(t){if(!on)return;var dt=last?Math.min(60,t-last):0;last=t;if(sel<0&&!hover)ang+=dt*.000085;place();requestAnimationFrame(loop)}
  function open(i){sel=i;pls.forEach(function(p,k){p.classList.toggle('is-sel',k===i)});card.innerHTML=sb(P[i]);card.classList.add('is-on');stage.classList.add('is-open')}
  function close(){sel=-1;pls.forEach(function(p){p.classList.remove('is-sel')});card.classList.remove('is-on');stage.classList.remove('is-open')}
@@ -95,8 +93,9 @@ function Orb(cv, base){
  ang=1.15;size();place();
  /* Sonne: dreht sich langsam. Sie startet, kurz bevor die Bühne ins Bild kommt, mit dem Schriftzug leicht rechts der Mitte, damit er beim Ankommen gut zu lesen ist. */
  var orb=Orb($('[data-orb]',sys),'assets/img/'),START=-.5,SPEED=.0873,near=false,olast=0;if(orb)orb.ang=reduce?0:START;
- function spin(t){if(!near)return;var dt=olast?Math.min(80,t-olast):0;olast=t;orb.ang+=dt*.001*SPEED;orb.draw();requestAnimationFrame(spin)}
- window.evOrb=orb;
+ var odraw=0;function spin(t){if(!near)return;var dt=olast?Math.min(80,t-olast):0;olast=t;orb.ang+=dt*.001*SPEED;if(on&&t-odraw>=32){odraw=t;orb.draw()}requestAnimationFrame(spin)}   /* der Winkel läuft schon vor dem Abschnitt, gezeichnet wird erst im Bild und mit 30 Bildern pro Sekunde */
+ /* Ohne Grafikkarten-Unterstützung: gerendertes Standbild zeigen */
+ if(!orb){var fb=$('.u-sun img',sys);if(fb){fb.src=fb.getAttribute('data-src');fb.alt='Glaskugel mit dem Schriftzug eq-valent';fb.hidden=false}}
  addEventListener('resize',function(){if(orb)orb.draw()});
  if(reduce)return;
  if(orb)new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!near){near=true;orb.ang=START;olast=0;requestAnimationFrame(spin)}else if(!v)near=false},{rootMargin:'70% 0px'}).observe(stage);

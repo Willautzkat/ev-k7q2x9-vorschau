@@ -351,7 +351,7 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
   <div class="u-stage" data-stage>
   <div class="u-stage__txt"><p class="mono eyebrow"><span class="eyebrow__no">09</span>Über uns</p><h2 class="u-hh">Drei Menschen, ein <em class="serif">Mittelpunkt</em>.</h2></div>
   <div class="u-sys"><div class="u-sys__c" data-sys>
-    <div class="u-sun"><canvas data-corona="dark" aria-hidden="true"></canvas><img src="assets/img/ua-sonne.webp" width="720" height="720" alt="Glaskugel mit dem Schriftzug eq-valent" loading="lazy" decoding="async"><canvas class="u-sun__orb" data-orb aria-hidden="true"></canvas></div>
+    <div class="u-sun"><canvas data-corona="dark" aria-hidden="true"></canvas><img data-src="assets/img/ua-sonne.webp" width="720" height="720" alt="" decoding="async" hidden><canvas class="u-sun__orb" data-orb role="img" aria-label="Glaskugel mit dem Schriftzug eq-valent"></canvas></div>
     <button class="u-pl" type="button" data-p="0" aria-label="Steckbrief von Fabienne Fiederling öffnen"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__ph" src="assets/img/fabienne-fiederling.webp" alt=""><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-glas.webp" alt=""></span><span class="u-pl__n">Fabienne Fiederling</span><span class="u-pl__pv"><b>Fabienne Fiederling</b><small>eq-valent · Gersthofen</small><i>Steckbrief ansehen</i></span></button>
     <button class="u-pl" type="button" data-p="1" aria-label="Steckbrief öffnen, Name folgt"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-person.webp" alt=""></span><span class="u-pl__n">Name folgt</span><span class="u-pl__pv"><b>Name folgt</b><small>Rolle folgt</small><i>Steckbrief ansehen</i></span></button>
     <button class="u-pl" type="button" data-p="2" aria-label="Steckbrief öffnen, Name folgt"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-person.webp" alt=""></span><span class="u-pl__n">Name folgt</span><span class="u-pl__pv"><b>Name folgt</b><small>Rolle folgt</small><i>Steckbrief ansehen</i></span></button>
@@ -479,5 +479,6 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
 <script src="js/ball.js" defer></script>
 <script src="js/tilde.js" defer></script>
 <script src="js/sonne.js" defer></script>
+<script>/* Bildraten-Anzeige zum Prüfen: Seite mit ?fps am Ende der Adresse öffnen */if(/[?&]fps\b/.test(location.search)){var s=document.createElement('script');s.src='js/fps.js';document.head.appendChild(s)}</script>
 </body>
 </html>

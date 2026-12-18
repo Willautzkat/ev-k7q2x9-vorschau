@@ -69,11 +69,12 @@
     tops = []; hs = [];
     chs.forEach(function (c) { r = c.getBoundingClientRect(); tops.push(r.top + y); hs.push(r.height || 1); });
     r = el.getBoundingClientRect(); stTop = r.top + y; stH = r.height || 1;
-    vh = window.innerHeight; on = -2; sync();
+    vh = window.innerHeight; on = -2; yNow = y; sync();
   }
+  var yNow = 0;   /* Scroll-Stand wird im Scroll-Ereignis gemerkt. Im Bild-Takt gelesen, zwingt er den Browser mitten im Bild zum Neuvermessen. */
   function sync() {
     queued = false;
-    var y = window.scrollY || window.pageYOffset, v = 0, best = -1, i, p;
+    var y = yNow, v = 0, best = -1, i, p;
     if (wide.matches) {
       /* Desktop: jedes Bauteil gehört zu seiner Zeile */
       var line = y + vh * LINE;
@@ -90,7 +91,14 @@
     to(v);
     if (best !== on) { on = best; chs.forEach(function (c, k) { c.classList.toggle('is-on', k === best); }); }
   }
-  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(sync); } }, { passive: true });
+  window.addEventListener('scroll', function () { yNow = window.scrollY || window.pageYOffset; if (!queued) { queued = true; requestAnimationFrame(sync); } }, { passive: true });
+  /* Die großen Haus-Bilder schon entpacken, wenn der Abschnitt noch anderthalb Fensterhöhen entfernt ist. Sonst ruckt es einmal beim Hineinscrollen. */
+  var pre = new IntersectionObserver(function (es) {
+    if (!es[0].isIntersecting) return;
+    pre.disconnect();
+    Array.prototype.forEach.call(el.querySelectorAll('img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); });
+  }, { rootMargin: '150% 0px' });
+  pre.observe(el);
   window.addEventListener('resize', measure, { passive: true });
   window.addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
