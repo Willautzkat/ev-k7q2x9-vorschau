@@ -1553,6 +1553,9 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 .u-pl__pv b{font-weight:500;letter-spacing:-.01em}.u-pl__pv small{font-family:var(--ff-mono);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted)}
 .u-pl__pv i{display:inline-flex;align-items:center;gap:.375rem;margin-top:.375rem;font-style:normal;font-size:var(--fs-small);font-weight:500}
 .u-pl__pv i::after{content:"";width:.4375rem;height:.4375rem;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.u-stage__hint{pointer-events:none}   /* der Hinweistext darf keinen Tipp auf den Knopf darüber abfangen */
+.u-pl.is-pv .u-pl__pv{pointer-events:auto;cursor:pointer}
+.u-pl.is-pv .u-pl__pv:active{box-shadow:var(--sh-press-light)}
 .u-stage.is-open .u-pl__pv{visibility:hidden}
 .u-pl.is-sel .u-orb::after{content:"";position:absolute;inset:5.5%;border-radius:50%;box-shadow:0 0 0 2px var(--c-white)}
 .u-pl:focus-visible{outline:2px solid var(--c-white);outline-offset:6px;border-radius:1rem}
