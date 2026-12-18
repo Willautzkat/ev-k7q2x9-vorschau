@@ -11,7 +11,7 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var F='<span class="u-todo2">folgt</span>';
 var P=[{n:'Fabienne Fiederling',r:'eq-valent · Gersthofen',img:'assets/img/fabienne-fiederling.webp',t:'Ein Kollege nannte sie einmal Markenarchäologin: Sie gräbt, bis sie versteht, was ein Unternehmen im Innersten ausmacht – und gestaltet erst dann.',f:[['Erfahrung','16 Jahre in Branding, Design und digitaler Kommunikation'],['eq-valent','Seit vier Jahren mit eigener Agentur'],['Standort','Gersthofen'],['Schwerpunkt',F]]},
- {n:'Name folgt',r:'Rolle folgt',img:'',t:'',f:[['Rolle',F],['Schwerpunkt',F],['Im Team seit',F]]},
+ {n:'Stefan Willautzkat',r:'Fairwilly · Gröbenzell',img:'assets/img/stefan-willautzkat.webp',t:'Stefan Willautzkat hat Fairwilly gegründet und begleitet Unternehmen seit 19 Jahren im Netz.',f:[['Rolle','Gründer und Inhaber von Fairwilly'],['Erfahrung','Begleitet Unternehmen seit 19 Jahren im Netz'],['Standort','Gröbenzell bei München'],['Bei eq-valent',F]]},
  {n:'Name folgt',r:'Rolle folgt',img:'',t:'',f:[['Rolle',F],['Schwerpunkt',F],['Im Team seit',F]]}];
 var X='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 function ball(p){return '<span class="u-ball"><span>'+(p.img?'<img src="'+p.img+'" alt="">':'folgt')+'</span></span>'}
