@@ -700,6 +700,17 @@
       }
     };
   }
+  /* Einfache Bilder, die mit dem Material wechseln: data-ms trägt den Pfad mit {m} als Platzhalter.
+     Dasselbe Muster wie auf den Unterseiten. Das neue Bild wird erst gezeigt, wenn es geladen ist. */
+  function msSwap(m) {
+    $$('img[data-ms]').forEach(function (img) {
+      var src = img.getAttribute('data-ms').replace('{m}', m).replace('{-m}', m === 'moos' ? '' : '-' + m),
+          pre = new Image();
+      pre.onload = function () { if (img.getAttribute('data-ms')) img.src = src; };
+      pre.src = src;
+    });
+  }
+
   /* Spielraum: die Fläche unter der Kugel (Rasen bei Moos). Kontakt: die Tilde über der Kontakt-Box. */
   var playSurf = matSwap($('#play-media'), '.play__surf');
   var contactTilde = matSwap($('.contact__moss'), 'img');
@@ -753,6 +764,7 @@
       }
       playSurf(m);
       contactTilde(m);
+      msSwap(m);
       if (heroMat.gl) heroMat.gl(prev, m);
     }
     heroMat.done = function () {

@@ -1576,3 +1576,59 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 /* Kennzeichen am Menüpunkt Brand-Check: Er führt auf eine eigene Seite, alle anderen zu Abschnitten der Startseite */
 .nav__ext{display:inline-block;width:.5625rem;height:.5625rem;margin-left:.3125rem;vertical-align:.0625em;opacity:.75}
 .nav__link[aria-current="page"] .nav__ext{display:none}
+
+/* ---------- 04 Wahrnehmung: der Weg im Kopf (seit 18.12.2026) ----------
+   Eine gefräste Rille in der Fläche, in der eine Glaskugel liegt. Sie fährt einmal
+   durch, wenn der Abschnitt ins Bild kommt, und hält an jeder der fünf Stationen.
+   Licht wie überall von links oben: innen oben Schatten, innen unten Lichtkante. */
+.per__board{margin-top:clamp(2.5rem,5vw,4rem)}
+
+.per__stage{position:relative;height:clamp(8rem,12vw,11rem);border-radius:var(--r-card) var(--r-card) 0 0;
+  background:var(--c-surface);box-shadow:var(--sh-inset);overflow:hidden}
+.per__svg{position:absolute;inset:0;width:100%;height:100%}
+.per__ball{position:absolute;top:0;left:0;width:3.25rem;height:3.25rem;margin:-1.625rem 0 0 -1.625rem;
+  will-change:transform;transform:translate(-100px,-100px)}
+.per__ball img{width:100%;height:100%;filter:drop-shadow(4px 6px 8px rgba(var(--c-shadow),.7))}
+
+.per__list{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--c-line);
+  border-radius:0 0 var(--r-card) var(--r-card);overflow:hidden}
+.per__list>li{display:flex}
+.per__item{position:relative;flex:1;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;text-align:left;padding:1.5rem 1.375rem 1.75rem;
+  background:var(--c-surface);-webkit-tap-highlight-color:transparent}
+.per__item::before{content:"";position:absolute;inset:0;background:var(--c-bg);opacity:0;
+  transition:opacity var(--t-med) var(--ease)}
+.per__item.is-on::before{opacity:1}
+.per__item>*{position:relative}
+.per__item:active{box-shadow:var(--sh-press-light)}
+.per__no{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-muted);
+  transition:color var(--t-med) var(--ease)}
+.per__item.is-on .per__no{color:var(--c-accent-deep)}
+.per__t{display:block;margin-top:.625rem;min-height:2.6em;font-size:var(--fs-small);font-weight:700;line-height:1.3}
+/* Kundenzitate wie in Abschnitt 02: normale Schrift, halbfett, enge Spur */
+.per__q{display:block;margin-top:.875rem;min-height:3.9em;font-size:clamp(1.0625rem,1.25vw,1.25rem);
+  line-height:1.3;font-weight:500;letter-spacing:-.04em}
+.per__x{display:block;margin-top:.75rem;font-size:var(--fs-small);line-height:1.5;color:var(--c-muted);font-weight:400}
+.per__t,.per__q{color:var(--c-muted);transition:color var(--t-med) var(--ease)}
+.per__item.is-on .per__t,.per__item.is-on .per__q{color:var(--c-ink)}
+.per__foot{margin-top:clamp(2rem,4vw,3rem);max-width:38rem;font-size:var(--fs-lead);line-height:var(--lh-lead)}
+
+@media (max-width:76rem){
+  .per__item{padding:1.25rem 1rem 1.5rem}
+  .per__q{font-size:1rem;min-height:3.9em}
+}
+@media (max-width:64rem){
+  .per__stage{height:8rem}
+  .per__ball{width:2.25rem;height:2.25rem;margin:-1.125rem 0 0 -1.125rem}
+  .per__list{grid-template-columns:1fr}
+  .per__item{padding:1.25rem var(--pad) 1.375rem}
+  .per__no{display:inline-block;vertical-align:.08em;margin-right:.75rem}
+  .per__t{display:inline;margin-top:0;min-height:0;font-size:1rem}
+  .per__q{margin-top:.625rem;min-height:0;font-size:1.125rem}
+  .per__x{margin-top:.5rem}
+}
+/* Weniger Bewegung: die Kugel steht am Ziel, alle Stationen sind lesbar */
+@media (prefers-reduced-motion:reduce){
+  .per__item::before{opacity:1}
+  .per__t,.per__q{color:var(--c-ink)}
+}
