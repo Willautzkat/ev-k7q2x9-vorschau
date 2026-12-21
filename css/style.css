@@ -1577,58 +1577,76 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 .nav__ext{display:inline-block;width:.5625rem;height:.5625rem;margin-left:.3125rem;vertical-align:.0625em;opacity:.75}
 .nav__link[aria-current="page"] .nav__ext{display:none}
 
-/* ---------- 04 Wahrnehmung: der Weg bis zur Entscheidung (seit 18.12.2026, Fassung B vom 21.12.2026) ----------
-   Ein Element statt zwei: eine helle, erhabene Platte. Innen oben eine gefräste Rille mit
-   fünf Mulden, darunter die fünf Stationen. Die Glaskugel fährt einmal durch, sobald die
-   Platte ins Bild kommt. Die Mulden zeichnet weg.js an die Stellen der unsichtbaren
-   Platzhalter .per__dot, das Layout bestimmt also allein dieses CSS.
-   Ordnung der Texte: am Desktop alles auf einer Mittelachse (Kopf mittig, Stationen mittig),
-   unter 64rem alles linksbündig an einer senkrechten Rille. */
+/* ---------- 04 Wahrnehmung: der Weg bis zur Entscheidung, als Szene (seit 21.12.2026) ----------
+   Eine gerenderte Szene in einer hellen Platte: Der Kunde (matte Kapsel) geht in fünf Stationen
+   auf eq-valent (Glas-Kapsel) zu. Beim Scrollen bleibt die Platte stehen und szene.js blättert
+   die Bildfolge durch (assets/szene/d = Rechner, /m = Handy). Der Satz der Station steht als
+   Sprechblase über dem Kopf des Kunden, die Erklärung darunter. Die fünf Stationen stehen
+   zusätzlich als echte Liste im HTML: unsichtbar, solange die Szene läuft (für Vorleseprogramme
+   und Suchmaschinen), sichtbar ohne JavaScript und bei „weniger Bewegung". */
 .per__head{display:flex;flex-direction:column;align-items:center;max-width:46rem;margin-inline:auto;text-align:center}
 .per__lead{max-width:36rem;margin-top:2rem;font-size:var(--fs-lead);line-height:var(--lh-lead);color:var(--c-muted)}
-.per__box{position:relative;margin-top:clamp(3rem,5vw,4.5rem)}
-.per__svg{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.per__ball{position:absolute;top:0;left:0;z-index:2;width:3rem;height:3rem;margin:-1.5rem 0 0 -1.5rem;pointer-events:none;
-  will-change:transform;transform:translate(-300px,-300px)}
-.per__ball img{width:100%;height:100%;filter:drop-shadow(4px 6px 8px rgba(var(--c-shadow),.7))}
-.per__list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem;padding:3rem 2.5rem 3.25rem;
-  border-radius:var(--r-card);background:var(--c-bg);box-shadow:var(--sh-raised)}
-.per__list>li{display:flex}
-.per__item{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
-  padding:0;text-align:center;background:none;-webkit-tap-highlight-color:transparent}
-.per__dot{flex:none;display:block;width:18px;height:18px;margin:0 auto 2.25rem;visibility:hidden}
-.per__no{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-muted-dark);transition:color var(--t-med) var(--ease)}
-.per__t{display:block;margin-top:.5rem;font-size:var(--fs-small);font-weight:700;color:var(--c-muted);transition:color var(--t-med) var(--ease)}
-.per__q{display:block;margin-top:.875rem;font-size:clamp(1.0625rem,1.25vw,1.25rem);line-height:1.3;font-weight:500;letter-spacing:-.04em;
+.per__track{position:relative;margin-top:clamp(2.5rem,5vw,4rem)}
+.per__scene{position:relative;width:100%;margin-inline:auto}
+.per__stage{position:relative;overflow:hidden;width:100%;aspect-ratio:1400/760;border-radius:var(--r-card);
+  background:var(--c-surface);box-shadow:var(--sh-raised)}
+.per__poster,.per__cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.per__cv{opacity:0;transition:opacity .4s var(--ease)}
+.per__stage.is-live .per__cv{opacity:1}
+.per__bub{position:absolute;top:0;left:0;z-index:2;max-width:min(21rem,56%);padding:.875rem 1.125rem 1rem;
+  border-radius:1.125rem 1.125rem 1.125rem .3rem;background:rgba(255,255,255,.78);
+  box-shadow:6px 8px 18px rgba(var(--c-shadow),.4),-3px -3px 10px rgba(255,255,255,.7);
+  opacity:0;will-change:transform,opacity;pointer-events:none}
+.per__bub.is-left{border-radius:1.125rem 1.125rem .3rem 1.125rem}
+.per__bn{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-accent-deep)}
+.per__bq{display:block;margin-top:.3rem;font-size:clamp(1rem,1.5vw,1.3125rem);line-height:1.25;font-weight:500;letter-spacing:-.04em;color:var(--c-ink)}
+.per__under{display:none}
+.per__ux{min-height:3.2em;max-width:34rem;margin:1.5rem auto 0;text-align:center;font-size:var(--fs-lead);line-height:var(--lh-lead);
+  color:var(--c-muted);transition:opacity .35s var(--ease)}
+.per__steps{display:flex;justify-content:center;gap:clamp(1rem,3vw,2.5rem);margin-top:1.25rem}
+.per__step{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;
   color:var(--c-muted);transition:color var(--t-med) var(--ease)}
-.per__x{display:block;margin-top:.75rem;font-size:var(--fs-small);line-height:1.55;font-weight:400;color:var(--c-muted);opacity:.6;
-  transition:opacity var(--t-med) var(--ease)}
-.per__item.is-on .per__no{color:var(--c-accent-deep)}
-.per__item.is-on .per__t,.per__item.is-on .per__q{color:var(--c-ink)}
-.per__item.is-on .per__x{opacity:1}
-.per__item:focus-visible{outline:2px solid var(--c-accent-deep);outline-offset:.5rem;border-radius:.5rem}
+.per__step i{display:block;font-family:var(--ff-sans);font-style:normal;font-size:var(--fs-small);font-weight:500}
+.per__step.is-on{color:var(--c-accent-deep)}
+.per__step.is-on i{color:var(--c-ink);font-weight:700}
+/* Liste der fünf Stationen: so sieht sie ohne JavaScript und bei „weniger Bewegung" aus */
+.per__list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem;margin-top:2.5rem}
+.per__no{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-accent-deep)}
+.per__t{display:block;margin-top:.5rem;font-size:var(--fs-small);font-weight:700}
+.per__q{display:block;margin-top:.75rem;font-size:1.0625rem;line-height:1.3;font-weight:500;letter-spacing:-.04em}
+.per__x{display:block;margin-top:.625rem;font-size:var(--fs-small);line-height:1.55;color:var(--c-muted)}
+/* Mit Szene: Platte steht beim Scrollen, Liste nur für Vorleseprogramme */
+.per--live .per__track{height:calc(100svh + 260svh)}
+/* Die Szene wird nie beschnitten: In niedrigen Fenstern wird sie als Ganzes kleiner (Platz für Kopfzeile oben,
+   Erklärung und Stationen unten). */
+.per--live .per__pin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:5.75rem 0 1rem}
+.per--live .per__scene{width:min(100%,calc((100svh - 17rem) * 1400 / 760))}
+.per--live .per__under{display:block}
+.per--live .per__list{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-@media (max-width:76rem){
-  .per__list{gap:1.5rem;padding-inline:1.75rem}
-  .per__q{font-size:1rem}
-}
 @media (max-width:64rem){
   .per__head{align-items:flex-start;margin-inline:0;text-align:left}
-  .per__list{grid-template-columns:1fr;gap:2.25rem;padding:2rem 1.75rem 2.25rem}
-  .per__item{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:1.5rem;text-align:left}
-  .per__dot{grid-row:1/span 4;align-self:start;margin:-.05rem 0 0}
-  .per__item>*:not(.per__dot){grid-column:2}
-  .per__t{margin-top:.25rem;font-size:1rem}
-  .per__q{font-size:1.125rem}
-  .per__ball{width:2.25rem;height:2.25rem;margin:-1.125rem 0 0 -1.125rem}
+  .per__list{grid-template-columns:1fr;gap:1.75rem}
+  .per__step i{display:none}
 }
 @media (max-width:40rem){
-  .per__list{padding:1.75rem 1.25rem 2rem}
-  .per__item{column-gap:1.125rem}
+  /* Handy: Bild in voller Breite, die Sprechblase steht darunter statt über dem Kopf */
+  .per--live .per__track{height:calc(100svh + 220svh)}
+  .per--live .per__pin{padding-top:5rem}
+  .per--live .per__scene{width:100%}
+  .per__bub{position:relative;max-width:none;margin-top:1rem;border-radius:1.125rem;transform:none!important}
+  .per__bq{font-size:1.0625rem}
+  .per__ux{font-size:1rem;min-height:4.6em;margin-top:.875rem;text-align:left}
+  .per__steps{justify-content:space-between}
+}
+/* Handy quer und sehr niedrige Fenster: Erklärung und Stationsnamen weg, damit die Szene groß bleibt */
+@media (max-height:32rem) and (min-width:40.01rem){
+  .per--live .per__pin{padding:4.75rem 0 .75rem}
+  .per--live .per__scene{width:min(100%,calc((100svh - 6rem) * 1400 / 760))}
+  .per--live .per__under{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .per__item .per__t,.per__item .per__q{color:var(--c-ink)}
-  .per__item .per__x{opacity:1}
+  .per__cv{display:none}
 }
 
 /* ---------- 03 Freilegen und Aufbauen (seit 21.12.2026, Sids Wahl „A") ----------

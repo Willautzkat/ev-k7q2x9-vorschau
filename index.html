@@ -193,7 +193,7 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
   </div>
 </section>
 
-<!-- 04 Wahrnehmung: der Weg im Kopf -->
+<!-- 04 Wahrnehmung: der Weg bis zur Entscheidung (Szene) -->
 <section class="section section--surface per" id="wahrnehmung">
   <div class="wrap">
     <div class="per__head">
@@ -201,16 +201,29 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
       <h2 class="h2" data-reveal style="--i:1">Der Weg bis zur <br><em class="serif">Entscheidung</em>.</h2>
       <p class="text per__lead" data-reveal style="--i:2">Zwischen „noch nie gehört“ und „ich melde mich“ liegen fünf Momente. Vier davon entscheiden sich an eurem Auftritt, lange bevor jemand mit euch spricht. Deshalb hören wir vor jedem Entwurf zu.</p>
     </div>
-    <div class="per__box" id="perbox" data-reveal style="--i:3">
-      <svg class="per__svg" id="persvg" aria-hidden="true"></svg>
-      <div class="per__ball" id="perball" aria-hidden="true"><img src="assets/img/perle-chrom.webp" data-ms="assets/img/perle-{m}.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></div>
-      <ol class="per__list">
-        <li><button class="per__item" type="button" aria-pressed="false"><span class="per__dot" aria-hidden="true"></span><span class="per__no">01</span><span class="per__t">Der erste Eindruck</span><span class="per__q">„Davon habe ich noch nie gehört.“</span><span class="per__x">In den ersten Sekunden entscheidet nicht euer Angebot, sondern euer Auftritt.</span></button></li>
-        <li><button class="per__item" type="button" aria-pressed="false"><span class="per__dot" aria-hidden="true"></span><span class="per__no">02</span><span class="per__t">Die Neugier</span><span class="per__q">„Das klingt nach meinem Thema.“</span><span class="per__x">Jetzt wird gelesen. Wer hier allgemein bleibt, wird wieder vergessen.</span></button></li>
-        <li><button class="per__item" type="button" aria-pressed="false"><span class="per__dot" aria-hidden="true"></span><span class="per__no">03</span><span class="per__t">Die Prüfung</span><span class="per__q">„Können die das wirklich?“</span><span class="per__x">Der ehrlichste Moment. Hier zählt ein Beweis mehr als ein Versprechen.</span></button></li>
-        <li><button class="per__item" type="button" aria-pressed="false"><span class="per__dot" aria-hidden="true"></span><span class="per__no">04</span><span class="per__t">Das Vertrauen</span><span class="per__q">„Die verstehen, worum es mir geht.“</span><span class="per__x">Vertrauen entsteht, wenn sich jemand gemeint fühlt.</span></button></li>
-        <li><button class="per__item" type="button" aria-pressed="false"><span class="per__dot" aria-hidden="true"></span><span class="per__no">05</span><span class="per__t">Der Schritt</span><span class="per__q">„Ich melde mich.“</span><span class="per__x">Die Entscheidung fällt leise. Sie muss am Ende nur noch leicht sein.</span></button></li>
-      </ol>
+  </div>
+  <div class="per__track" id="pertrack">
+    <div class="per__pin">
+      <div class="wrap">
+        <div class="per__scene" id="perscene">
+        <div class="per__stage" id="perstage">
+          <img class="per__poster" src="assets/szene/d/f040.webp" width="1400" height="760" alt="Zwei schlichte Figuren stehen nebeneinander: links der Kunde, matt und hell, rechts eq-valent aus Glas" decoding="async">
+          <canvas class="per__cv" id="percv" aria-hidden="true"></canvas>
+        </div>
+          <div class="per__bub" id="perbub" aria-hidden="true"><span class="per__bn"></span><span class="per__bq"></span></div>
+        </div>
+        <div class="per__under" aria-hidden="true">
+          <p class="per__ux" id="perux"></p>
+          <div class="per__steps" id="persteps"></div>
+        </div>
+        <ol class="per__list">
+          <li class="per__it" data-t="Der erste Eindruck" data-q="„Davon habe ich noch nie gehört.“"><span class="per__no">01</span><span class="per__t">Der erste Eindruck</span><span class="per__q">„Davon habe ich noch nie gehört.“</span><span class="per__x">In den ersten Sekunden entscheidet nicht euer Angebot, sondern euer Auftritt.</span></li>
+          <li class="per__it" data-t="Die Neugier" data-q="„Das klingt nach meinem Thema.“"><span class="per__no">02</span><span class="per__t">Die Neugier</span><span class="per__q">„Das klingt nach meinem Thema.“</span><span class="per__x">Jetzt wird gelesen. Wer hier allgemein bleibt, wird wieder vergessen.</span></li>
+          <li class="per__it" data-t="Die Prüfung" data-q="„Können die das wirklich?“"><span class="per__no">03</span><span class="per__t">Die Prüfung</span><span class="per__q">„Können die das wirklich?“</span><span class="per__x">Der ehrlichste Moment. Hier zählt ein Beweis mehr als ein Versprechen.</span></li>
+          <li class="per__it" data-t="Das Vertrauen" data-q="„Die verstehen, worum es mir geht.“"><span class="per__no">04</span><span class="per__t">Das Vertrauen</span><span class="per__q">„Die verstehen, worum es mir geht.“</span><span class="per__x">Vertrauen entsteht, wenn sich jemand gemeint fühlt.</span></li>
+          <li class="per__it" data-t="Der Schritt" data-q="„Ich melde mich.“"><span class="per__no">05</span><span class="per__t">Der Schritt</span><span class="per__q">„Ich melde mich.“</span><span class="per__x">Die Entscheidung fällt leise. Sie muss am Ende nur noch leicht sein.</span></li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
@@ -500,7 +513,7 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
 <script src="js/aicon.js" defer></script>
 <script src="js/ball.js" defer></script>
 <script src="js/tilde.js" defer></script>
-<script src="js/weg.js" defer></script>
+<script src="js/szene.js" defer></script>
 <script src="js/sonne.js" defer></script>
 <script>/* Bildraten-Anzeige zum Prüfen: Seite mit ?fps am Ende der Adresse öffnen */if(/[?&]fps\b/.test(location.search)){var s=document.createElement('script');s.src='js/fps.js';document.head.appendChild(s)}</script>
 </body>
