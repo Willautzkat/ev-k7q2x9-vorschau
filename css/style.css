@@ -1632,3 +1632,27 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
   .per__item::before{opacity:1}
   .per__t,.per__q{color:var(--c-ink)}
 }
+
+/* ---------- 03 Freilegen und Aufbauen (seit 21.12.2026, Sids Wahl „A") ----------
+   Die Form sagt dasselbe wie der Text: „Freilegen" ist eine dunkle Mulde, in die man
+   hineinschaut, „Aufbauen" eine helle Platte, die aus der Fläche herauskommt.
+   Vorher war der zweite Kasten in der Akzentfarbe, bei Chrom ein stumpfes Mittelgrau.
+   Gilt nur hier: .inset--dark wird an anderen Stellen weiter wie bisher genutzt. */
+.arch__cards .inset{padding:2.25rem 2.5rem 2.75rem}
+.arch__cards .inset>.mono{display:flex;align-items:center;gap:.75rem}
+.arch__cards .inset .title{margin-top:3.25rem;font-size:clamp(1.75rem,2.6vw,2.375rem);line-height:1.05;letter-spacing:-.045em}
+.arch__cards .inset .text{max-width:26rem}
+.arch__k{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;font-size:1rem;line-height:1}
+.arch__cards .inset--dark>.mono{color:var(--c-muted-dark)}
+.arch__cards .inset--dark .arch__k{background:var(--c-ink);color:var(--c-accent-light);
+  box-shadow:inset 3px 3px 6px rgba(0,0,0,.9),inset -2px -2px 4px rgba(255,255,255,.1)}
+.arch__cards .inset--accent{--la:0;background-color:var(--c-bg);box-shadow:var(--sh-raised);
+  background-image:radial-gradient(24rem circle at var(--lx,50%) var(--ly,50%),rgba(255,255,255,calc(.55*var(--la))),transparent 65%)}
+.arch__cards .inset--accent>.mono,.arch__cards .inset--accent .text{color:var(--c-muted)}
+.arch__cards .inset--accent .arch__k{background:var(--c-bg);color:var(--c-ink);box-shadow:var(--sh-raised-sm)}
+/* Hover wie bei den anderen hellen Karten: nur der leise Lichtschein unter der Maus */
+@media (hover:hover){.arch__cards .inset--accent:hover{--la:1!important}}
+@media (max-width:40rem){
+  .arch__cards .inset{padding:1.75rem}
+  .arch__cards .inset .title{margin-top:2rem}
+}
