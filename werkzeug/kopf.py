@@ -104,7 +104,7 @@ SEITEN = ['index.html', 'brand-check.html', 'barrierefreiheit.html', 'impressum.
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'index.html')
     src = open(p, encoding='utf-8').read()
-    block = kopf('index.html', 'eq-valent · Marketing, das in die Tiefe geht.',
+    block = kopf('index.html', 'eq-valent · Marken mit Haltung.',
                  'Strategisches Branding für mittelständische Unternehmen, Praxen und Kanzleien, die mehr leisten, als ihr Auftritt bisher zeigt.',
                  faq=faq_aus(src))
     neu, n = re.subn(r'<!-- kopf:anfang -->.*?<!-- kopf:ende -->',
