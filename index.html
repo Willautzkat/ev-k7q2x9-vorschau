@@ -27,7 +27,7 @@
 <!-- kopf:ende -->
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 1024px) 86vw, 736px" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 640px) 90vw, 52vw" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js')</script>
 <script>/* Start-Animation: läuft beim ersten Öffnen und wieder, wenn man 30 Minuten nicht auf der Seite war (nicht bei „Bewegung reduzieren“).
@@ -71,23 +71,32 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
 
 <main id="inhalt">
 
-<!-- Hero -->
-<section class="hero hero--mid" id="top">
-  <div class="wrap hero__inner">
-    <h1 class="h1" data-reveal style="--i:1">Marken mit <br><em class="serif">Haltung</em>.</h1>
-    <p class="lead hero__sub" data-reveal style="--i:2">Strategisches Branding für mittelständische Unternehmen, Praxen und Kanzleien, die mehr leisten, als ihr Auftritt bisher zeigt.</p>
-    <div class="hero__actions" data-reveal style="--i:3">
-      <a class="btn btn--dark" href="#kontakt">Erstgespräch vereinbaren<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
-      <a class="btn btn--light" href="#leistungen">Leistungen ansehen<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
-    </div>
-    <p class="small hero__note" data-reveal style="--i:4">Kostenlos · etwa 45 Minuten · unverbindlich</p>
+<!-- Hero: Bühne für den Tilde-Film (Variante A, 22.12.2026). Den Film setzt js/intro.js ein, die Tilde liegt genau dort, wo er endet. -->
+<section class="hero hero--film" id="top">
+  <div class="hero__stage">
     <div class="hero__art" id="hero-art" aria-hidden="true" data-reveal="scale" style="--i:0">
-      <div class="hero__float"><div class="hero__float-in">
-        
-        <img class="hero__moss-shadow" src="assets/img/moos-schatten.webp" width="820" height="516" alt="" decoding="async">
-        <img class="hero__alt" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 1024px) 86vw, 736px" width="1400" height="791" alt="" decoding="async">
-        <img class="hero__moss" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 1024px) 86vw, 736px" width="1400" height="791" alt="" fetchpriority="high" decoding="async">
-      </div></div>
+    <div class="hero__float"><div class="hero__float-in">
+      
+      <img class="hero__moss-shadow" src="assets/img/moos-schatten.webp" width="820" height="516" alt="" decoding="async">
+      <img class="hero__alt" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 640px) 90vw, 52vw" width="1400" height="791" alt="" decoding="async">
+      <img class="hero__moss" src="assets/img/chrom-tilde-800.webp" srcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" sizes="(max-width: 640px) 90vw, 52vw" width="1400" height="791" alt="" fetchpriority="high" decoding="async">
+    </div></div>
+  </div>
+  </div>
+  <button class="btn btn--light hero__again" id="hero-again" type="button" hidden>Film ansehen</button>
+  <div class="hero__band" id="hero-band">
+    <div class="wrap hero__inner hero__row">
+      <div class="hero__copy" data-reveal style="--i:1">
+        <h1 class="h1" aria-label="Marken mit Haltung."><span class="hero__headin" aria-hidden="true"><span class="hero__fix">Marken mit</span> <span class="hero__word" id="hero-word"><em class="serif">Haltung</em>.</span></span></h1>
+        <p class="lead hero__sub">Strategisches Branding für mittelständische Unternehmen, Praxen und Kanzleien, die mehr leisten, als ihr Auftritt bisher zeigt.</p>
+      </div>
+      <div class="hero__side" data-reveal style="--i:2">
+        <div class="hero__actions">
+          <a class="btn btn--dark" href="#kontakt">Erstgespräch vereinbaren<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
+          <a class="btn btn--light" href="#leistungen">Leistungen ansehen<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a>
+        </div>
+        <p class="small hero__note">Kostenlos · etwa 45 Minuten · unverbindlich</p>
+      </div>
     </div>
   </div>
 </section>

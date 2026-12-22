@@ -1,169 +1,252 @@
-/* eq-valent · Start-Animation des Heros
-   Läuft einmal beim Öffnen der Seite (Klasse "intro" am html, gesetzt im head). Bewegt wird nur über transform und opacity.
-   Das Licht auf der Chrom-Tilde führt die Animation über window.evLight = [x, y] (Anteile der Bildbreite/-höhe, y von unten),
-   main.js liest den Wert in seiner Zeichenschleife. Jede Eingabe (Scrollen, Tippen, Taste) springt sofort ans Ende.
-   Fassung „Lichtrunde“ (von Sid am 16.12.2026 aus vier Fassungen gewählt; die anderen liegen im Vorschau-Artefakt). */
+/* eq-valent · Hero mit dem Tilde-Film (Variante A „Überschrift wächst mit“, 22.12.2026)
+   Der Film läuft groß im Hero, mit dem Hintergrund der Seite und ohne Rahmen. Mit jedem Material wechselt das letzte Wort
+   der Überschrift. Am Ende liegt die Chrom-Tilde im Film genau auf der Tilde der Seite, der Film blendet aus und das Licht
+   läuft einmal um die Tilde (die „Lichtrunde“ vom 16.12.2026).
+   Von selbst läuft der Film beim ersten Öffnen und wieder nach 30 Minuten Pause (Klasse "intro" am html, gesetzt im head),
+   nicht bei „Bewegung reduzieren“, „Daten sparen“ oder langsamer Verbindung. Sonst gibt es den Knopf „Film ansehen“.
+   Bewegt wird nur über transform und opacity. Das Licht auf der Chrom-Tilde führt window.evLight = [x, y]
+   (Anteile der Bildbreite/-höhe, y von unten), main.js liest den Wert in seiner Zeichenschleife. */
 (function () {
   'use strict';
   var doc = document.documentElement;
-  var OUT = 'cubic-bezier(.22,.8,.24,1)', INOUT = 'cubic-bezier(.65,0,.35,1)';
-  var anims = [], timer = 0, lraf = 0, playing = false;
+  var OUT = 'cubic-bezier(.22,.8,.24,1)';
   window.evIntroOn = true;
 
   function $(s) { return document.querySelector(s); }
-  function anim(el, frames, opt) { if (!el) return null; opt.fill = 'both'; var a = el.animate(frames, opt); anims.push(a); return a; }
+  var hero = $('#top'), art = $('#hero-art'), band = $('#hero-band'), again = $('#hero-again'), wordEl = $('#hero-word');
+  if (!hero || !art || !band || !wordEl || !hero.classList.contains('hero--film')) { doc.classList.remove('intro'); return; }
+
+  /* Die beiden Dateien: w und h sind ihre Bildpunkte. tw ist der Anteil des Tilden-Kastens (#hero-art) an der Filmbreite,
+     cx und cy seine Mitte im Film. Gemessen am letzten Filmbild gegen die Tilde der Seite.
+     Die Handy-Datei ist derselbe Film, nur seitlich auf die Mitte beschnitten (mehr sieht man am Handy ohnehin nicht). */
+  var FILMS = {
+    gross: { src: 'assets/video/tilde-film-hd.mp4', w: 1920, h: 1080, tw: 0.4576, cx: 0.4997, cy: 0.5001 },
+    handy: { src: 'assets/video/tilde-film-handy.mp4', w: 1120, h: 1080, tw: 0.7845, cx: 0.4986, cy: 0.5001 }
+  };
+  /* ab welcher Sekunde welches Material zu sehen ist */
+  var CUES = [[0, 'Idee'], [3.65, 'Substanz'], [6.9, 'Leben'], [9.7, 'Feuer'], [12.25, 'Haltung']];
+  var EDGE = [0.06, 0.94, 0.05, 0.91];   /* weiche Ränder des Films, wie in der CSS-Maske von .hero__film */
+
+  var small = window.matchMedia('(max-width:40rem)');
+  var reduced = false, blendOK = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  try { blendOK = window.CSS && CSS.supports('mix-blend-mode', 'screen') && CSS.supports('mix-blend-mode', 'multiply'); } catch (e) {}
+
+  var anims = [], film = null, F = null, geo = null, raf = 0, lraf = 0, running = false, wasSmall = small.matches;
+  var flip = null, K = null, kx = null, words = [wordEl], shown = 'Haltung', bg = [236, 239, 244];
+  (function () {
+    var m = /^#?([0-9a-f]{6})$/i.exec(getComputedStyle(doc).getPropertyValue('--c-bg').trim());
+    if (m) bg = [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
+  })();
+
+  function anim(el, frames, opt) { if (!el || !el.animate) return null; opt.fill = 'both'; var a = el.animate(frames, opt); anims.push(a); return a; }
   function rise(el, delay, dy) { anim(el, [{ opacity: 0, transform: 'translateY(' + dy + 'px)' }, { opacity: 1, transform: 'none' }], { delay: delay, duration: 850, easing: OUT }); }
-  function tr(x, y, s) { return 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')'; }
   function ease(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
 
-  /* Licht: fn(p) liefert für p von 0 bis 1 die Stelle; davor steht es am Anfang, danach übernimmt wieder main.js */
-  function light(fn, delay, dur) {
+  /* Lichtrunde: das Licht läuft einmal im Uhrzeigersinn um die Tilde, Start und Ende links oben (dort steht das Licht der ganzen Seite) */
+  function circle(p) { var w = (135 - 360 * ease(p)) * Math.PI / 180; return [0.5 + 0.62 * Math.cos(w), 0.5 + 1.02 * Math.sin(w)]; }
+  function light(delay, dur) {
     var t0 = performance.now() + delay;
-    window.evLight = fn(0);
+    window.evLight = circle(0);
     cancelAnimationFrame(lraf);
     (function step(now) {
       var p = (now - t0) / dur;
-      if (p >= 1 || !playing) { window.evLight = null; return; }
-      window.evLight = fn(p < 0 ? 0 : p);
+      if (p >= 1) { window.evLight = null; return; }
+      window.evLight = circle(p < 0 ? 0 : p);
       lraf = requestAnimationFrame(step);
     })(performance.now());
   }
 
-  function content(t, e) {
-    rise(e.head, t, -14);
-    rise(e.h1, t + 90, 26); rise(e.sub, t + 210, 22); rise(e.act, t + 330, 20); rise(e.note, t + 450, 16);
-    return t + 450 + 850;
-  }
-
-  var RUN = {
-    /* a · Lichtrunde: Tilde groß in der Bildmitte, das Licht läuft einmal ganz herum, dann gleitet sie an ihren Platz */
-    a: function (e, g) {
-      var T = 3300, k = function (ms) { return ms / T; };
-      anim(e.art, [
-        { opacity: 0, transform: tr(g.dx, g.dy, g.s * 0.94), offset: 0, easing: OUT },
-        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: k(650), easing: 'linear' },
-        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: k(2150), easing: INOUT },
-        { opacity: 1, transform: 'none', offset: 1 }
-      ], { duration: T });
-      /* Kreis im Uhrzeigersinn, Start und Ende links oben (dort steht das Licht der ganzen Seite) */
-      light(function (p) { var w = (135 - 360 * ease(p)) * Math.PI / 180; return [0.5 + 0.62 * Math.cos(w), 0.5 + 1.02 * Math.sin(w)]; }, 350, 2000);
-      return content(2850, e);
-    },
-    /* f · nach dem Film: die Tilde steht schon groß in der Bildmitte (dort endet der Film). Kurze Lichtrunde, dann an ihren Platz */
-    f: function (e, g) {
-      var T = 2700, k = function (ms) { return ms / T; };
-      anim(e.art, [
-        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: 0, easing: 'linear' },
-        { opacity: 1, transform: tr(g.dx, g.dy, g.s), offset: k(1600), easing: INOUT },
-        { opacity: 1, transform: 'none', offset: 1 }
-      ], { duration: T });
-      light(function (p) { var w = (135 - 360 * ease(p)) * Math.PI / 180; return [0.5 + 0.62 * Math.cos(w), 0.5 + 1.02 * Math.sin(w)]; }, 350, 1500);
-      return content(2300, e);
-    }
-  };
-
-  /* Film vor der Animation (assets/video/tilde-film.mp4 mit 1280 × 720 und tilde-film-1080.mp4, beide ohne Ton): Erde, Gras, Feuer, am Ende liegt die Chrom-Tilde
-     in der Bildmitte. tw ist der Anteil der Tilde an der Bildbreite im letzten Bild, ratio ihr Seitenverhältnis Höhe zu Breite.
-     Der Film wird so groß gezeigt, dass er das Fenster füllt. Wäre die Tilde dann zu groß (Hochformat), wird er kleiner gezeigt
-     und läuft an den Rändern weich in den Seitenhintergrund aus (CSS-Maske). */
-  var FILM = { src: 'assets/video/tilde-film.mp4', big: 'assets/video/tilde-film-1080.mp4', w: 1280, h: 720, tw: 0.4557, ratio: 494 / 875 };
-  var film = null, filmTimer = 0;
-  function filmGeo() {
-    var vw = window.innerWidth, vh = window.innerHeight, c = Math.max(vw / FILM.w, vh / FILM.h), t = FILM.tw * FILM.w * c;
-    if (t > vw * 0.92 || t * FILM.ratio > vh * 0.66) { t = Math.min(vw * 0.9, vh * 0.62 / FILM.ratio); c = t / (FILM.tw * FILM.w); }
-    return { t: t, w: FILM.w * c, h: FILM.h * c, left: (vw - FILM.w * c) / 2, top: (vh - FILM.h * c) / 2 };
-  }
-  function filmOff() {
-    clearTimeout(filmTimer);
-    if (film) {
-      /* Laden des Films beenden, falls er noch nicht fertig geladen ist (zum Beispiel nach dem Überspringen) */
-      var fv = film.querySelector('video');
-      if (fv) { try { fv.pause(); fv.removeAttribute('src'); fv.load(); } catch (e) {} }
-      if (film.parentNode) film.parentNode.removeChild(film);
-    }
-    film = null;
-  }
-
-  function geo(art) {
-    var r = art.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    var s = Math.max(1, Math.min(1.5, vw * 0.9 / r.width, vh * 0.62 / r.height));
-    if (film) s = filmGeo().t / r.width;
-    return { dx: vw / 2 - (r.left + r.width / 2), dy: vh / 2 - (r.top + r.height / 2), s: s };
-  }
-
-  function clear() {
-    clearTimeout(timer); cancelAnimationFrame(lraf); window.evLight = null;
-    anims.forEach(function (a) { try { a.cancel(); } catch (err) {} }); anims = [];
-  }
-
-  function done() {
-    if (!playing) return;
-    playing = false;
-    /* erst die Übergänge sperren, dann die Animationen lösen: so springt beim Übergeben an die normalen Regeln nichts */
+  /* Menü und Text steigen herein. Danach gibt die Start-Animation an die normalen Regeln der Seite ab. */
+  function release() {
+    if (!doc.classList.contains('intro')) return;
+    /* erst die Übergänge sperren, dann die Animationen lösen: so springt beim Übergeben nichts */
     doc.classList.add('intro-hold'); doc.classList.remove('intro');
-    window.evArtScale = 1; if (window.evArtSize) window.evArtSize();
-    clear(); filmOff();
+    anims.forEach(function (a) { try { a.cancel(); } catch (err) {} }); anims = [];
     requestAnimationFrame(function () { requestAnimationFrame(function () { doc.classList.remove('intro-hold'); }); });
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.removeEventListener(n, skip, true); });
   }
-  function skip() { done(); }
-
-  function play(name) {
-    var e = { art: $('#hero-art'), head: $('#header'), inner: $('#top .hero__inner'), h1: $('#top .h1'), sub: $('#top .hero__sub'), act: $('#top .hero__actions'), note: $('#top .hero__note') };
-    if (!e.art || !e.inner || !e.art.animate || !RUN[name]) { doc.classList.remove('intro'); return; }
-    clear();
-    window.scrollTo(0, 0);
-    doc.classList.remove('intro-hold'); doc.classList.add('intro');
-    playing = true;
-    var g = geo(e.art);
-    /* die Tilde steht gleich vergrößert im Bild: Zeichenfläche in dieser Größe rechnen lassen */
-    window.evArtScale = g.s; if (window.evArtSize) window.evArtSize();
-    var end = RUN[name](e, g);
-    timer = setTimeout(done, end + 60);
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, skip, { capture: true, passive: true }); });
+  function content() {
+    rise($('#header'), 0, -14); rise($('#top .hero__copy'), 90, 26); rise($('#top .hero__side'), 240, 20);
+    setTimeout(release, 240 + 850 + 80);
   }
 
-  /* Film zeigen, danach nahtlos an die Tilde der Seite übergeben. Lädt der Film nicht rechtzeitig oder darf er nicht von
-     selbst starten, läuft stattdessen gleich die normale Lichtrunde. */
-  function playFilm() {
-    var art = $('#hero-art');
-    if (!art || !art.animate) { play('a'); return; }
-    /* Wer im Browser „Daten sparen“ eingeschaltet hat oder eine sehr langsame Verbindung meldet, bekommt den Film (rund 1,8 MB) nicht geladen, sondern gleich die Lichtrunde. */
-    var cn = navigator.connection;
-    if (cn && (cn.saveData || /(^|-)2g$/.test(cn.effectiveType || ''))) { play('a'); return; }
-    var v = document.createElement('video'), box = document.createElement('div'), started = false, handed = false;
-    box.className = 'film'; v.className = 'film__v';
+  /* ---------- Wort der Überschrift ---------- */
+  function wordHTML(w) { return '<em class="serif">' + w + '</em>.'; }
+  function setWord(w, instant) {
+    if (w === shown) return; shown = w;
+    function set() { words.forEach(function (el) { el.innerHTML = wordHTML(w); }); }
+    if (instant || reduced) { set(); return; }
+    words.forEach(function (el) { el.classList.add('is-out'); });
+    setTimeout(function () {
+      set();
+      words.forEach(function (el) { el.classList.remove('is-out'); el.classList.add('is-pre'); });
+      void wordEl.offsetWidth;
+      words.forEach(function (el) { el.classList.remove('is-pre'); });
+    }, 170);
+  }
+  function cue(t) { var w = CUES[0][1]; for (var i = 0; i < CUES.length; i++) if (t >= CUES[i][0]) w = CUES[i][1]; return w; }
+
+  /* ---------- Knopf „Film ansehen“ ---------- */
+  function showAgain(text, delay) {
+    if (!again) return;
+    setTimeout(function () {
+      if (running || film) return;
+      again.textContent = text; again.disabled = false; again.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { again.classList.add('is-on'); }); });
+    }, delay || 0);
+  }
+  function hideAgain() { if (!again) return; again.classList.remove('is-on'); setTimeout(function () { if (!again.classList.contains('is-on')) again.hidden = true; }, 450); }
+
+  /* ---------- Film an seinen Platz: die Tilde im letzten Filmbild liegt genau auf der Tilde der Seite ---------- */
+  function offset(el) { var x = 0, y = 0; while (el && el !== hero) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; }
+  function place() {
+    if (!film) return;
+    var o = offset(art), aw = art.offsetWidth, ah = art.offsetHeight;
+    var W = aw / F.tw, H = W * F.h / F.w, left = o[0] + aw / 2 - F.cx * W, top = o[1] + ah / 2 - F.cy * H;
+    film.style.width = W.toFixed(1) + 'px'; film.style.height = H.toFixed(1) + 'px';
+    film.style.left = left.toFixed(1) + 'px'; film.style.top = top.toFixed(1) + 'px';
+    geo = { left: left, top: top, W: W, H: H };
+    if (small.matches) {
+      /* Handy: der Film läuft knapp über dem Text weich aus, dort liegt nie etwas hinter der Schrift */
+      var b = Math.min(H, band.offsetTop - top - 2), a = Math.min(b - 8, Math.max(o[1] + ah - top + 8, b - 70));
+      var m = 'linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent 0,#000 5%,#000 ' + a.toFixed(0) + 'px,transparent ' + b.toFixed(0) + 'px)';
+      film.style.webkitMaskImage = m; film.style.maskImage = m;
+    } else { film.style.webkitMaskImage = ''; film.style.maskImage = ''; }
+    if (flip) { flip.style.top = band.offsetTop + 'px'; flip.style.height = band.offsetHeight + 'px'; luma(); }
+  }
+
+  /* ---------- Helle Schrift, wo der Film hinter dem Text dunkel ist (nur große Bildschirme) ---------- */
+  function buildFlip() {
+    if (small.matches || !blendOK || reduced) return;
+    flip = document.createElement('div'); flip.className = 'hero__flip'; flip.setAttribute('aria-hidden', 'true');
+    try { flip.inert = true; } catch (e) {}
+    K = document.createElement('canvas'); K.width = K.height = 8; kx = K.getContext('2d');
+    var t = document.createElement('div'); t.className = 'hero__flip-t';
+    /* der Text noch einmal, ohne ids und ohne die Einblend-Marken */
+    t.innerHTML = band.innerHTML.replace(/ id="[^"]*"/g, '').replace(/ data-reveal(="[^"]*")?/g, '').replace(/ style="[^"]*"/g, '').replace(/ href="[^"]*"/g, '');
+    flip.appendChild(K); flip.appendChild(t); hero.appendChild(flip);
+    var w2 = t.querySelector('.hero__word'); words = w2 ? [wordEl, w2] : [wordEl];
+    if (w2) w2.innerHTML = wordEl.innerHTML;
+  }
+  function dropFlip() { if (flip && flip.parentNode) flip.parentNode.removeChild(flip); flip = K = kx = null; words = [wordEl]; }
+  /* Filmausschnitt hinter dem Text klein auf die Zeichenfläche bringen, mit denselben weichen Rändern wie der Film selbst */
+  function luma() {
+    if (!flip || !geo || !film) return;
+    var S = 0.25, vw = hero.clientWidth, th = flip.offsetHeight, y0 = flip.offsetTop, cw = Math.ceil(vw * S), ch = Math.max(1, Math.ceil(th * S));
+    if (K.width !== cw || K.height !== ch) { K.width = cw; K.height = ch; }
+    var c = bg.join(',');
+    kx.fillStyle = 'rgb(' + c + ')'; kx.fillRect(0, 0, cw, ch);
+    if (film.readyState < 2) return;
+    var x = geo.left * S, y = (geo.top - y0) * S, w = geo.W * S, h = geo.H * S;
+    try { kx.drawImage(film, x, y, w, h); } catch (e) { return; }
+    [[0, EDGE[0], 1, 0, 1], [EDGE[1], 1, 0, 1, 1], [0, EDGE[2], 1, 0, 0], [EDGE[3], 1, 0, 1, 0]].forEach(function (q) {
+      var hor = q[4] === 1, gr = hor ? kx.createLinearGradient(x + q[0] * w, 0, x + q[1] * w, 0) : kx.createLinearGradient(0, y + q[0] * h, 0, y + q[1] * h);
+      gr.addColorStop(0, 'rgba(' + c + ',' + q[2] + ')'); gr.addColorStop(1, 'rgba(' + c + ',' + q[3] + ')');
+      kx.fillStyle = gr;
+      if (hor) kx.fillRect(x + q[0] * w, y, (q[1] - q[0]) * w, h); else kx.fillRect(x, y + q[0] * h, w, (q[1] - q[0]) * h);
+    });
+  }
+
+  /* ---------- Film ---------- */
+  function dropFilm(v) {
+    v = v || film; if (!v) return;
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+    if (v.parentNode) v.parentNode.removeChild(v);
+    if (v === film) { film = null; geo = null; }
+  }
+  function tick() {
+    if (!running || !film) return;
+    setWord(cue(film.currentTime)); luma();
+    if (film.ended) { hand(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  /* Ende des Films: die Tilde der Seite liegt schon darunter, der Film blendet aus, das Licht läuft einmal herum */
+  function hand() {
+    if (!running) return; running = false; cancelAnimationFrame(raf);
+    setWord('Haltung'); dropFlip();
+    hero.classList.remove('is-wait'); hero.classList.remove('is-film');
+    var v = film;
+    if (v && v.animate) { var a = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-in-out', fill: 'both' }); a.onfinish = function () { dropFilm(v); }; } else dropFilm(v);
+    if (!reduced) light(350, 1500);
+    setTimeout(function () { showAgain('Film noch einmal'); }, 1100);
+  }
+  /* sofort ans Ende (Hero aus dem Bild gescrollt, Fenster stark verändert) */
+  function finish() {
+    if (!film) return;
+    running = false; cancelAnimationFrame(raf); dropFlip(); dropFilm();
+    hero.classList.remove('is-wait'); hero.classList.remove('is-film');
+    setWord('Haltung', true); showAgain('Film noch einmal');
+  }
+  /* Ersatz, wenn der Film nicht von selbst laufen kann oder soll: die Tilde erscheint, das Licht läuft einmal herum */
+  function lichtrunde() {
+    hero.classList.remove('is-wait');
+    var a = anim(art, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: OUT });
+    /* ist die Start-Animation schon abgegeben, räumt sich diese Bewegung selbst weg */
+    if (a) a.onfinish = function () { if (!doc.classList.contains('intro')) { try { a.cancel(); } catch (err) {} } };
+    light(350, 2000);
+    showAgain('Film ansehen', 2400);
+  }
+  function startFilm(auto) {
+    if (film || running) return;
+    F = small.matches ? FILMS.handy : FILMS.gross;
+    var v = document.createElement('video'), started = false, timer = 0;
+    v.className = 'hero__film';
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('aria-hidden', 'true');
-    function place() { var g = filmGeo(); v.style.width = g.w + 'px'; v.style.height = g.h + 'px'; v.style.left = g.left + 'px'; v.style.top = g.top + 'px'; }
-    place(); box.appendChild(v); document.body.appendChild(box); film = box;
-    window.scrollTo(0, 0);
-    playing = true;
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, skip, { capture: true, passive: true }); });
-    function fallback() { if (started || handed || film !== box) return; handed = true; filmOff(); playing = false; play('a'); }
-    function hand() {
-      if (handed || film !== box) return; handed = true;
-      /* Die Tilde der Seite steht jetzt genau dort, wo sie im letzten Filmbild liegt. Dann blendet der Film aus. */
-      play('f');
-      window.evLight = [0.06, 1.22];
-      var a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'ease-in-out', fill: 'both' });
-      a.onfinish = function () { if (film === box) filmOff(); };
+    v.style.opacity = '0';
+    hero.insertBefore(v, band); film = v; place();
+    function fail() {
+      if (started || film !== v) return;
+      clearTimeout(timer); dropFilm(v); setWord('Haltung', true);
+      if (auto) lichtrunde(); else showAgain('Film ansehen');
     }
-    v.addEventListener('playing', function () { started = true; });
+    function go() {
+      if (started || film !== v) return; started = true; clearTimeout(timer);
+      running = true; hero.classList.add('is-film'); place();
+      shown = ''; setWord('Idee', true);
+      buildFlip(); place();
+      if (v.animate) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out', fill: 'both' }); else v.style.opacity = '1';
+      setTimeout(function () { hero.classList.remove('is-wait'); }, 450);
+      var p = v.play(); if (p && p.catch) p.catch(function () { started = false; running = false; cancelAnimationFrame(raf); dropFlip(); hero.classList.remove('is-film'); setWord('Haltung', true); fail(); });
+      raf = requestAnimationFrame(tick);
+    }
+    v.addEventListener('canplay', go);
     v.addEventListener('ended', hand);
-    v.addEventListener('error', fallback);
-    window.addEventListener('resize', function () { if (film === box) place(); }, { passive: true });
-    filmTimer = setTimeout(fallback, 3500);
-    /* große Bildschirme bekommen die hochgerechnete, nachgeschärfte Fassung (1920 × 1080), Handys die kleine */
-    v.src = window.innerWidth * (window.devicePixelRatio || 1) >= 1500 ? FILM.big : FILM.src;
-    var pr = v.play(); if (pr && pr.catch) pr.catch(fallback);
+    v.addEventListener('error', fail);
+    timer = setTimeout(fail, 4500);
+    v.src = F.src; v.load();
   }
 
-  window.evIntro = { play: play, film: playFilm };
+  if (again) again.addEventListener('click', function () {
+    if (film || running) return;
+    again.textContent = 'Film lädt'; again.disabled = true;
+    startFilm(false);
+    /* sobald der Film läuft, verschwindet der Knopf */
+    (function wait() { if (running) { hideAgain(); return; } if (!film) return; setTimeout(wait, 120); })();
+  });
+  window.addEventListener('resize', function () {
+    if (film && small.matches !== wasSmall) finish();
+    wasSmall = small.matches; place();
+  }, { passive: true });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (film && e.intersectionRatio < 0.2) finish(); }); }, { threshold: [0, 0.2, 0.4] }).observe(hero);
+  }
+  window.evIntro = { film: function () { startFilm(false); } };
 
-  if (!doc.classList.contains('intro')) return;
-  var first = 'a', img = $('.hero__moss'), went = false;
-  function go() { if (went) return; went = true; playFilm(); }
+  /* Kein Start von selbst: Besucher war gerade erst da, oder Bewegung ist abgeschaltet. Dann nur der Knopf. */
+  if (!doc.classList.contains('intro')) { showAgain('Film ansehen', 900); return; }
+
+  var went = false, img = $('.hero__moss');
+  function go() {
+    if (went) return; went = true;
+    hero.classList.add('is-wait');
+    content();
+    /* Wer im Browser „Daten sparen“ eingeschaltet hat oder eine langsame Verbindung meldet, bekommt den Film (8 bis 16 MB) nicht von selbst */
+    var cn = navigator.connection, slow = cn && (cn.saveData || /(^|-)(2g|3g)$/.test(cn.effectiveType || ''));
+    /* steht der Hero beim Laden nicht im Bild (Seite weiter unten neu geladen), lohnt der Film nicht */
+    var r = hero.getBoundingClientRect(), seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (slow || !art.animate || seen < r.height * 0.5) lichtrunde(); else { setWord('Idee', true); startFilm(true); }
+  }
   /* kurz warten, bis Bild und Schrift da sind, damit nichts nachspringt (höchstens 0,9 Sekunden) */
   var need = 2, ok = function () { if (--need <= 0) go(); };
   if (img && !img.complete) { img.addEventListener('load', ok); img.addEventListener('error', ok); } else ok();

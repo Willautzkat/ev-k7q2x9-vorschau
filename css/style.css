@@ -1672,3 +1672,81 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
   .arch__cards .inset{padding:1.75rem}
   .arch__cards .inset .title{margin-top:2rem}
 }
+
+/* ---------- Hero als Bühne für den Tilde-Film (22.12.2026, Variante A „Überschrift wächst mit“, js/intro.js) ----------
+   Der Film hat den Hintergrund der Seite und braucht deshalb keinen Rahmen. Die Tilde liegt mittig zwischen Menü und Text,
+   genau dort, wo der Film endet. Unten steht der Text als Zeile, rechts die Knöpfe, am Handy alles untereinander.
+   Die Regeln von hero--mid weiter oben gelten für diesen Hero nicht mehr.
+   Solange der Film läuft (is-film), liegt die glatte Seitenfarbe unter ihm, sonst scheint wie überall das Milchglas durch. */
+/* feste Höhe (nicht nur Mindesthöhe): nur dann kennt die Bühne ihre Höhe und die Tilde kann sich mit cqh danach richten */
+.hero.hero--film{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:32rem;padding:0}
+.hero.hero--film::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(var(--c-bg) 78%,transparent);opacity:0;transition:opacity .65s var(--ease-soft);pointer-events:none}
+.hero.hero--film.is-film::before{opacity:1}
+.hero.hero--film .hero__stage{flex:1 1 auto;display:grid;place-items:center;min-height:0;padding-top:calc(var(--header-top) + var(--header-h) + .5rem);container-type:size}
+/* Breite der Tilde: gut die halbe Fensterbreite, nie größer als der Film scharf zeigen kann (878 Bildpunkte), und so, dass sie in die Höhe der Bühne passt (cqh) */
+.hero.hero--film .hero__art{position:relative;top:auto;right:auto;order:0;margin:0;width:min(52vw,878px,48svh);width:min(52vw,878px,158cqh)}
+.hero.hero--film.is-wait .hero__art{opacity:0!important}
+.hero.hero--film .hero__band{position:relative;z-index:2;flex:none;padding-bottom:clamp(1.125rem,3.4svh,2.5rem)}
+.hero.hero--film .hero__row{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
+.hero.hero--film .hero__copy{min-width:0}
+.hero.hero--film .h1{margin:0;font-size:clamp(2.375rem,min(4.2vw,9.4svh),4.5rem);line-height:1;white-space:nowrap}
+.hero.hero--film .hero__sub{margin-top:.875rem;max-width:37rem;font-size:var(--fs-lead)}
+.hero.hero--film .hero__side{display:grid;justify-items:end;flex:none;text-align:right}
+.hero.hero--film .hero__actions{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.75rem;margin-top:0}
+.hero.hero--film .hero__actions .btn{width:auto;min-height:3.5rem}
+.hero.hero--film .hero__note{display:block;margin-top:.75rem}
+/* Das letzte Wort der Überschrift wechselt mit dem Material im Film */
+.hero__word{display:inline-block;white-space:nowrap;transition:opacity .3s var(--ease-soft),transform .55s var(--ease-out)}
+.hero__word.is-out{opacity:0;transform:translateY(-.16em);transition-duration:.16s}
+.hero__word.is-pre{opacity:0;transform:translateY(.2em);transition:none}
+/* Der Film: liegt über der Tilde, seine Ränder laufen weich in die Seite aus */
+.hero__film{position:absolute;left:0;top:0;z-index:1;display:block;max-width:none;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent);mask-composite:intersect}
+.hero__again{position:absolute;z-index:4;top:calc(var(--header-top) + var(--header-h) + .875rem);right:max(var(--pad),calc((100% - var(--max))/2));min-height:2.5rem;padding:.25rem 1.125rem;border:0;font-family:inherit;cursor:pointer;opacity:0;transition:opacity .45s var(--ease-soft),box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.hero__again[hidden]{display:none}
+.hero__again.is-on{opacity:1}
+/* Helle Schrift genau dort, wo der Film hinter dem Text dunkel ist (nur große Bildschirme, am Handy endet der Film über dem Text).
+   Die Zeichenfläche zeigt den Filmausschnitt hinter dem Text als Schwarz-Weiß-Maske (weiß = Film ist dunkel). Darüber liegt der Text
+   noch einmal in Weiß auf Schwarz und wird mit der Maske multipliziert. Die Gruppe wird aufhellend über die Seite gelegt:
+   Schwarz ändert nichts, Weiß macht die Stelle hell. Schwarz und Weiß sind hier Rechenwerte der Maske, keine Gestaltungsfarben.
+   Wichtig: Der Hero darf dafür keine eigene Ebene bilden (kein isolation, transform oder opacity am Hero), sonst wird die Maske dort,
+   wo nichts hinter ihr liegt, als schwarze Fläche sichtbar. */
+.hero__flip{position:absolute;left:0;right:0;z-index:3;pointer-events:none;overflow:hidden;isolation:isolate;mix-blend-mode:screen}
+.hero__flip canvas{position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) invert(1) contrast(6)}
+.hero__flip-t{position:absolute;inset:0;background:#000;mix-blend-mode:multiply}
+.hero__flip .h1{color:var(--c-white)}
+.hero__flip .hero__sub,.hero__flip .hero__note{color:color-mix(in srgb,var(--c-white) 82%,transparent)}
+.hero__flip .hero__actions{visibility:hidden}
+@media (max-width:72rem){
+  .hero.hero--film .hero__row{flex-direction:column;align-items:flex-start;gap:1.125rem}
+  .hero.hero--film .hero__side{justify-items:start;text-align:left}
+  .hero.hero--film .hero__actions{justify-content:flex-start}
+}
+/* hochkant am Tablet: mehr Breite für die Tilde, Höhe ist genug da */
+@media (max-width:64rem) and (orientation:portrait){
+  .hero.hero--film .hero__art{width:min(78vw,878px,58svh);width:min(78vw,878px,158cqh)}
+}
+@media (max-width:40rem){
+  .hero.hero--film{min-height:39rem}
+  .hero.hero--film .hero__art{width:min(90vw,48svh);width:min(90vw,158cqh)}
+  .hero.hero--film .hero__fix{display:block}
+  .hero.hero--film .h1{font-size:clamp(2.375rem,11.5vw,3.25rem);white-space:normal}
+  .hero.hero--film .hero__sub{margin-top:.625rem;font-size:1rem}
+  .hero.hero--film .hero__side{width:100%;justify-items:stretch}
+  .hero.hero--film .hero__actions{flex-direction:column;align-items:stretch}
+  .hero.hero--film .hero__actions .btn{width:100%;justify-content:space-between;min-height:3rem}
+  /* am Handy links unter dem Menü: dort ist über der Tilde Luft, rechts oben sitzt ihre Spitze */
+  .hero__again{right:auto;left:var(--pad);top:calc(var(--header-top) + var(--header-h) + .5rem)}
+}
+/* niedrige, breite Fenster (Handy quer): nur Überschrift und Knöpfe in einer Zeile, damit die Tilde Platz behält */
+@media (max-height:30rem) and (min-width:40.0625rem){
+  .hero.hero--film{min-height:19rem}
+  .hero.hero--film .hero__sub,.hero.hero--film .hero__note{display:none}
+  .hero.hero--film .hero__row{flex-direction:row;align-items:center;gap:1.5rem}
+  .hero.hero--film .hero__side{justify-items:end}
+  .hero.hero--film .hero__actions{justify-content:flex-end;flex-wrap:nowrap}
+  .hero.hero--film .h1{font-size:clamp(1.75rem,9svh,2.5rem)}
+  .hero.hero--film .hero__actions .btn{min-height:2.75rem;padding-left:1.25rem;gap:.75rem;font-size:.8125rem}
+  .hero.hero--film .hero__actions .btn__icon{width:2rem;height:2rem}
+}
