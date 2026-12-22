@@ -1464,10 +1464,10 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
   transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc((.74 - var(--v))*4.2),1)}
 
 /* ---------- Start-Animation des Heros (16.12.2026, js/intro.js) ----------
-   Solange html die Klasse intro trägt, sind Menü und Hero-Inhalt verdeckt und ohne eigene Übergänge: die Animation führt sie.
+   Solange html die Klasse intro trägt, ist der Hero-Inhalt verdeckt (das Menü seit 22.12.2026 nicht mehr) und ohne eigene Übergänge: die Animation führt sie.
    intro-hold sperrt die Übergänge noch zwei Bilder lang, wenn die Animation an die normalen Regeln übergibt. */
-html.intro .header,html.intro #top [data-reveal]{opacity:0}
-html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.intro-hold #top [data-reveal]{transition:none!important}
+html.intro #top [data-reveal]{opacity:0}
+html.intro #top [data-reveal],html.intro-hold #top [data-reveal]{transition:none!important}
 /* Film vor der Start-Animation: liegt über der ganzen Seite, der Rand läuft weich in den Seitenhintergrund aus */
 .film{position:fixed;inset:0;z-index:300;background:var(--c-bg);overflow:hidden;pointer-events:none}
 .film__v{position:absolute;display:block;max-width:none;object-fit:fill;
@@ -1680,11 +1680,14 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
    Solange der Film läuft (is-film), liegt die glatte Seitenfarbe unter ihm, sonst scheint wie überall das Milchglas durch. */
 /* feste Höhe (nicht nur Mindesthöhe): nur dann kennt die Bühne ihre Höhe und die Tilde kann sich mit cqh danach richten */
 .hero.hero--film{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:32rem;padding:0}
-.hero.hero--film::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(var(--c-bg) 78%,transparent);opacity:0;transition:opacity .65s var(--ease-soft);pointer-events:none}
-.hero.hero--film.is-film::before{opacity:1}
+/* Beim Start ist die glatte Fläche schnell da (der Film liegt ohnehin darüber). Nach dem Film kommt das Milchglas ganz langsam zurück, damit der Hintergrund nicht springt. */
+.hero.hero--film::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(var(--c-bg) 78%,transparent);opacity:0;transition:opacity 2.8s var(--ease-soft);pointer-events:none}
+.hero.hero--film.is-film::before{opacity:1;transition-duration:.5s}
 .hero.hero--film .hero__stage{flex:1 1 auto;display:grid;place-items:center;min-height:0;padding-top:calc(var(--header-top) + var(--header-h) + .5rem);container-type:size}
-/* Breite der Tilde: gut die halbe Fensterbreite, nie größer als der Film scharf zeigen kann (878 Bildpunkte), und so, dass sie in die Höhe der Bühne passt (cqh) */
-.hero.hero--film .hero__art{position:relative;top:auto;right:auto;order:0;margin:0;width:min(52vw,878px,48svh);width:min(52vw,878px,158cqh)}
+/* Breite der Tilde: gut die halbe Fensterbreite, nie größer als der Film scharf zeigen kann (878 Bildpunkte), und so, dass sie in die Höhe der Bühne passt (cqh).
+   Erde und Gras ragen im Film unten gut ein Zehntel (mit Schatten ein Fünftel) unter die Chrom-Tilde: der Rand unten (10 % der Breite, also gut 17 % der Tildenhöhe)
+   hebt die Tilde etwas an und hält diesen Platz bis zur Überschrift frei. Kein transform hier: js/intro.js legt den Film nach offsetTop an die Tilde. */
+.hero.hero--film .hero__art{position:relative;top:auto;right:auto;order:0;margin:0 0 10%;width:min(52vw,878px,45svh);width:min(52vw,878px,150cqh)}
 .hero.hero--film.is-wait .hero__art{opacity:0!important}
 .hero.hero--film .hero__band{position:relative;z-index:2;flex:none;padding-bottom:clamp(1.125rem,3.4svh,2.5rem)}
 .hero.hero--film .hero__row{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
@@ -1705,7 +1708,12 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
   mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent);mask-composite:intersect}
 /* Film noch einmal ansehen: bewusst kein weiterer Knopf, nur eine kleine, leise Textzeile links unter dem Menü, bündig mit der Überschrift */
 .hero__again{position:absolute;z-index:4;top:calc(var(--header-top) + var(--header-h) + .25rem);left:max(var(--pad),calc((100% - var(--max))/2));display:inline-flex;align-items:center;gap:.4375rem;min-height:2.75rem;margin-left:-.25rem;padding:0 .25rem;border:0;background:none;font:inherit;font-size:.8125rem;line-height:1;color:var(--c-muted);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .45s var(--ease-soft),color var(--t-fast) var(--ease)}
-.hero__again svg{flex:none;width:.5625rem;height:.5625rem}
+.hero__again svg{flex:none;width:.5625rem;height:.5625rem;fill:currentColor}
+/* während der Film läuft, heißt die Zeile „Film anhalten“ (zwei Balken statt Dreieck). Eine helle Kapsel in Seitenfarbe hält sie lesbar, falls gerade Erde dahinter fliegt. */
+.hero__again-pause,.hero__again[data-mode="pause"] .hero__again-play{display:none}
+.hero__again[data-mode="pause"] .hero__again-pause{display:inline}
+.hero__again::before{content:"";position:absolute;z-index:-1;inset:.5rem -.375rem;border-radius:var(--r-pill);background:var(--c-bg);opacity:0;transition:opacity .45s var(--ease-soft);pointer-events:none}
+.hero.hero--film.is-film .hero__again::before{opacity:.86}
 .hero__again[hidden]{display:none}
 .hero__again.is-on{opacity:1}
 .hero__again:hover,.hero__again:focus-visible{color:var(--c-ink)}
@@ -1730,11 +1738,11 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 }
 /* hochkant am Tablet: mehr Breite für die Tilde, Höhe ist genug da */
 @media (max-width:64rem) and (orientation:portrait){
-  .hero.hero--film .hero__art{width:min(78vw,878px,58svh);width:min(78vw,878px,158cqh)}
+  .hero.hero--film .hero__art{width:min(78vw,878px,55svh);width:min(78vw,878px,150cqh)}
 }
 @media (max-width:40rem){
   .hero.hero--film{min-height:39rem}
-  .hero.hero--film .hero__art{width:min(90vw,48svh);width:min(90vw,158cqh)}
+  .hero.hero--film .hero__art{width:min(94vw,45svh);width:min(94vw,150cqh)}
   .hero.hero--film .hero__fix{display:block}
   .hero.hero--film .h1{font-size:clamp(2.375rem,11.5vw,3.25rem);white-space:normal}
   .hero.hero--film .hero__sub{margin-top:.625rem;font-size:1rem}
