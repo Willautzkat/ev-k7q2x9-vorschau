@@ -1703,9 +1703,14 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
 .hero__film{position:absolute;left:0;top:0;z-index:1;display:block;max-width:none;pointer-events:none;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 5%,#000 91%,transparent);mask-composite:intersect}
-.hero__again{position:absolute;z-index:4;top:calc(var(--header-top) + var(--header-h) + .875rem);right:max(var(--pad),calc((100% - var(--max))/2));min-height:2.5rem;padding:.25rem 1.125rem;border:0;font-family:inherit;cursor:pointer;opacity:0;transition:opacity .45s var(--ease-soft),box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+/* Film noch einmal ansehen: bewusst kein weiterer Knopf, nur eine kleine, leise Textzeile links unter dem Menü, bündig mit der Überschrift */
+.hero__again{position:absolute;z-index:4;top:calc(var(--header-top) + var(--header-h) + .25rem);left:max(var(--pad),calc((100% - var(--max))/2));display:inline-flex;align-items:center;gap:.4375rem;min-height:2.75rem;margin-left:-.25rem;padding:0 .25rem;border:0;background:none;font:inherit;font-size:.8125rem;line-height:1;color:var(--c-muted);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .45s var(--ease-soft),color var(--t-fast) var(--ease)}
+.hero__again svg{flex:none;width:.5625rem;height:.5625rem}
 .hero__again[hidden]{display:none}
 .hero__again.is-on{opacity:1}
+.hero__again:hover,.hero__again:focus-visible{color:var(--c-ink)}
+.hero__again:active{opacity:.6;transition-duration:var(--t-press)}
+.hero__again:disabled{cursor:default}
 /* Helle Schrift genau dort, wo der Film hinter dem Text dunkel ist (nur große Bildschirme, am Handy endet der Film über dem Text).
    Die Zeichenfläche zeigt den Filmausschnitt hinter dem Text als Schwarz-Weiß-Maske (weiß = Film ist dunkel). Darüber liegt der Text
    noch einmal in Weiß auf Schwarz und wird mit der Maske multipliziert. Die Gruppe wird aufhellend über die Seite gelegt:
@@ -1736,8 +1741,7 @@ html.intro .header,html.intro #top [data-reveal],html.intro-hold .header,html.in
   .hero.hero--film .hero__side{width:100%;justify-items:stretch}
   .hero.hero--film .hero__actions{flex-direction:column;align-items:stretch}
   .hero.hero--film .hero__actions .btn{width:100%;justify-content:space-between;min-height:3rem}
-  /* am Handy links unter dem Menü: dort ist über der Tilde Luft, rechts oben sitzt ihre Spitze */
-  .hero__again{right:auto;left:var(--pad);top:calc(var(--header-top) + var(--header-h) + .5rem)}
+  .hero__again{top:calc(var(--header-top) + var(--header-h))}
 }
 /* niedrige, breite Fenster (Handy quer): nur Überschrift und Knöpfe in einer Zeile, damit die Tilde Platz behält */
 @media (max-height:30rem) and (min-width:40.0625rem){

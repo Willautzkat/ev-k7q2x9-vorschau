@@ -92,10 +92,11 @@
     if (!again) return;
     setTimeout(function () {
       if (running || film) return;
-      again.textContent = text; again.disabled = false; again.hidden = false;
+      label(text); again.disabled = false; again.hidden = false;
       requestAnimationFrame(function () { requestAnimationFrame(function () { again.classList.add('is-on'); }); });
     }, delay || 0);
   }
+  function label(text) { var s = again.querySelector('span'); if (s) s.textContent = text; else again.textContent = text; }
   function hideAgain() { if (!again) return; again.classList.remove('is-on'); setTimeout(function () { if (!again.classList.contains('is-on')) again.hidden = true; }, 450); }
 
   /* ---------- Film an seinen Platz: die Tilde im letzten Filmbild liegt genau auf der Tilde der Seite ---------- */
@@ -220,7 +221,7 @@
 
   if (again) again.addEventListener('click', function () {
     if (film || running) return;
-    again.textContent = 'Film lädt'; again.disabled = true;
+    label('Film lädt'); again.disabled = true;
     startFilm(false);
     /* sobald der Film läuft, verschwindet der Knopf */
     (function wait() { if (running) { hideAgain(); return; } if (!film) return; setTimeout(wait, 120); })();
