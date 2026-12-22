@@ -30,14 +30,10 @@
 <link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 640px) 90vw, 52vw" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js')</script>
-<script>/* Start-Animation: läuft beim ersten Öffnen und wieder, wenn man 30 Minuten nicht auf der Seite war (nicht bei „Bewegung reduzieren“).
-   Der Zeitpunkt des letzten Besuchs steht im Browser unter ev-zuletzt. Der Hero bleibt verdeckt, bis js/intro.js übernimmt; nach 4 Sekunden ohne Start wird er auf jeden Fall gezeigt. */
-(function(){var d=document.documentElement,PAUSE=30*60*1000,alt=0,jetzt=Date.now();
-function merk(){try{localStorage.setItem('ev-zuletzt',String(Date.now()))}catch(e){}}
-try{alt=+localStorage.getItem('ev-zuletzt')||0}catch(e){}
-merk();window.addEventListener('pagehide',merk);document.addEventListener('visibilitychange',merk);
+<script>/* Tilde-Film im Hero: startet bei jedem Öffnen der Seite von selbst (nicht bei „Bewegung reduzieren“).
+   Bis js/intro.js übernimmt, bleiben Menü und Hero-Text kurz verdeckt; nach 4 Sekunden ohne Start werden sie auf jeden Fall gezeigt. */
+(function(){var d=document.documentElement;
 try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
-if(alt&&jetzt-alt<PAUSE)return;
 d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.remove('intro')},4000)})()</script>
 </head>
 <body>

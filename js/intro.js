@@ -2,8 +2,9 @@
    Der Film läuft groß im Hero, mit dem Hintergrund der Seite und ohne Rahmen. Mit jedem Material wechselt das letzte Wort
    der Überschrift. Am Ende liegt die Chrom-Tilde im Film genau auf der Tilde der Seite, der Film blendet aus und das Licht
    läuft einmal um die Tilde (die „Lichtrunde“ vom 16.12.2026).
-   Von selbst läuft der Film beim ersten Öffnen und wieder nach 30 Minuten Pause (Klasse "intro" am html, gesetzt im head),
-   nicht bei „Bewegung reduzieren“, „Daten sparen“ oder langsamer Verbindung. Sonst gibt es den Knopf „Film ansehen“.
+   Der Film läuft bei jedem Öffnen der Seite von selbst (Klasse "intro" am html, gesetzt im head; so von Sid am 22.12.2026 gewünscht,
+   die frühere Pause von 30 Minuten ist entfallen). Nicht von selbst bei „Bewegung reduzieren“, „Daten sparen“ oder langsamer
+   Verbindung: dann gibt es den Knopf „Film ansehen“. Nach dem Film heißt der Knopf „Film noch einmal“.
    Bewegt wird nur über transform und opacity. Das Licht auf der Chrom-Tilde führt window.evLight = [x, y]
    (Anteile der Bildbreite/-höhe, y von unten), main.js liest den Wert in seiner Zeichenschleife. */
 (function () {
@@ -233,7 +234,7 @@
   }
   window.evIntro = { film: function () { startFilm(false); } };
 
-  /* Kein Start von selbst: Besucher war gerade erst da, oder Bewegung ist abgeschaltet. Dann nur der Knopf. */
+  /* Kein Start von selbst: Bewegung ist abgeschaltet. Dann nur der Knopf. */
   if (!doc.classList.contains('intro')) { showAgain('Film ansehen', 900); return; }
 
   var went = false, img = $('.hero__moss');
