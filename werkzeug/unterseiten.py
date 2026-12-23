@@ -232,7 +232,7 @@ def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None, teilen=T
     if basis:   # GitHub Pages zeigt 404.html auch für Adressen in Unterordnern; die Vorschau liegt in einem Unterordner
         extra = ("<script>(function(){var p=location.pathname;if(/\\/404\\.html$/.test(p))return;document.write('<base href=\"'+(p.indexOf('/ev-k7q2x9-vorschau/')===0?'/ev-k7q2x9-vorschau/':'/')+'\">')})()</script>\n" + extra)
     html = '''<!doctype html>
-<html lang="de" class="menu-leiste" data-mat="moos">
+<html lang="de" data-mat="moos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1224,7 +1224,7 @@ def kontakt():
 # =============================================================================
 # Impressum und Datenschutz (Gerüst, Inhalte kommen von der Agentur)
 # =============================================================================
-def legal(fname, title, h1, inner, desc, lead='Diese Seite ist ein Gerüst. Die verbindlichen Angaben liefert die Agentur.'):
+def legal(fname, title, h1, inner, desc, lead='Was noch fehlt, ist markiert.', quelle=''):
     body = phead([('index.html', 'Start'), (None, title)], h1,
                  lead, 'moos',
                  btn('index.html#kontakt', 'Kontakt aufnehmen') + btn('index.html', 'Zur Startseite', 'light')) + '''
@@ -1232,56 +1232,74 @@ def legal(fname, title, h1, inner, desc, lead='Diese Seite ist ein Gerüst. Die 
 <section class="section section--surface">
   <div class="wrap">
     <div class="legal" data-reveal>
-      <div class="legal__note"><p class="mono">Hinweis zur Vorschau</p><p>Alles mit der Marke %s fehlt noch und muss vor dem Livegang von der Agentur oder einer Rechtsberatung geliefert werden. Dieser Text ist keine Rechtsberatung.</p></div>
+      <div class="legal__note"><p class="mono">Hinweis zur Vorschau</p><p>%sAlles mit der Marke %s fehlt noch und muss vor dem Livegang von der Agentur oder einer Rechtsberatung geliefert werden. Dieser Text ist keine Rechtsberatung.</p></div>
 %s
     </div>
   </div>
 </section>
-''' % (TODO, inner)
+''' % (quelle, TODO, inner)
     page(fname, title, desc, 'moos', '', body, with_cta=False)
+
+
+# Stand der Rechtsseiten (23.12.2026): Anbieter, Kontakt, Umsatzsteuer-ID und der Satz zur Streitbeilegung stammen aus dem Impressum
+# der bisherigen Website eq-valent.de (abgerufen am 23.12.2026). „Inhaberin“ nach Sids Angabe. Dass Fabienne Fiederling für den Inhalt
+# verantwortlich ist, ist daraus abgeleitet und von ihr zu bestätigen. Die technischen Aussagen im Datenschutz sind am Code geprüft.
+QUELLE = 'Anbieter, Kontakt, Umsatzsteuer und Streitbeilegung sind aus dem Impressum der bisherigen Website eq-valent.de übernommen (Stand 23. Dezember 2026) und von der Agentur zu bestätigen. '
 
 
 def impressum():
     legal('impressum.html', 'Impressum', 'Rechtliches. <br><em class="serif">Impressum</em>.', '''
       <h2>Angaben zum Anbieter</h2>
-      <p>eq-valent<br>Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen</p>
-      <p>Rechtsform und vollständiger Firmenname %(t)s</p>
+      <p>eq-valent<br>Inhaberin: Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen</p>
+      <p>Rechtsform, falls eq-valent kein Einzelunternehmen ist %(t)s</p>
       <h2>Kontakt</h2>
-      <p>Telefon: <a href="tel:+4917655198998">0176-55198998</a><br>E-Mail: <a href="mailto:info@eq-valent.de">info@eq-valent.de</a></p>
+      <p>Telefon: <a href="tel:+4917655198998">0176 55198998</a><br>E-Mail: <a href="mailto:info@eq-valent.de">info@eq-valent.de</a></p>
       <h2>Umsatzsteuer</h2>
-      <p>Umsatzsteuer-Identifikationsnummer oder Hinweis zur Kleinunternehmerregelung %(t)s</p>
+      <p>Umsatzsteuer-Identifikationsnummer nach § 27 a Umsatzsteuergesetz: DE358721472</p>
       <h2>Verantwortlich für den Inhalt</h2>
-      <p>Name und Anschrift der verantwortlichen Person %(t)s</p>
+      <p>Fabienne Fiederling, Anschrift wie oben</p>
+      <h2>Streitbeilegung</h2>
+      <p>eq-valent nimmt nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil und ist dazu nicht verpflichtet.</p>
       <h2>Weitere Pflichtangaben</h2>
-      <p>Registereintrag, Aufsichtsbehörde, Berufshaftpflicht und Hinweise zur Streitbeilegung, soweit sie zutreffen %(t)s</p>
-      <h2>Bildnachweise</h2>
-      <p>Urheber der verwendeten Fotos und Grafiken %(t)s</p>''' % {'t': TODO},
-          'Impressum von eq-valent, Agentur für strategisches Branding in Gersthofen bei Augsburg: Anbieter, Kontakt und rechtliche Angaben.')
+      <p>Registereintrag, Aufsichtsbehörde und Berufshaftpflicht, soweit sie zutreffen %(t)s</p>
+      <h2>Schriften, Grafiken und Fotos</h2>
+      <p>Schriften: Atkinson Hyperlegible (Braille Institute of America), Instrument Serif und JetBrains Mono. Alle drei stehen unter der SIL Open Font License und werden von dieser Website selbst geladen.</p>
+      <p>Die 3D-Grafiken und der Film im Kopf der Startseite wurden für diese Website erstellt.</p>
+      <p>Urheber der Porträtfotos %(t)s</p>''' % {'t': TODO},
+          'Impressum von eq-valent, Agentur für strategisches Branding in Gersthofen bei Augsburg: Anbieter, Kontakt und rechtliche Angaben.',
+          lead='Anbieter, Kontakt und rechtliche Angaben. Was noch fehlt, ist markiert.', quelle=QUELLE)
 
 
 def datenschutz():
     legal('datenschutz.html', 'Datenschutz', 'Rechtliches. <br><em class="serif">Datenschutz</em>.', '''
       <h2>Verantwortliche Stelle</h2>
-      <p>eq-valent<br>Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen<br>E-Mail: <a href="mailto:info@eq-valent.de">info@eq-valent.de</a></p>
+      <p>eq-valent<br>Fabienne Fiederling<br>Bahnhofstraße 5b<br>86368 Gersthofen<br>Telefon: <a href="tel:+4917655198998">0176 55198998</a><br>E-Mail: <a href="mailto:info@eq-valent.de">info@eq-valent.de</a></p>
       <h2>Was diese Website technisch tut</h2>
       <ul>
-        <li>Schriften und Bilder werden von dieser Website selbst geladen, nicht von fremden Servern.</li>
-        <li>Die Website setzt in diesem Stand keine Cookies und bindet keine Auswertung ein.</li>
-        <li>Die Knöpfe zum Erstgespräch öffnen dein eigenes E-Mail-Programm. Über die Website selbst wird nichts gesendet oder gespeichert.</li>
+        <li>Schriften, Bilder und der Film werden von dieser Website selbst geladen, nicht von fremden Servern.</li>
+        <li>Die Website setzt keine Cookies. Sie bindet keine Auswertung, keine Karten und keine Inhalte anderer Anbieter ein.</li>
+        <li>Für die Dauer des Besuchs merkt sich euer Browser, welches Material die Tilde zeigt (Sitzungsspeicher). Der Eintrag bleibt auf eurem Gerät und verschwindet, wenn ihr das Fenster schließt.</li>
+        <li>Die Knöpfe zum Erstgespräch öffnen euer eigenes E-Mail-Programm oder die Telefon-App. Über die Website selbst wird dabei nichts gesendet oder gespeichert.</li>
+        <li>Der Brand-Check verschickt in diesem Vorschau-Stand noch nichts. Sobald er angeschlossen ist, steht hier, wohin eure Angaben gehen. %(t)s</li>
       </ul>
-      <p>Diese Punkte beschreiben den aktuellen Vorschau-Stand und müssen vor dem Livegang geprüft werden. %(t)s</p>
+      <p>Diese Punkte sind am 23. Dezember 2026 am Code der Website geprüft.</p>
       <h2>Hosting</h2>
-      <p>Anbieter, Serverstandort, Protokolldaten und Vertrag zur Auftragsverarbeitung %(t)s</p>
+      <p>Diese Vorschau liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Aufruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, um die Seite auszuliefern.</p>
+      <p>Anbieter für den Livegang, Serverstandort, Protokolldaten und Vertrag zur Auftragsverarbeitung %(t)s</p>
       <h2>Kontaktaufnahme</h2>
-      <p>Zweck, Rechtsgrundlage und Speicherdauer bei Anfragen per E-Mail oder Telefon %(t)s</p>
-      <h2>Deine Rechte</h2>
-      <p>Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit und Beschwerde bei einer Aufsichtsbehörde %(t)s</p>''' % {'t': TODO},
-          'Datenschutz bei eq-valent: was diese Website technisch tut, welche Daten bei einer Anfrage verarbeitet werden und welche Rechte du hast.')
+      <p>Wenn ihr uns per E-Mail oder Telefon erreicht, verarbeiten wir die Angaben, die ihr uns dabei gebt (zum Beispiel Name, Kontaktdaten und euer Anliegen), um eure Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 Buchstabe b DSGVO, wenn es um ein Angebot oder einen Auftrag geht, sonst Art. 6 Abs. 1 Buchstabe f DSGVO (unser Interesse, Anfragen zu beantworten).</p>
+      <p>Speicherdauer und Anbieter des E-Mail-Postfachs %(t)s</p>
+      <h2>Eure Rechte</h2>
+      <p>Ihr habt gegenüber eq-valent das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21). Eine Einwilligung könnt ihr jederzeit für die Zukunft widerrufen (Art. 7 Abs. 3). Eine Nachricht an <a href="mailto:info@eq-valent.de?subject=Datenschutz">info@eq-valent.de</a> genügt.</p>
+      <p>Ihr könnt euch außerdem bei einer Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für eq-valent zuständig ist das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach.</p>
+      <p>Datenschutzbeauftragte Person, falls eine benannt ist %(t)s</p>''' % {'t': TODO},
+          'Datenschutz bei eq-valent: was diese Website technisch tut, welche Daten bei einer Anfrage verarbeitet werden und welche Rechte ihr habt.',
+          lead='Was diese Website technisch tut, was bei einer Anfrage passiert und welche Rechte ihr habt.')
 
 
 
 def barrierefreiheit():
-    # Nur eintragen, was am jeweiligen Stand wirklich geprüft wurde (Protokoll: Projektdokument aenderungen-2026-12-17.md)
+    # Nur eintragen, was am jeweiligen Stand wirklich geprüft wurde (Protokoll: Projektdokumente aenderungen-2026-12-17.md und Logbuch-Nachtrag 23.12.2026 i)
     legal('barrierefreiheit.html', 'Barrierefreiheit', 'Für alle. <br><em class="serif">Barrierefreiheit</em>.', '''
       <h2>Unser Anspruch</h2>
       <p>Diese Website soll für möglichst viele Menschen funktionieren: mit Maus, Tastatur, Finger und Vorleseprogramm. Wir richten uns dabei nach den Richtlinien für barrierefreie Webinhalte (WCAG 2.2, Stufe AA).</p>
@@ -1290,20 +1308,21 @@ def barrierefreiheit():
         <li>Alle Seiten mit dem Prüfwerkzeug axe, am Rechner und am Handy.</li>
         <li>Die Bedienung nur mit der Tastatur: Jede Stelle ist erreichbar, und man sieht immer, wo man gerade ist.</li>
         <li>Die Kontraste der Text- und Flächenfarben.</li>
-        <li>Bewegung: Wer am eigenen Gerät „Bewegung reduzieren“ eingestellt hat, sieht die Seite ohne Start-Animation und ohne Film.</li>
+        <li>Bewegung: Wer am eigenen Gerät „Bewegung reduzieren“ eingestellt hat, sieht die Seite ohne Start-Animation und ohne Film. Der Film lässt sich jederzeit anhalten.</li>
+        <li>Darstellung und Bedienung im Browser Chrome in den Größen gängiger Handys, Tablets und Rechner, dazu in Handy-Größe in einem Browser mit der Technik von Safari (WebKit).</li>
       </ul>
       <h2>Woran wir noch arbeiten</h2>
       <ul>
         <li>Ein Test mit Vorleseprogrammen und mit Menschen, die sie täglich nutzen, steht noch aus.</li>
-        <li>Geprüft wurde bisher im Browser Chrome. Safari und Firefox folgen.</li>
+        <li>Ein Test auf echten iPhones und Android-Handys und im Browser Firefox steht noch aus.</li>
       </ul>
-      <h2>Deine Rückmeldung</h2>
-      <p>Dir ist eine Hürde aufgefallen? Schreib an <a href="mailto:info@eq-valent.de?subject=Barrierefreiheit">info@eq-valent.de</a> oder ruf an: <a href="tel:+4917655198998">0176-55198998</a>. Jede Rückmeldung hilft, die Seite besser zu machen.</p>
+      <h2>Eure Rückmeldung</h2>
+      <p>Euch ist eine Hürde aufgefallen? Schreibt an <a href="mailto:info@eq-valent.de?subject=Barrierefreiheit">info@eq-valent.de</a> oder ruft an: <a href="tel:+4917655198998">0176 55198998</a>. Jede Rückmeldung hilft, die Seite besser zu machen.</p>
       <h2>Stand</h2>
-      <p>Diese Angaben beschreiben den Vorschau-Stand vom 17. Dezember 2026.</p>
+      <p>Diese Angaben beschreiben den Vorschau-Stand vom 23. Dezember 2026.</p>
       <p>Rechtliche Erklärung zur Barrierefreiheit, soweit sie für eq-valent nötig ist %(t)s</p>''' % {'t': TODO},
-          'Barrierefreiheit bei eq-valent: was an dieser Website geprüft ist, woran wir noch arbeiten und wie du uns eine Hürde meldest.',
-          lead='Was an dieser Website geprüft ist, woran wir noch arbeiten und wie du uns eine Hürde meldest.')
+          'Barrierefreiheit bei eq-valent: was an dieser Website geprüft ist, woran wir noch arbeiten und wie ihr uns eine Hürde meldet.',
+          lead='Was an dieser Website geprüft ist, woran wir noch arbeiten und wie ihr uns eine Hürde meldet.')
 
 
 # =============================================================================
@@ -1312,7 +1331,7 @@ def barrierefreiheit():
 def fehlerseite():
     body = phead([('index.html', 'Start'), (None, 'Seite nicht gefunden')],
                  'Hier liegt nichts <br><em class="serif">vergraben</em>.',
-                 'Diese Seite gibt es nicht oder nicht mehr. Was du suchst, liegt ganz sicher eine Schicht weiter oben.', 'moos',
+                 'Diese Seite gibt es nicht oder nicht mehr. Was ihr sucht, liegt ganz sicher eine Schicht weiter oben.', 'moos',
                  btn('index.html', 'Zur Startseite') + btn('index.html#kontakt', 'Erstgespräch vereinbaren', 'light'))
     body = body.replace('<section class="phead">', '<section class="phead phead--solo">')
     page('404.html', 'Seite nicht gefunden', 'Diese Seite gibt es nicht oder nicht mehr.', 'moos', '', body,

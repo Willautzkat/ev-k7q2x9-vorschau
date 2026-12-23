@@ -22,10 +22,17 @@
   var doc = document.documentElement;
   var OUT = 'cubic-bezier(.22,.8,.24,1)';
   window.evIntroOn = true;
+  /* Zeichen an die anderen Skripte: Der Film braucht die Leitung nicht mehr (ganz geladen, zu Ende, abgebrochen oder gar nicht geplant).
+     Bis dahin warten Bilder, die erst später gebraucht werden (Relief der Chrom-Tilde in main.js, Sonne in sonne.js),
+     damit sie dem Film an langsamen Leitungen nichts wegnehmen. */
+  function free() {
+    if (window.evFilmFrei) return; window.evFilmFrei = true;
+    try { window.dispatchEvent(new Event('ev-film-frei')); } catch (e) {}
+  }
 
   function $(s) { return document.querySelector(s); }
   var hero = $('#top'), art = $('#hero-art'), band = $('#hero-band'), again = $('#hero-again'), wordEl = $('#hero-word');
-  if (!hero || !art || !band || !wordEl || !hero.classList.contains('hero--film')) { doc.classList.remove('intro'); return; }
+  if (!hero || !art || !band || !wordEl || !hero.classList.contains('hero--film')) { doc.classList.remove('intro'); free(); return; }
 
   /* Die beiden Dateien: w und h sind ihre Bildpunkte. tw ist der Anteil des Tilden-Kastens (#hero-art) an der Filmbreite,
      cx und cy seine Mitte im Film. Gemessen am letzten Filmbild gegen die Tilde der Seite.
@@ -303,11 +310,13 @@
     if (!running || !film) return;
     if (film.paused && !film.ended) return;   /* angehalten: die Schleife ruht, bis „Film fortsetzen“ sie neu startet */
     setWord(cue(film.currentTime)); luma();
+    if (!window.evFilmFrei) { try { if (film.buffered.length && film.buffered.end(film.buffered.length - 1) >= (film.duration || 14.6) - 0.1) free(); } catch (e) {} }
     if (film.ended) { hand(); return; }
     raf = requestAnimationFrame(tick);
   }
   /* Ende des Films: die Tilde der Seite liegt schon darunter, der Film blendet aus, das Licht läuft einmal herum */
   function hand() {
+    free();
     if (!running) return; running = false; cancelAnimationFrame(raf); clearTimeout(stall);
     setWord('Haltung'); dropFlip(); hideAgain();
     hero.classList.remove('is-wait'); hero.classList.remove('is-film');
@@ -319,6 +328,7 @@
   /* sofort ans Ende (Hero aus dem Bild gescrollt, Fenster stark verändert) */
   function finish() {
     if (!film) return;
+    free();
     var was = late; late = false; want = false;
     running = false; cancelAnimationFrame(raf); clearTimeout(stall); dropFlip(); dropFilm();
     hero.classList.remove('is-wait'); hero.classList.remove('is-film');
@@ -326,6 +336,7 @@
   }
   /* Ersatz, wenn der Film nicht von selbst laufen kann oder soll: die Tilde erscheint, das Licht läuft einmal herum */
   function lichtrunde() {
+    free();   /* die Lichtrunde braucht das Relief der Chrom-Tilde */
     hero.classList.remove('is-wait');
     var a = anim(art, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: OUT });
     /* ist die Start-Animation schon abgegeben, räumt sich diese Bewegung selbst weg */
@@ -359,6 +370,12 @@
     if (!auto && !ready && store.p && store.key === TI[last].src) { whole(); return; }
     var v = document.createElement('video'), started = false, poll = 0, t0 = performance.now(), tStart = t0, hist = [], more = false;
     late = false; want = false;
+    /* iPhones und Browser im Datensparmodus laden ein Video nicht vor, sondern erst, wenn es abgespielt wird. Dann käme hier nie genug
+       an. Meldet der Browser, dass er nicht weiterlädt, obwohl noch kein Bild da ist, wird der Film deshalb unsichtbar angespielt
+       (kick). Die Prüfung läuft normal weiter, und zum sichtbaren Start springt er an den Anfang zurück.
+       Auf einem echten iPhone ist das noch nicht bestätigt (Stand 23.12.2026). */
+    var kicked = false;
+    function kick() { if (kicked || started || film !== v) return; kicked = true; try { var kp = v.play(); if (kp && kp.catch) kp.catch(function () {}); } catch (e) {} }
     /* so lange darf der Hero auf den Film warten; nach einem Wechsel der Fassung etwas länger, höchstens 9 Sekunden */
     var deadline = tStart + (k === 0 ? 4500 : 6500);
     v.className = 'hero__film';
@@ -380,7 +397,7 @@
     function background() {
       if (late || started || film !== v) return;
       late = true; setWord('Haltung', true);
-      if (auto) lichtrunde(); else { want = true; hero.classList.remove('is-wait'); }
+      if (auto) lichtrunde(); else { want = true; hero.classList.remove('is-wait'); free(); }
     }
     /* Reicht das Geladene, damit der Film ohne Stocken durchläuft? Aus dem bisher Geladenen ergibt sich die Ladegeschwindigkeit;
        für jeden späteren Moment des Films muss dann bis dahin (mit 0,6 s Vorlauf) genug angekommen sein. 10 % Reserve (die Messung selbst ist schon vorsichtig, weil sie die Wartezeit bis zum ersten Byte mitzählt). */
@@ -391,6 +408,7 @@
       var now = performance.now(), el = Math.max(0.3, (now - t0) / 1000), T = v.duration || 14.6, b = 0, tab = TI[k].rate;
       try { if (v.buffered.length) b = v.buffered.end(v.buffered.length - 1); } catch (e) {}
       if (ready && v.readyState >= 3) { go(); return; }
+      if (!kicked && !ready && el > 0.8 && v.readyState < 3 && v.networkState === 1) kick();
       if (v.readyState >= 3) {
         /* Wie viel ist geladen? Chrome und verwandte Browser melden „gepuffert bis Sekunde b“ nur als Anteil der Datei (Bytes gleichmäßig
            auf die Dauer verteilt), andere Browser als echte Filmzeit. Entsprechend wird die geladene Datenmenge gerechnet. */
@@ -404,6 +422,7 @@
         var Rgo = R * (el < 1 ? 0.33 : el < 2 ? 0.5 : 0.75);
         R *= 0.75;
         /* fertig geladen, oder genug Vorrat, oder der Browser lädt von sich aus nicht weiter (dann hält er den Vorrat für ausreichend) */
+        if (b >= T - 0.1) free();
         if (b >= T - 0.1 || (b >= 1.5 && fits(tab, have, Rgo, 0, T)) || (v.networkState === 1 && b >= 3)) {
           if (!late || want || (now <= 30000 && inView())) { go(); return; }
           poll = setTimeout(check, 300); return;   /* fertig, wartet auf den Klick */
@@ -430,6 +449,7 @@
     function go() {
       if (started || film !== v) return; started = true; clearTimeout(poll);
       late = false; want = false;
+      if (kicked) { try { v.pause(); if (v.currentTime > 0.05) v.currentTime = 0; } catch (e) {} }
       running = true; hero.classList.add('is-film'); place();
       shown = ''; setWord('Idee', true);
       buildFlip(); place();
@@ -439,7 +459,8 @@
       var p = v.play(); if (p && p.catch) p.catch(function () { started = false; running = false; cancelAnimationFrame(raf); dropFlip(); hero.classList.remove('is-film'); setWord('Haltung', true); hideAgain(); fail(); });
       raf = requestAnimationFrame(tick);
     }
-    v.addEventListener('ended', hand);
+    v.addEventListener('ended', function () { if (started) hand(); });
+    v.addEventListener('suspend', function () { if (!started && !ready && film === v && v.readyState < 3 && performance.now() - t0 > 500) kick(); });
     v.addEventListener('error', function () { if (!started) fail(); else if (film === v) finish(); });
     /* stockt der Film unterwegs doch (zum zweiten Mal, oder einmal länger als 1,5 Sekunden), geht es gleich ans Ende statt zu ruckeln,
        und die Datei lädt für „Film noch einmal“ ganz nach. Ein Stocken zählt erst, wenn es länger als 0,3 Sekunden dauert. */
@@ -485,7 +506,7 @@
   window.evIntro = { film: function () { codec(function () { startFilm(false); }); }, stop: finish };
 
   /* Kein Start von selbst: Bewegung ist abgeschaltet. Dann nur der Knopf. */
-  if (!doc.classList.contains('intro')) { showAgain('Film ansehen', 900); return; }
+  if (!doc.classList.contains('intro')) { free(); showAgain('Film ansehen', 900); return; }
 
   var went = false, img = $('.hero__moss');
   function go() {

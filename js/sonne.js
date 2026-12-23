@@ -1,9 +1,9 @@
 /* eq-valent · 09 Über uns: Planetensystem
    - Corona: Flammenkranz hinter der Sonne (WebGL)
    - Orb: drehbare Glas-Sonne. Das Glas kommt aus zwei gerenderten Bildern (ua-glas-a, ua-glas-b), der Kern mit Maserung und Schriftzug wird gerechnet.
-   - Umlauf: drei Personen kreisen, vorne blendet eine kleine Vorschau ein, Antippen öffnet den Steckbrief.
+   - Umlauf: die Personen kreisen in gleichem Abstand (so viele, wie Knöpfe .u-pl im HTML stehen), vorne blendet eine kleine Vorschau ein, Antippen öffnet den Steckbrief.
    Alles läuft nur, solange der Abschnitt im Bild oder kurz davor ist. Bewegt werden nur transform und opacity.
-   Personen stehen in der Liste P. Was dort „folgt“ heißt, fehlt noch von eq-valent. */
+   Personen stehen in der Liste P, in derselben Reihenfolge wie die Knöpfe im HTML. */
 
 (function(){
 'use strict';
@@ -11,8 +11,9 @@ var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){retu
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var F='<span class="u-todo2">folgt</span>';
 var P=[{n:'Fabienne Fiederling',r:'eq-valent · Gersthofen',img:'assets/img/fabienne-fiederling.webp',t:'Ein Kollege nannte sie einmal Markenarchäologin: Sie gräbt, bis sie versteht, was ein Unternehmen im Innersten ausmacht – und gestaltet erst dann.',f:[['Erfahrung','16 Jahre in Branding, Design und digitaler Kommunikation'],['eq-valent','Seit vier Jahren mit eigener Agentur'],['Standort','Gersthofen'],['Schwerpunkt',F]]},
- {n:'Stefan Willautzkat',r:'Fairwilly · Gröbenzell',img:'assets/img/stefan-willautzkat.webp',t:'Stefan Willautzkat hat Fairwilly gegründet und begleitet Unternehmen seit 19 Jahren im Netz.',f:[['Rolle','Gründer und Inhaber von Fairwilly'],['Erfahrung','Begleitet Unternehmen seit 19 Jahren im Netz'],['Standort','Gröbenzell bei München'],['Bei eq-valent',F]]},
- {n:'Name folgt',r:'Rolle folgt',img:'',t:'',f:[['Rolle',F],['Schwerpunkt',F],['Im Team seit',F]]}];
+ {n:'Stefan Willautzkat',r:'Fairwilly · Gröbenzell',img:'assets/img/stefan-willautzkat.webp',t:'Stefan Willautzkat hat Fairwilly gegründet und begleitet Unternehmen seit 19 Jahren im Netz.',f:[['Rolle','Gründer und Inhaber von Fairwilly'],['Erfahrung','Begleitet Unternehmen seit 19 Jahren im Netz'],['Standort','Gröbenzell bei München']]}   /* Zeile ['Bei eq-valent','…'] fehlt noch: Stefans Rolle bei eq-valent ist offen */];
+/* Dritte Person (seit 23.12.2026 vorerst nicht gezeigt). Wieder einsetzen, sobald die Angaben da sind:
+   {n:'Name',r:'Rolle · Ort',img:'assets/img/<datei>.webp',t:'Ein Satz zur Person.',f:[['Rolle','…'],['Schwerpunkt','…'],['Im Team seit','…']]} */
 var X='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 function ball(p){return '<span class="u-ball"><span>'+(p.img?'<img src="'+p.img+'" alt="">':'folgt')+'</span></span>'}
 function dl(p){return '<dl>'+p.f.map(function(f){return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>'}).join('')+'</dl>'}
@@ -73,7 +74,9 @@ function Orb(cv, base){
  var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
  var uAng=gl.getUniformLocation(pr,'ang'),uPx=gl.getUniformLocation(pr,'px'),ready=0,api={ang:0,ok:false};
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
- ['ua-glas-a.webp','ua-glas-b.webp','ua-logo.png','ua-kern.webp'].forEach(function(f,i){var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+i);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i===3?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,['tA','tB','tL','tM'][i]),i);if(++ready===4){api.ok=true;api.draw();cv.classList.add('is-ready')}};im.src=base+f});
+ /* Die vier Bilder der Sonne (zusammen rund 170 KB) laden erst, wenn die Seite steht oder der Abschnitt näher kommt (api.load, Aufruf unten):
+    So nehmen sie dem Film im Hero an langsamen Leitungen nichts weg. */
+ api.load=function(){if(api.loading)return;api.loading=true;['ua-glas-a.webp','ua-glas-b.webp','ua-logo.png','ua-kern.webp'].forEach(function(f,i){var im=new Image();im.onload=function(){gl.activeTexture(gl.TEXTURE0+i);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,i===3?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.uniform1i(gl.getUniformLocation(pr,['tA','tB','tL','tM'][i]),i);if(++ready===4){api.ok=true;api.draw();cv.classList.add('is-ready')}};im.src=base+f})};
  api.draw=function(){if(!api.ok)return;var w=cv.clientWidth,d=Math.min(3,devicePixelRatio||1,760/(w||1)),s=Math.round(w*Math.max(1,d));   /* volle Geräte-Auflösung bis 760 Bildpunkte Kante, damit der Glasrand am Handy scharf bleibt */if(!s)return;if(cv.width!==s){cv.width=cv.height=s;gl.viewport(0,0,s,s)}gl.uniform1f(uPx,2/s);gl.uniform1f(uAng,api.ang);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  return api;
 }
@@ -82,7 +85,7 @@ function Orb(cv, base){
 (function(){
  var sys=$('[data-sys]'),stage=$('[data-stage]'),card=$('[data-card]'),pls=$$('.u-pl',sys),sel=-1,ang=0,last=0,on=false,a=0,b=0;
  function size(){var w=stage.clientWidth,m=w<700;mob=m;a=m?Math.min(w*.4,150):Math.min(w*.31,400);b=a*(m?.5:.3);var sun=m?150:Math.min(340,stage.clientHeight*.5);if(!m)b=Math.min(a*.34,stage.clientHeight*.24);sys.style.setProperty('--sun',sun+'px');stage.style.setProperty('--pl',(m?78:118)+'px');sys.style.setProperty('--pl',(m?78:118)+'px')}
- function place(){pls.forEach(function(p,i){var th=ang+i*2.0944,x=Math.cos(th)*a,z=Math.sin(th),y=z*b+x*.07,s=.78+.3*(z+1)/2,f=Math.max(0,Math.min(1,(z-.5)/.28));p.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')';var zi=z<0?2:(f>0?5:4),fo=f.toFixed(2);if(zi!==p._z){p._z=zi;p.style.zIndex=zi}if(fo!==p._f){p._f=fo;p._pv.style.opacity=fo;p._n.style.opacity=mob?1:(1-f).toFixed(2)}var pv=f>=.5;if(pv!==p._c){p._c=pv;p.classList.toggle('is-pv',pv)}})}   /* is-pv: Der Knopf „Steckbrief ansehen“ ist sichtbar und lässt sich drücken */
+ function place(){pls.forEach(function(p,i){var th=ang+i*6.2832/pls.length,x=Math.cos(th)*a,z=Math.sin(th),y=z*b+x*.07,s=.78+.3*(z+1)/2,f=Math.max(0,Math.min(1,(z-.5)/.28));p.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')';var zi=z<0?2:(f>0?5:4),fo=f.toFixed(2);if(zi!==p._z){p._z=zi;p.style.zIndex=zi}if(fo!==p._f){p._f=fo;p._pv.style.opacity=fo;p._n.style.opacity=mob?1:(1-f).toFixed(2)}var pv=f>=.5;if(pv!==p._c){p._c=pv;p.classList.toggle('is-pv',pv)}})}   /* is-pv: Der Knopf „Steckbrief ansehen“ ist sichtbar und lässt sich drücken */
  function loop(t){if(!on)return;var dt=last?Math.min(60,t-last):0;last=t;if(sel<0)ang+=dt*.000085;place();requestAnimationFrame(loop)}
  function open(i){sel=i;pls.forEach(function(p,k){p.classList.toggle('is-sel',k===i)});card.innerHTML=sb(P[i]);card.classList.add('is-on');stage.classList.add('is-open')}
  function close(){sel=-1;pls.forEach(function(p){p.classList.remove('is-sel')});card.classList.remove('is-on');stage.classList.remove('is-open')}
@@ -97,6 +100,10 @@ function Orb(cv, base){
  /* Ohne Grafikkarten-Unterstützung: gerendertes Standbild zeigen */
  if(!orb){var fb=$('.u-sun img',sys);if(fb){fb.src=fb.getAttribute('data-src');fb.alt='Glaskugel mit dem Schriftzug eq-valent';fb.hidden=false}}
  addEventListener('resize',function(){if(orb)orb.draw()});
+ /* Bilder der Sonne: sobald der Film im Hero die Leitung nicht mehr braucht (Zeichen ev-film-frei aus intro.js, spätestens nach 25 Sekunden),
+    oder sofort, wenn der Abschnitt bis auf zwei Bildschirmhöhen herangekommen ist */
+ if(orb){var ld=function(){orb.load()};if(window.evFilmFrei||!document.documentElement.classList.contains('intro'))setTimeout(ld,1500);else{addEventListener('ev-film-frei',function(){setTimeout(ld,1500)});setTimeout(ld,25000)}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(es[0].isIntersecting)ld()},{rootMargin:'200% 0px'}).observe(stage);else ld()}
  if(reduce)return;
  if(orb)new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!near){near=true;orb.ang=START;olast=0;requestAnimationFrame(spin)}else if(!v)near=false},{rootMargin:'70% 0px'}).observe(stage);
  new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!on){on=true;last=0;requestAnimationFrame(loop)}else if(!v)on=false}).observe(stage);

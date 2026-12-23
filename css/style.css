@@ -128,7 +128,7 @@
   --t-press:.09s;
   --reveal-shift:1.75rem;
 
-  --header-top:1.75rem;
+  --header-top:0rem;   /* Abstand über dem Menü. Seit 23.12.2026 liegt das Menü als Leiste bündig oben, der Wert bleibt für die Stellen, die mit ihm rechnen. */
   --header-h:4.5rem;
 }
 
@@ -209,10 +209,14 @@ address{font-style:normal}
 }
 
 /* ---------- Header ---------- */
-.header{position:fixed;inset:var(--header-top) 0 auto 0;z-index:50;transition:transform var(--t-med) var(--ease)}
-.header.is-scrolled{transform:translateY(-.875rem)}
-.header__bar{position:relative;display:flex;align-items:center;height:var(--header-h);padding:0 .625rem 0 2rem;border-radius:var(--r-pill);background:var(--c-surface);box-shadow:var(--sh-raised);transition:box-shadow var(--t-med) var(--ease),background-color var(--t-med) var(--ease)}
-.header.is-scrolled .header__bar{background:var(--c-glass-light);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(var(--c-shadow),.55),0 1px 0 rgba(255,255,255,.7) inset}
+/* Menü: durchgehende Glas-Leiste, fest oben von Rand zu Rand (Sid, 23.12.2026; vorher eine runde, schwebende Leiste).
+   Die Glasfläche liegt auf .header, .header__bar ist nur die Zeile mit dem Inhalt in Seitenbreite. Über dunklen Abschnitten dunkles Glas (.on-dark, weiter unten). */
+.header{position:fixed;inset:0 0 auto;z-index:50;background-color:var(--c-glass-light);
+  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 14%,transparent),transparent 30%,transparent 66%,rgba(120,136,160,.16)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 28px rgba(var(--c-shadow),.38);
+  transition:background-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
+.header__bar{position:relative;display:flex;align-items:center;height:var(--header-h)}
 .logo{display:block;flex:none}
 .nav{margin-left:clamp(1.5rem,15.73vw,14.156rem)}
 .nav__list{display:flex;gap:2.5625rem}
@@ -525,7 +529,10 @@ html.is-alt .hero__moss{opacity:0}
 /* Überschriften steigen Wort für Wort aus der Tiefe auf */
 .nw{white-space:nowrap}
 .w{display:inline-block;clip-path:inset(-.16em -.12em -.24em)}
-.serif .w{clip-path:inset(-.95em -.14em -.5em)}
+/* Das kursive Wort hat Zeilenhöhe 0, sein Kasten wäre also 0 hoch. In der Technik von Safari (WebKit) blieb ein so beschnittenes Wort
+   stellenweise ganz unsichtbar (23.12.2026, „weiter“ auf der Brand-Check-Seite). Deshalb bekommt der Kasten seine Größe über ein Polster,
+   das ein gleich großer negativer Außenabstand wieder aufhebt: Lage und Beschnitt bleiben genau wie vorher. */
+.serif .w{padding:.95em .14em .5em;margin:-.95em -.14em -.5em;clip-path:inset(0)}
 .w__in{display:inline-block}
 .js .split[data-reveal]{opacity:1;transform:none}
 .js .split .w__in{transform:translateY(1.7em);transition:transform 1.15s var(--ease-out);transition-delay:calc(var(--i,0)*90ms + var(--w,0)*60ms)}
@@ -574,8 +581,11 @@ html.is-alt .hero__moss{opacity:0}
    ========================================================================== */
 
 /* Die Leiste passt sich dem Untergrund an: hell auf Hell, dunkles Glas auf Dunkel */
-.header__bar{transition:background-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease),color var(--t-med) var(--ease),fill var(--t-med) var(--ease)}
-.header.on-dark .header__bar{background:var(--c-glass-dark);color:var(--c-white);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.35),0 1px 0 var(--c-on-dark-soft) inset}
+.header__bar{transition:color var(--t-med) var(--ease),fill var(--t-med) var(--ease)}
+.header.on-dark{background-color:var(--c-glass-dark);
+  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 12%,transparent),transparent 32%,transparent 68%,rgba(150,165,190,.1)),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);
+  box-shadow:0 1px 0 var(--c-on-dark-soft) inset,0 10px 28px rgba(0,0,0,.3)}
+.header.on-dark .header__bar{color:var(--c-white)}
 .header.on-dark .header__cta{background:var(--c-accent);color:var(--c-ink)}
 .header.on-dark .header__cta::before{background:var(--c-ink)}
 .header.on-dark .nav__link.is-active{background:var(--c-on-dark-soft)}
@@ -683,7 +693,6 @@ html.is-alt .hero__moss{opacity:0}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:3.5rem;margin-top:4rem}
   .a11y__grid{grid-template-columns:1fr;gap:3.5rem}
   .braille{width:min(100%,24rem);margin-inline:auto}
-  .header.is-scrolled .header__bar,.header.on-dark .header__bar{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .values__head{flex-direction:column;align-items:flex-start;gap:1.75rem}
   .values__intro{width:auto;max-width:44rem;margin-bottom:0}
   .values{grid-template-columns:1fr;gap:1.25rem;margin-top:3.5rem}
@@ -728,10 +737,8 @@ html.is-alt .hero__moss{opacity:0}
   .braille{width:min(100%,14rem)}
   .a11y__grid{gap:2.5rem}
   .section--dark{border-radius:0}
-  :root{--header-top:.75rem;--header-h:3.75rem;--gap:1rem}
+  :root{--header-h:3.75rem;--gap:1rem}
   html{scroll-padding-top:5.5rem}
-  .header__bar{padding-left:1.25rem;padding-right:.375rem}
-  .header.is-scrolled{transform:none}
   .header__cta{height:2.75rem;padding:0 1.125rem 0 1rem}
   .burger{width:2.75rem;height:2.75rem}
   .h1 br,.h2 br{display:none}
@@ -829,8 +836,6 @@ body{background:transparent}
 @media (hover:hover){.card .arrow:hover{background:var(--c-bg);color:var(--c-ink);box-shadow:var(--sh-raised-sm)}}
 .card:active .arrow,.card.is-pressed .arrow{background:var(--c-surface);color:var(--c-ink);box-shadow:var(--sh-press-light);transform:scale(.94)}
 /* Menübalken: unser Grau mit leisem Farbverlauf wie der Hintergrund (links ein Hauch Akzent, rechts kühl, oben Lichtkante) */
-.header__bar{background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 20%,transparent),transparent 34%,transparent 60%,rgba(120,136,160,.22)),linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 62%)}
-.header.on-dark .header__bar{background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 36%,transparent 64%,rgba(150,165,190,.12)),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 60%)}
 
 /* Haltung: saubere, eingelassene Tilde, vollständig sichtbar rechts neben dem Text */
 .haltung__wave{right:max(var(--pad),calc((100vw - var(--max))/2));top:24.5rem;width:36rem;transform:none}
@@ -906,8 +911,8 @@ html.is-alt .obj--kern .obj__img:not(.obj__img--alt){opacity:0;transition:opacit
   .braille{transform:scale(1.15);transform-origin:50% 0;margin-bottom:1.5rem}
 }
 /* sehr schmale Handys: Logo und Erstgespräch-Knopf brauchen etwas Luft */
-@media (max-width:24rem){.logoimg{width:5.5rem}.header__bar{padding-left:1rem}.header__cta{padding-inline:.8rem .9rem;font-size:.8125rem}}
-@media (max-width:21.5rem){.logoimg{width:5rem}.header__cta::before{display:none}.header__cta{padding-inline:.75rem}.header__bar{padding-left:.875rem}}
+@media (max-width:24rem){.logoimg{width:5.5rem}.header__cta{padding-inline:.8rem .9rem;font-size:.8125rem}}
+@media (max-width:21.5rem){.logoimg{width:5rem}.header__cta::before{display:none}.header__cta{padding-inline:.75rem}}
 /* Handy: die Moos-Tilde steht über der Überschrift, nicht darunter */
 @media (max-width:40rem){
   .hero{padding-top:6.25rem;padding-bottom:3.25rem}
@@ -1354,9 +1359,9 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 .crater__soft{display:none}
 .arch--top .is-open .crater__soft{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
   transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc(1 - var(--v)*5),1)}
-.crater__soft i{position:absolute;left:calc(var(--r)*-1cqw);top:calc(var(--r)*-1cqw);width:calc(var(--r)*2cqw);height:calc(var(--r)*2cqw);border-radius:50%;background:var(--c-surface);
+.crater__soft i,.crater__lite i{position:absolute;left:calc(var(--r)*-1cqw);top:calc(var(--r)*-1cqw);width:calc(var(--r)*2cqw);height:calc(var(--r)*2cqw);border-radius:50%;background:var(--c-surface);
   box-shadow:inset 1cqw 1cqw 2.1cqw rgba(var(--c-shadow),.72),inset -1cqw -1cqw 2.1cqw rgba(255,255,255,.85)}
-.crater__soft i:first-child{box-shadow:inset 1cqw 1cqw 2.1cqw rgba(var(--c-shadow),.72),inset -1cqw -1cqw 2.1cqw rgba(255,255,255,.85),-1.6cqw -1.6cqw 3.4cqw rgba(255,255,255,.85),1.6cqw 1.6cqw 3.6cqw rgba(var(--c-shadow),.7)}
+.crater__soft i:first-child,.crater__lite i:first-child{box-shadow:inset 1cqw 1cqw 2.1cqw rgba(var(--c-shadow),.72),inset -1cqw -1cqw 2.1cqw rgba(255,255,255,.85),-1.6cqw -1.6cqw 3.4cqw rgba(255,255,255,.85),1.6cqw 1.6cqw 3.6cqw rgba(var(--c-shadow),.7)}
 .arch--top .is-open .crater__no,.arch--top .is-open .crater__dot{display:none}
 /* der kräftige Bodenschatten gehört zur Schrägsicht: von oben ist er aus und kommt mit der Drehung */
 .arch--top .plate:nth-child(5) .plate__shadow{opacity:clamp(0,calc(var(--v)*4),1)}
@@ -1453,9 +1458,12 @@ html[data-mat="gold"] .hero__light,html[data-mat="chrom"] .hero__light{display:n
 
 /* ---------- 03 Markenarchäologie am Handy und Tablet: leichte Drehung (04.12.2026) ----------
    Ohne Stand setzt main.js is-lite statt is-open: keine Löcher, die weiche Draufsicht bleibt bis zur Hälfte der Drehung
-   auf dem obersten Teller und blendet dann aus. */
-.arch--top .is-lite .crater__soft{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;
-  transform:translateZ(calc(34cqw*var(--z) + .3cqw));opacity:clamp(0,calc((.74 - var(--v))*4.2),1)}
+   auf dem obersten Teller und blendet dann aus.
+   Seit 23.12.2026 liegt sie dafür als eigene Kopie (.crater__lite) direkt in der Oberseite des obersten Tellers statt knapp darüber im Raum:
+   In der Technik von Safari (WebKit) verschwand die frei schwebende Fassung beim Kippen hinter dem Teller. Als Teil der Oberseite
+   kann sie nicht mehr verdeckt werden. Am Rechner (is-open) bleibt die schwebende Fassung .crater__soft unverändert. */
+.crater__lite{display:none}
+.arch--top .is-lite .crater__lite{display:block;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:clamp(0,calc((.74 - var(--v))*4.2),1)}
 
 /* ---------- Start-Animation des Heros (16.12.2026, js/intro.js) ----------
    Solange html die Klasse intro trägt, ist der Hero-Inhalt verdeckt (das Menü seit 22.12.2026 nicht mehr) und ohne eigene Übergänge: die Animation führt sie.
@@ -1499,7 +1507,7 @@ html.intro #top [data-reveal],html.intro-hold #top [data-reveal]{transition:none
   .nav__link{margin:0;padding-inline:.375rem}
 }
 .header__cta{flex-shrink:0}
-@media (max-width:70rem) and (min-width:64.0625rem){.nav__link{font-size:.875rem}.nav{margin-inline:1.25rem 0}.header__bar{padding-left:1.5rem}.header__cta{padding:0 1.25rem 0 1.125rem}}
+@media (max-width:70rem) and (min-width:64.0625rem){.nav__link{font-size:.875rem}.nav{margin-inline:1.25rem 0}.header__cta{padding:0 1.25rem 0 1.125rem}}
 /* Aufgeklapptes Menü in niedrigen Fenstern (Handy quer): bleibt im Bild und lässt sich scrollen. */
 @media (max-width:64rem){
   .nav{max-height:calc(100svh - 7.5rem);overflow-y:auto;overscroll-behavior:contain}
@@ -1572,7 +1580,7 @@ html.intro #top [data-reveal],html.intro-hold #top [data-reveal]{transition:none
 .nav__link[aria-current="page"] .nav__ext{display:none}
 
 /* Der Abschnitt „Der Weg bis zur Entscheidung" (Szene mit zwei Figuren, seit 21.12.2026) steht seit 23.12.2026 nicht mehr auf der
-   Startseite: Sid hat ihn nach mehreren Fassungen herausgenommen. js/szene.js und assets/szene liegen ungenutzt im Repository. */
+   Startseite: Sid hat ihn nach mehreren Fassungen herausgenommen. Skript und Bilder dazu (js/szene.js, assets/szene) sind seit 23.12.2026 gelöscht, sie liegen im Verlauf des Repositorys (bis Commit 73a2c6d). */
 
 /* ---------- 03 Freilegen und Aufbauen (seit 21.12.2026, Sids Wahl „A") ----------
    Die Form sagt dasselbe wie der Text: „Freilegen" ist eine dunkle Mulde, in die man
@@ -1735,24 +1743,9 @@ html:not(.js) .copy{display:none}
 /* Schlusssatz der vier Sätze: gleichmäßig umbrechen, kein einzelnes Wort in der letzten Zeile */
 .problems__end p{max-width:52rem;text-wrap:balance}
 
-/* ---------- Menü als durchgehende Leiste (Vorschau seit 23.12.2026, Schalter: Klasse menu-leiste am html) ----------
-   Sid wollte sehen, wie ein ganz normales Menü wirkt: rechteckig, fest oben, von Rand zu Rand, weiter aus Glas, sodass beim Scrollen
-   alles dahinter durchscheint. Ohne die Klasse menu-leiste gilt wieder die runde, schwebende Leiste. Die Unterseiten haben die Klasse
-   noch nicht. Der Abstand oben (--header-top) fällt weg: Hero und Film rücken von selbst nach. */
-html.menu-leiste{--header-top:0rem}
-.menu-leiste .header{inset:0 0 auto;background-color:var(--c-glass-light);
-  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 14%,transparent),transparent 30%,transparent 66%,rgba(120,136,160,.16)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);
-  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 28px rgba(var(--c-shadow),.38);
-  transition:background-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
-.menu-leiste .header.is-scrolled{transform:none}
-.menu-leiste .header .header__bar,.menu-leiste .header.is-scrolled .header__bar,.menu-leiste .header.on-dark .header__bar{padding-inline:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.menu-leiste .header.on-dark{background-color:var(--c-glass-dark);
-  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 12%,transparent),transparent 32%,transparent 68%,rgba(150,165,190,.1)),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);
-  box-shadow:0 1px 0 var(--c-on-dark-soft) inset,0 10px 28px rgba(0,0,0,.3)}
+/* Menü am Handy und Tablet: das aufgeklappte Menü hängt direkt unter der Leiste */
 @media (max-width:64rem){
-  /* aufgeklapptes Menü: hängt direkt unter der Leiste */
-  .menu-leiste .nav{top:calc(100% + .5rem)}
+  .nav{top:calc(100% + .5rem)}
 }
 
 /* ---------- Hero: alles auf einer Achse (seit 23.12.2026) ----------
@@ -1783,3 +1776,14 @@ html.menu-leiste{--header-top:0rem}
 }
 /* niedrige Fenster: die Zeile zum Gespräch weicht zuerst, damit die Tilde groß bleibt */
 @media (min-width:40.0625rem) and (max-height:41rem){.hero.hero--film .hero__note{display:none}}
+
+/* ---------- Tippflächen am Handy (23.12.2026) ----------
+   Kleine Links und Knöpfe bekommen auf Geräten mit Finger-Bedienung eine größere unsichtbare Tippfläche (mindestens rund 44 px hoch).
+   Am Aussehen ändert sich nichts: Die Fläche liegt als ::after um das Element. */
+@media (pointer:coarse){
+  .person dd a,.footer__col a,.copy,.logo,.footer__logo{position:relative}
+  .person dd a{display:inline-block}
+  .person dd a::after,.footer__col a::after,.copy::after,.logo::after,.footer__logo::after{content:"";position:absolute;inset:-.5rem -.375rem}
+  .person dd a::after{inset:-.75rem -.375rem}
+  .logo::after{inset:-.625rem -.375rem}
+}

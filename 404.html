@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="menu-leiste" data-mat="moos">
+<html lang="de" data-mat="moos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,8 +14,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/sub.css">
+<link rel="stylesheet" href="css/style.css?v=20261223m">
+<link rel="stylesheet" href="css/sub.css?v=20261223m">
 <script>
 /* Farbe der Seite: Moos. Nur wenn auf der Startseite die Tilde gewechselt wurde, übernimmt die Unterseite deren Material. */
 (function(){var d=document.documentElement,m='chrom';
@@ -60,7 +60,7 @@ if(m!=='moos')d.classList.add('is-alt');if(m==='gold')d.classList.add('is-gold')
     <div class="phead__txt">
       <p class="mono eyebrow crumb" data-reveal><a href="index.html">Start</a><span class="eyebrow__sep">/</span><span>Seite nicht gefunden</span></p>
       <h1 class="h2" data-reveal style="--i:1">Hier liegt nichts <br><em class="serif">vergraben</em>.</h1>
-      <p class="lead" data-reveal style="--i:2">Diese Seite gibt es nicht oder nicht mehr. Was du suchst, liegt ganz sicher eine Schicht weiter oben.</p>
+      <p class="lead" data-reveal style="--i:2">Diese Seite gibt es nicht oder nicht mehr. Was ihr sucht, liegt ganz sicher eine Schicht weiter oben.</p>
       <div class="phead__actions" data-reveal style="--i:3"><a class="btn btn--dark" href="index.html">Zur Startseite<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a><a class="btn btn--light" href="index.html#kontakt">Erstgespräch vereinbaren<span class="btn__icon"><svg><use href="#i-arrow"/></svg></span></a></div>
     </div>
     <div class="phead__stage"><div class="phead__art" aria-hidden="true" data-reveal="scale" style="--i:2"><div class="phead__float"><div class="phead__par"><img src="assets/img/moos-tilde-800.webp" srcset="assets/img/moos-tilde-800.webp 800w, assets/img/moos-tilde.webp 1400w" sizes="(max-width: 1024px) 240px, 432px" width="800" height="452" alt="" fetchpriority="high" decoding="async" data-ms="assets/img/{m}-tilde-800.webp"></div></div></div></div>
@@ -121,7 +121,7 @@ if(m!=='moos')d.classList.add('is-alt');if(m==='gold')d.classList.add('is-gold')
 (function(){var m=document.documentElement.getAttribute('data-mat');if(m==='moos')return;
 var l=document.querySelectorAll('img[data-ms]');for(var i=0;i<l.length;i++){l[i].removeAttribute('srcset');l[i].src=l[i].getAttribute('data-ms').replace('{m}',m).replace('{-m}','-'+m)}})()
 </script>
-<script src="js/sub.js" defer></script>
-<script src="js/icons.js" defer></script>
+<script src="js/sub.js?v=20261223m" defer></script>
+<script src="js/icons.js?v=20261223m" defer></script>
 </body>
 </html>

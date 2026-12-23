@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="is-alt menu-leiste" data-mat="chrom" data-fix="chrom" data-play="moos">
+<html lang="de" class="is-alt" data-mat="chrom" data-fix="chrom" data-play="moos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +28,7 @@
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/chrom-tilde-800.webp" imagesrcset="assets/img/chrom-tilde-800.webp 800w, assets/img/chrom-tilde.webp 1400w" imagesizes="(max-width: 640px) 90vw, 52vw" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=20261223j">
+<link rel="stylesheet" href="css/style.css?v=20261223m">
 <script>document.documentElement.classList.add('js')</script>
 <script>/* Tilde-Film im Hero: startet bei jedem Öffnen der Seite von selbst (nicht bei „Bewegung reduzieren“).
    Bis js/intro.js übernimmt, bleibt der Hero-Text einen Augenblick verdeckt (das Menü ist sofort da); nach 4 Sekunden ohne Start wird er auf jeden Fall gezeigt. */
@@ -161,7 +161,7 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
       <figure class="arch__figure">
         <div class="stackfig" id="rings" data-reveal="fade" data-n="4" style="--p:4" aria-hidden="true">
         <div class="stack">
-          <div class="plate" style="--i:0"><i class="plate__shadow"></i><i class="plate__side" style="--k:1"></i><i class="plate__side" style="--k:2"></i><i class="plate__side" style="--k:3"></i><i class="plate__side" style="--k:4"></i><i class="plate__side" style="--k:5"></i><i class="plate__side" style="--k:6"></i><div class="plate__face"></div><div class="obj obj--img"><img class="obj__img" src="assets/img/obj-auftritt.webp" width="440" height="440" alt="" loading="lazy" decoding="async" style="width:44.00cqw;left:-18.64cqw;top:-29.80cqw;transform-origin:42.36% 67.73%"></div><span class="mono crater__no">01</span><span class="plate__tag"><span class="mono">01</span>Auftritt</span></div>
+          <div class="plate" style="--i:0"><i class="plate__shadow"></i><i class="plate__side" style="--k:1"></i><i class="plate__side" style="--k:2"></i><i class="plate__side" style="--k:3"></i><i class="plate__side" style="--k:4"></i><i class="plate__side" style="--k:5"></i><i class="plate__side" style="--k:6"></i><div class="plate__face"><div class="crater__lite"><i style="--r:32"></i><i style="--r:25.6"></i><i style="--r:18.73"></i><i style="--r:12.19"></i><i style="--r:5.955"></i></div></div><div class="obj obj--img"><img class="obj__img" src="assets/img/obj-auftritt.webp" width="440" height="440" alt="" loading="lazy" decoding="async" style="width:44.00cqw;left:-18.64cqw;top:-29.80cqw;transform-origin:42.36% 67.73%"></div><span class="mono crater__no">01</span><span class="plate__tag"><span class="mono">01</span>Auftritt</span></div>
           <div class="plate" style="--i:1"><i class="plate__shadow"></i><i class="plate__side" style="--k:1"></i><i class="plate__side" style="--k:2"></i><i class="plate__side" style="--k:3"></i><i class="plate__side" style="--k:4"></i><i class="plate__side" style="--k:5"></i><i class="plate__side" style="--k:6"></i><div class="plate__face"></div><div class="obj obj--img"><img class="obj__img" src="assets/img/obj-wahrnehmung.webp" width="440" height="440" alt="" loading="lazy" decoding="async" style="width:44.00cqw;left:-18.64cqw;top:-30.48cqw;transform-origin:42.36% 69.27%"></div><span class="mono crater__no">02</span><span class="plate__tag"><span class="mono">02</span>Wahrnehmung</span></div>
           <div class="plate" style="--i:2"><i class="plate__shadow"></i><i class="plate__side" style="--k:1"></i><i class="plate__side" style="--k:2"></i><i class="plate__side" style="--k:3"></i><i class="plate__side" style="--k:4"></i><i class="plate__side" style="--k:5"></i><i class="plate__side" style="--k:6"></i><div class="plate__face"></div><div class="obj obj--img"><img class="obj__img" src="assets/img/obj-haltung.webp" width="440" height="440" alt="" loading="lazy" decoding="async" style="width:44.00cqw;left:-18.64cqw;top:-30.48cqw;transform-origin:42.36% 69.27%"></div><span class="mono crater__no">03</span><span class="plate__tag"><span class="mono">03</span>Haltung</span></div>
           <div class="plate" style="--i:3"><i class="plate__shadow"></i><i class="plate__side" style="--k:1"></i><i class="plate__side" style="--k:2"></i><i class="plate__side" style="--k:3"></i><i class="plate__side" style="--k:4"></i><i class="plate__side" style="--k:5"></i><i class="plate__side" style="--k:6"></i><div class="plate__face"></div><div class="obj obj--img"><img class="obj__img" src="assets/img/obj-werte.webp" width="440" height="440" alt="" loading="lazy" decoding="async" style="width:44.00cqw;left:-18.64cqw;top:-31.16cqw;transform-origin:42.36% 70.82%"></div><span class="mono crater__no">04</span><span class="plate__tag"><span class="mono">04</span>Werte</span></div>
@@ -352,14 +352,13 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
 
 <!-- 10 Über uns -->
 <section class="section section--dark usys" id="ueber-uns">
-  <!-- Planetensystem: Sonne = eq-valent, drei Personen kreisen. Eine davon ist noch Platzhalter, bis Sid Name, Rolle und Foto liefert (Daten in js/sonne.js, Liste P). -->
+  <!-- Planetensystem: Sonne = eq-valent, die Personen kreisen. Seit 23.12.2026 vorerst zwei: Die dritte kommt wieder dazu, sobald Name, Rolle und Foto da sind (Knopf mit data-p="2" hier ergänzen, Daten in js/sonne.js, Liste P; die Überschrift dann wieder auf „Drei Menschen“). -->
   <div class="u-stage" data-stage>
-  <div class="u-stage__txt"><p class="mono eyebrow">Über uns</p><h2 class="u-hh">Drei Menschen, ein Mittelpunkt.</h2></div>
+  <div class="u-stage__txt"><p class="mono eyebrow">Über uns</p><h2 class="u-hh">Zwei Menschen, ein Mittelpunkt.</h2></div>
   <div class="u-sys"><div class="u-sys__c" data-sys>
     <div class="u-sun"><canvas data-corona="dark" aria-hidden="true"></canvas><img data-src="assets/img/ua-sonne.webp" width="720" height="720" alt="" decoding="async" hidden><canvas class="u-sun__orb" data-orb role="img" aria-label="Glaskugel mit dem Schriftzug eq-valent"></canvas></div>
     <button class="u-pl" type="button" data-p="0"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__ph" src="assets/img/fabienne-fiederling.webp" alt=""><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-glas.webp" alt=""></span><span class="u-pl__n">Fabienne Fiederling</span><span class="u-pl__pv"><b aria-hidden="true">Fabienne Fiederling</b><small>eq-valent · Gersthofen</small><i>Steckbrief ansehen</i></span></button>
     <button class="u-pl" type="button" data-p="1"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__ph" src="assets/img/stefan-willautzkat.webp" alt=""><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-glas.webp" alt=""></span><span class="u-pl__n">Stefan Willautzkat</span><span class="u-pl__pv"><b aria-hidden="true">Stefan Willautzkat</b><small>Fairwilly · Gröbenzell</small><i>Steckbrief ansehen</i></span></button>
-    <button class="u-pl" type="button" data-p="2"><span class="u-orb"><img loading="lazy" decoding="async" class="u-orb__gl" src="assets/img/ua-person.webp" alt=""></span><span class="u-pl__n">Name folgt</span><span class="u-pl__pv"><b aria-hidden="true">Name folgt</b><small>Rolle folgt</small><i>Steckbrief ansehen</i></span></button>
   </div></div>
   <p class="u-stage__hint">Person antippen für den Steckbrief</p>
   <div class="u-stage__card" data-card aria-live="polite"></div>
@@ -480,14 +479,15 @@ d.classList.add('intro');setTimeout(function(){if(!window.evIntroOn)d.classList.
   </div>
 </footer>
 
-<script src="js/haus.js?v=20261223j" defer></script>
-<script src="js/main.js?v=20261223j" defer></script>
-<script src="js/intro.js?v=20261223j" defer></script>
-<script src="js/icons.js?v=20261223j" defer></script>
-<script src="js/aicon.js?v=20261223j" defer></script>
-<script src="js/ball.js?v=20261223j" defer></script>
-<script src="js/tilde.js?v=20261223j" defer></script>
-<script src="js/sonne.js?v=20261223j" defer></script>
+<!-- intro.js steht bewusst als Erstes: Es fordert den Film an. An langsamen Leitungen beginnt er so zu laden, bevor die größeren Skripte da sind. -->
+<script src="js/intro.js?v=20261223m" defer></script>
+<script src="js/haus.js?v=20261223m" defer></script>
+<script src="js/main.js?v=20261223m" defer></script>
+<script src="js/icons.js?v=20261223m" defer></script>
+<script src="js/aicon.js?v=20261223m" defer></script>
+<script src="js/ball.js?v=20261223m" defer></script>
+<script src="js/tilde.js?v=20261223m" defer></script>
+<script src="js/sonne.js?v=20261223m" defer></script>
 <script>/* Bildraten-Anzeige zum Prüfen: Seite mit ?fps am Ende der Adresse öffnen */if(/[?&]fps\b/.test(location.search)){var s=document.createElement('script');s.src='js/fps.js';document.head.appendChild(s)}</script>
 </body>
 </html>

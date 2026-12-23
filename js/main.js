@@ -1213,12 +1213,20 @@
         /* festes Chrom: Relief für das Mauslicht laden, auf großen Bildschirmen das große Bild nachziehen (harte Kanten) */
         var fnm = new Image();
         fnm.onload = function () { try { nmSet(fnm); } catch (err) {} };
-        fnm.src = 'assets/img/chrom-normal.webp';
-        if (base.indexOf('-tilde-800') > -1 && img.clientWidth * Math.max(1.5, window.devicePixelRatio || 1) * 1.5 > 640) {
-          var fbig = new Image();
-          fbig.onload = function () { chromSrc = fbig; fitW = 0; fitChrom(); };
-          fbig.src = base.replace('-tilde-800', '-tilde');
-        }
+        /* Läuft gleich der Film (Klasse intro am html), kommen Relief und großes Bild erst, wenn der Film die Leitung nicht mehr braucht
+           (Zeichen ev-film-frei aus intro.js, spätestens nach 20 Sekunden): Der Film liegt ohnehin über der Tilde, und an langsamen
+           Leitungen nehmen ihm die beiden Bilder (zusammen rund 320 KB) sonst Tempo weg. */
+        var chromLoaded = false, chromLoad = function () {
+          if (chromLoaded) return; chromLoaded = true;
+          fnm.src = 'assets/img/chrom-normal.webp';
+          if (base.indexOf('-tilde-800') > -1 && img.clientWidth * Math.max(1.5, window.devicePixelRatio || 1) * 1.5 > 640) {
+            var fbig = new Image();
+            fbig.onload = function () { chromSrc = fbig; fitW = 0; fitChrom(); };
+            fbig.src = base.replace('-tilde-800', '-tilde');
+          }
+        };
+        if (!doc.classList.contains('intro') || window.evFilmFrei) chromLoad();
+        else { window.addEventListener('ev-film-frei', chromLoad); setTimeout(chromLoad, 20000); }
         /* Schärfe: Das Tilden-Bild wird vorab sauber auf die Größe der Zeichenfläche verkleinert. Vorher tastete der Shader das
            große Bild direkt ab, beim starken Verkleinern flimmerten feine Linien (körnige Stellen im Licht). */
         var chromSrc = img, fitW = 0;
