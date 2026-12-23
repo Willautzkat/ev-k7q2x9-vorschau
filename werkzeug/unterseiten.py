@@ -232,7 +232,7 @@ def page(fname, title, desc, mat, cur, body, with_cta=True, cta_h=None, teilen=T
     if basis:   # GitHub Pages zeigt 404.html auch für Adressen in Unterordnern; die Vorschau liegt in einem Unterordner
         extra = ("<script>(function(){var p=location.pathname;if(/\\/404\\.html$/.test(p))return;document.write('<base href=\"'+(p.indexOf('/ev-k7q2x9-vorschau/')===0?'/ev-k7q2x9-vorschau/':'/')+'\">')})()</script>\n" + extra)
     html = '''<!doctype html>
-<html lang="de" data-mat="moos">
+<html lang="de" class="menu-leiste" data-mat="moos">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

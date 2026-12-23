@@ -1734,3 +1734,23 @@ html:not(.js) .copy{display:none}
 
 /* Schlusssatz der vier Sätze: gleichmäßig umbrechen, kein einzelnes Wort in der letzten Zeile */
 .problems__end p{max-width:52rem;text-wrap:balance}
+
+/* ---------- Menü als durchgehende Leiste (Vorschau seit 23.12.2026, Schalter: Klasse menu-leiste am html) ----------
+   Sid wollte sehen, wie ein ganz normales Menü wirkt: rechteckig, fest oben, von Rand zu Rand, weiter aus Glas, sodass beim Scrollen
+   alles dahinter durchscheint. Ohne die Klasse menu-leiste gilt wieder die runde, schwebende Leiste. Die Unterseiten haben die Klasse
+   noch nicht. Der Abstand oben (--header-top) fällt weg: Hero und Film rücken von selbst nach. */
+html.menu-leiste{--header-top:0rem}
+.menu-leiste .header{inset:0 0 auto;background-color:var(--c-glass-light);
+  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 14%,transparent),transparent 30%,transparent 66%,rgba(120,136,160,.16)),linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 28px rgba(var(--c-shadow),.38);
+  transition:background-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
+.menu-leiste .header.is-scrolled{transform:none}
+.menu-leiste .header .header__bar,.menu-leiste .header.is-scrolled .header__bar,.menu-leiste .header.on-dark .header__bar{padding-inline:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.menu-leiste .header.on-dark{background-color:var(--c-glass-dark);
+  background-image:linear-gradient(100deg,color-mix(in srgb,var(--c-accent) 12%,transparent),transparent 32%,transparent 68%,rgba(150,165,190,.1)),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);
+  box-shadow:0 1px 0 var(--c-on-dark-soft) inset,0 10px 28px rgba(0,0,0,.3)}
+@media (max-width:64rem){
+  /* aufgeklapptes Menü: hängt direkt unter der Leiste */
+  .menu-leiste .nav{top:calc(100% + .5rem)}
+}
