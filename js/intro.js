@@ -9,8 +9,10 @@
    Laden (seit 22.12.2026, Runde „Schwachstellen“): Bei gemeldeter langsamer Leitung kommt gleich die leichte Datei. Der Film startet erst,
    wenn so viel geladen ist, dass er bis zum Ende ohne Stocken durchläuft; lädt es zu langsam, wechselt er einmal auf die leichte Datei,
    und reicht auch das nicht, gibt es statt des Films die Lichtrunde.
-   Langsame Leitung (seit 23.12.2026): Reicht die Leitung nicht, lädt die leichte Datei leise ganz in den Speicher. Ein Klick auf
-   „Film ansehen“ spielt sie dann ohne Stocken. Ist sie beim Klick noch nicht da, zeigt die Zeile, wie weit sie geladen ist
+   Langsame Leitung (seit 23.12.2026): Für Browser mit AV1 gibt es eine schnelle Fassung (2,3 MB statt 8 bis 16 MB), die auch bei
+   1,5 Megabit pro Sekunde nach wenigen Sekunden von selbst anläuft. Reicht die Leitung auch dafür nicht, lädt die kleinste Fassung leise
+   weiter, während der Hero schon freigegeben ist (Lichtrunde), und der Film startet von selbst, sobald er ohne Stocken durchläuft
+   (bis 30 Sekunden nach dem Öffnen, solange der Besucher oben im Hero ist). Danach wartet er fertig geladen auf „Film ansehen“. Ist sie beim Klick noch nicht da, zeigt die Zeile, wie weit sie geladen ist
    („Film lädt · 40 %“), und der Film startet erst, wenn er ganz da ist. Stockt ein laufender Film zum zweiten Mal, geht es ans Ende
    statt zu ruckeln, und die Datei lädt für „Film noch einmal“ ganz nach.
    Bewegt wird nur über transform und opacity. Das Licht auf der Chrom-Tilde führt window.evLight = [x, y]
@@ -30,15 +32,25 @@
      Die Handy-Datei ist derselbe Film, nur seitlich auf die Mitte beschnitten (mehr sieht man am Handy ohnehin nicht). */
   var FILMS = {
     gross: { src: 'assets/video/tilde-film-hd.mp4', leicht: 'assets/video/tilde-film-hd-leicht.mp4', mbit: 5, bytes: 8171453,
+             a1: 'assets/video/tilde-film-hd-av1.mp4', a0: 'assets/video/tilde-film-hd-av1-schnell.mp4', bytesA1: 4006255, bytesA0: 2300267,
+             rateA1: [0.4, 0.6, 0.8, 1.7, 5.6, 4.3, 4.1, 4.5, 5.5, 1.2, 1.5, 0.7, 0.8, 0.1, 0.3],
+             rateA0: [0.2, 0.3, 0.5, 0.9, 3.1, 2.4, 2.6, 2.4, 3.4, 0.7, 0.9, 0.4, 0.4, 0.1, 0.2],
              rate: [3.9, 5.6, 4.8, 11.0, 15.5, 18.1, 10.2, 17.4, 14.2, 11.4, 4.2, 7.0, 2.8, 1.2, 0.1],
              rateL: [1.6, 2.3, 1.8, 5.0, 8.5, 10.4, 4.9, 10.2, 8.6, 5.9, 1.6, 3.5, 1.2, 0.5, 0.1], w: 1920, h: 1080, tw: 0.4576, cx: 0.4997, cy: 0.5001 },
     handy: { src: 'assets/video/tilde-film-handy.mp4', leicht: 'assets/video/tilde-film-handy-leicht.mp4', mbit: 3, bytes: 4606536,
+             a1: 'assets/video/tilde-film-handy-av1.mp4', a0: 'assets/video/tilde-film-handy-av1-schnell.mp4', bytesA1: 3547190, bytesA0: 2070379,
+             rateA1: [0.3, 0.5, 0.8, 1.6, 4.4, 3.0, 3.9, 4.6, 5.4, 1.0, 1.3, 0.7, 0.6, 0.1, 0.3],
+             rateA0: [0.2, 0.3, 0.4, 0.8, 2.5, 1.7, 2.5, 2.4, 3.4, 0.6, 0.8, 0.4, 0.3, 0.1, 0.2],
              rate: [1.2, 2.1, 1.6, 4.6, 7.4, 7.7, 5.2, 11.8, 10.2, 5.8, 1.3, 3.0, 0.7, 0.4, 0.1],
              rateL: [0.7, 1.2, 0.8, 2.8, 4.6, 4.7, 2.9, 7.2, 6.0, 3.3, 0.7, 1.9, 0.4, 0.3, 0.1], w: 1120, h: 1080, tw: 0.7845, cx: 0.4986, cy: 0.5001 }
   };
   /* mbit: unter dieser gemeldeten Leitung (Megabit pro Sekunde) gleich die leichte Datei (Ø 4,5 bzw. 2,5 statt 8,7 bzw. 4,3 Mbit/s).
      Das ist nur ein Hinweis (Chrome meldet höchstens 10 und schätzt oft zu niedrig); ob es wirklich reicht, misst check() beim Laden.
      bytes: Größe der leichten Datei (für die Anzeige beim Vorladen, falls der Server die Größe nicht nennt).
+     a1 / a0 (seit 23.12.2026): derselbe Film in Full HD im Format AV1, das bei gleicher Bildgröße mit etwa der halben Datenmenge auskommt.
+     a1 ersetzt die leichte Datei (Ø 2,2 statt 4,5 Mbit/s bei fast gleichem Bild), a0 ist die schnelle Fassung für langsame Leitungen
+     (Ø 1,3 Mbit/s, 2,3 MB, in Erde und Gras sichtbar weicher). Beide nur, wenn der Browser meldet, dass er AV1 flüssig abspielt (AV1);
+     sonst bleibt es bei den beiden H.264-Dateien. rateA1 / rateA0: ihre Datenmenge je Filmsekunde.
      rate / rateL: Datenmenge je Filmsekunde in Megabit (volle / leichte Datei). Der Anfang (Gel) ist leicht, Erde und Gras sind schwer,
      deshalb rechnet check() mit dieser Tabelle statt mit dem Durchschnitt. */
   /* ab welcher Sekunde welches Material zu sehen ist */
@@ -57,6 +69,30 @@
   var reduced = false, blendOK = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   try { blendOK = window.CSS && CSS.supports('mix-blend-mode', 'screen') && CSS.supports('mix-blend-mode', 'multiply'); } catch (e) {}
+
+  /* Kann der Browser AV1 flüssig abspielen? Die Antwort kommt nach wenigen Millisekunden; bis dahin wartet codec(fn). */
+  var LIN = !!(navigator.userAgentData || window.chrome);   /* Chrome-Familie: siehe check() */
+  var AV1 = false, codecDone = false, codecWait = [];
+  function codec(fn) { if (codecDone) fn(); else codecWait.push(fn); }
+  (function () {
+    function done(ok) { if (codecDone) return; AV1 = !!ok; codecDone = true; codecWait.splice(0).forEach(function (f) { f(); }); }
+    var type = 'video/mp4; codecs="av01.0.08M.08"';
+    try {
+      var t = document.createElement('video'), mc = navigator.mediaCapabilities;
+      if (!t.canPlayType || !t.canPlayType(type) || !mc || !mc.decodingInfo) { done(false); return; }
+      mc.decodingInfo({ type: 'file', video: { contentType: type, width: 1920, height: 1080, bitrate: 2500000, framerate: 30 } })
+        .then(function (r) { done(r && r.supported && r.smooth); }, function () { done(false); });
+      setTimeout(function () { done(false); }, 400);
+    } catch (e) { done(false); }
+  })();
+  /* Die Fassungen einer Größe, von schwer nach leicht: volle Datei, leichte Datei, mit AV1 zusätzlich die schnelle */
+  function tiers(f) {
+    var t = [{ src: f.src, rate: f.rate, bytes: 0 }];
+    t.push(AV1 ? { src: f.a1, rate: f.rateA1, bytes: f.bytesA1 } : { src: f.leicht, rate: f.rateL, bytes: f.bytes });
+    if (AV1) t.push({ src: f.a0, rate: f.rateA0, bytes: f.bytesA0 });
+    return t;
+  }
+  function least(f) { var t = tiers(f); return t[t.length - 1]; }
 
   var anims = [], film = null, F = null, geo = null, raf = 0, lraf = 0, running = false, wasSmall = small.matches;
   var flip = null, K = null, kx = null, words = [wordEl], shown = 'Haltung', bg = [236, 239, 244];
@@ -121,7 +157,7 @@
   function showAgain(text, delay) {
     if (!again) return;
     setTimeout(function () {
-      if (running || film) return;
+      if (running || (film && !late) || want) return;
       mode('play'); label(text); again.disabled = false; again.hidden = false;
       requestAnimationFrame(function () { requestAnimationFrame(function () { again.classList.add('is-on'); }); });
     }, delay || 0);
@@ -201,16 +237,17 @@
   }
 
   /* ---------- Film ganz in den Speicher laden (langsame Leitung, seit 23.12.2026) ----------
-     Aus dem Speicher läuft der Film ohne Stocken, egal wie langsam die Leitung ist. Geladen wird immer die leichte Datei. */
+     Aus dem Speicher läuft der Film ohne Stocken, egal wie langsam die Leitung ist. Geladen wird immer die kleinste Fassung
+     (mit AV1 die schnelle, 2,3 MB; sonst die leichte H.264-Datei). */
   var store = { key: '', url: '', p: null, on: null };
   function preload(f, cb) {
-    var key = f.leicht;
+    var q = least(f), key = q.src;
     if (store.key === key && (store.url || store.p)) { store.on = cb || null; return store.p; }
     if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) return null;
     store.key = key; store.url = ''; store.on = cb || null;
     store.p = fetch(key).then(function (r) {
       if (!r.ok) throw new Error('Film');
-      var total = +r.headers.get('content-length') || f.bytes, got = 0, parts = [];
+      var total = +r.headers.get('content-length') || q.bytes, got = 0, parts = [];
       if (!r.body || !r.body.getReader) return r.blob();
       var rd = r.body.getReader();
       return (function pump() {
@@ -228,7 +265,18 @@
     return store.p;
   }
   /* leise im Hintergrund (nicht bei „Daten sparen“) */
-  function quiet() { var cn = navigator.connection; if (F && !(cn && cn.saveData)) preload(F); }
+  function quiet() { var cn = navigator.connection; return F && !(cn && cn.saveData) ? preload(F) : null; }
+  /* Die Leitung war zum Mitladen zu langsam: Der Film lädt leise ganz und startet dann von selbst, solange der Besucher noch oben im Hero ist
+     und seit dem Öffnen nicht mehr als 25 Sekunden vergangen sind. Danach bleibt es bei der Zeile „Film ansehen“. */
+  function later() {
+    var p = quiet(); if (!p) return;
+    p.then(function (ok) {
+      if (!ok || film || running || performance.now() > 25000 || window.scrollY > 40) return;
+      var r = hero.getBoundingClientRect();
+      if (Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) < r.height * 0.5) return;
+      startFilm(false);
+    });
+  }
   /* auf Klick: ganz laden, den Stand in der Textzeile zeigen, dann abspielen */
   function whole() {
     var p = F && again ? preload(F, function (q) { if (!film && !running) label('Film lädt · ' + Math.round(q * 100) + ' %'); }) : null;
@@ -271,9 +319,10 @@
   /* sofort ans Ende (Hero aus dem Bild gescrollt, Fenster stark verändert) */
   function finish() {
     if (!film) return;
+    var was = late; late = false; want = false;
     running = false; cancelAnimationFrame(raf); clearTimeout(stall); dropFlip(); dropFilm();
     hero.classList.remove('is-wait'); hero.classList.remove('is-film');
-    setWord('Haltung', true); showAgain('Film noch einmal');
+    setWord('Haltung', true); showAgain(was ? 'Film ansehen' : 'Film noch einmal');
   }
   /* Ersatz, wenn der Film nicht von selbst laufen kann oder soll: die Tilde erscheint, das Licht läuft einmal herum */
   function lichtrunde() {
@@ -285,27 +334,53 @@
     showAgain('Film ansehen', 2400);
   }
   var stall = 0;
+  /* late: Der Film lädt noch im Hintergrund weiter, der Hero ist schon freigegeben (Tilde und Lichtrunde sind da). Er startet von selbst,
+     sobald er ohne Stocken durchläuft – solange der Besucher noch oben im Hero ist und seit dem Öffnen höchstens 30 Sekunden vergangen sind.
+     Danach wartet er fertig geladen auf den Klick. want: Der Besucher hat währenddessen „Film ansehen“ geklickt. */
+  var late = false, want = false;
+  function inView() {
+    var r = hero.getBoundingClientRect();
+    return document.visibilityState !== 'hidden' && window.scrollY <= 40 && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) >= r.height * 0.5;
+  }
   function startFilm(auto) {
     if (film || running) return;
     F = small.matches ? FILMS.handy : FILMS.gross;
-    var cn = navigator.connection, lite = !!(cn && cn.downlink && cn.downlink < F.mbit);
-    /* liegt die leichte Datei schon ganz im Speicher, läuft der Film von dort */
-    var ready = !!store.url && store.key === F.leicht, stalls = 0;
+    /* Mit welcher Fassung es losgeht, sagt die gemeldete Leitung: bei gemeldetem 2G/3G gleich die schnelle (nur AV1), bei mäßiger Leitung
+       die leichte, sonst die volle. Das ist nur ein Hinweis (die gemeldete Zahl allein ist oft zu niedrig, deshalb führt sie nie zur
+       schnellen Fassung); ob es wirklich reicht, misst check() beim Laden und wechselt notfalls auf eine kleinere Fassung. */
+    var TI = tiers(F), last = TI.length - 1, k = 0, cn = navigator.connection;
+    if (cn) {
+      if (AV1 && /(^|-)[23]g$/.test(cn.effectiveType || '')) k = last;
+      else if (cn.downlink && cn.downlink < F.mbit) k = 1;
+    }
+    /* liegt die kleinste Fassung schon ganz im Speicher, läuft der Film von dort */
+    var ready = !!store.url && store.key === TI[last].src, stalls = 0;
     /* die Datei lädt gerade schon ganz (die Leitung war eben zu langsam): nicht noch einmal mitladen, sondern darauf warten */
-    if (!auto && !ready && store.p && store.key === F.leicht) { whole(); return; }
-    var v = document.createElement('video'), started = false, poll = 0, t0 = performance.now(), tStart = t0;
+    if (!auto && !ready && store.p && store.key === TI[last].src) { whole(); return; }
+    var v = document.createElement('video'), started = false, poll = 0, t0 = performance.now(), tStart = t0, hist = [], more = false;
+    late = false; want = false;
+    /* so lange darf der Hero auf den Film warten; nach einem Wechsel der Fassung etwas länger, höchstens 9 Sekunden */
+    var deadline = tStart + (k === 0 ? 4500 : 6500);
     v.className = 'hero__film';
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', ''); v.setAttribute('aria-hidden', 'true');
     v.style.opacity = '0';
     hero.insertBefore(v, band); film = v; place();
+    /* Der Film lässt sich so nicht abspielen (Fehler beim Laden oder Starten). War der Hero schon freigegeben, bleibt nur die Zeile. */
     function fail() {
       if (started || film !== v) return;
+      var was = late, asked = want; late = false; want = false;
       clearTimeout(poll); dropFilm(v); setWord('Haltung', true);
+      if (was) { if (asked) whole(); else showAgain('Film ansehen'); return; }
       if (ready) { if (auto) lichtrunde(); else showAgain('Film ansehen'); return; }
-      /* die Leitung reicht nicht zum Mitladen: von selbst gibt es die Lichtrunde und der Film lädt leise ganz nach,
-         nach einem Klick lädt er sichtbar ganz und startet dann */
-      if (auto) { lichtrunde(); quiet(); } else whole();
+      if (auto) { lichtrunde(); later(); } else whole();
+    }
+    /* Die Leitung reicht (noch) nicht zum Mitladen: Der Hero wartet nicht länger. Von selbst gibt es jetzt die Lichtrunde,
+       nach einem Klick zeigt die Zeile den Ladestand. Derselbe Film lädt dabei weiter und startet, sobald er durchläuft (siehe late). */
+    function background() {
+      if (late || started || film !== v) return;
+      late = true; setWord('Haltung', true);
+      if (auto) lichtrunde(); else { want = true; hero.classList.remove('is-wait'); }
     }
     /* Reicht das Geladene, damit der Film ohne Stocken durchläuft? Aus dem bisher Geladenen ergibt sich die Ladegeschwindigkeit;
        für jeden späteren Moment des Films muss dann bis dahin (mit 0,6 s Vorlauf) genug angekommen sein. 10 % Reserve (die Messung selbst ist schon vorsichtig, weil sie die Wartezeit bis zum ersten Byte mitzählt). */
@@ -313,23 +388,48 @@
     function fits(tab, have, R, wait, T) { for (var t = 0; t <= T; t += 0.5) if (cum(tab, Math.min(T, t + 0.6)) > have + R * (wait + t)) return false; return true; }
     function check() {
       if (started || film !== v) return;
-      var el = Math.max(0.3, (performance.now() - t0) / 1000), T = v.duration || 14.6, b = 0, tab = lite ? F.rateL : F.rate;
+      var now = performance.now(), el = Math.max(0.3, (now - t0) / 1000), T = v.duration || 14.6, b = 0, tab = TI[k].rate;
       try { if (v.buffered.length) b = v.buffered.end(v.buffered.length - 1); } catch (e) {}
       if (ready && v.readyState >= 3) { go(); return; }
       if (v.readyState >= 3) {
-        var have = cum(tab, b), R = have / el * 0.9;
+        /* Wie viel ist geladen? Chrome und verwandte Browser melden „gepuffert bis Sekunde b“ nur als Anteil der Datei (Bytes gleichmäßig
+           auf die Dauer verteilt), andere Browser als echte Filmzeit. Entsprechend wird die geladene Datenmenge gerechnet. */
+        var have = LIN ? b / T * cum(tab, T) : cum(tab, b), left = Math.max(0, (deadline - now) / 1000);
+        /* Ladegeschwindigkeit: der vorsichtigere Wert aus dem Schnitt seit Beginn und der letzten guten Sekunde. Gerechnet wird mit
+           Reserve, weil die Leitung schwankt und andere Bilder der Seite mitladen: 25 %, in den ersten zwei Sekunden die Hälfte,
+           in der ersten Sekunde zwei Drittel (so früh startet der Film nur an wirklich schnellen Leitungen). */
+        hist.push([now, have]); while (hist.length > 2 && now - hist[1][0] >= 1000) hist.shift();
+        var R = have / el, span = (now - hist[0][0]) / 1000;
+        if (span >= 0.9) R = Math.min(R, (have - hist[0][1]) / span);
+        var Rgo = R * (el < 1 ? 0.33 : el < 2 ? 0.5 : 0.75);
+        R *= 0.75;
         /* fertig geladen, oder genug Vorrat, oder der Browser lädt von sich aus nicht weiter (dann hält er den Vorrat für ausreichend) */
-        if (b >= T - 0.1 || (b >= 1.5 && fits(tab, have, R, 0, T)) || (v.networkState === 1 && b >= 3)) { go(); return; }
-        /* die volle Datei wäre auch nach weiteren 3,5 s Warten zu schwer: einmal auf die leichte wechseln */
-        if (!lite && !ready && el > 2 && !fits(F.rate, have, R, 3.5, T)) { lite = true; t0 = performance.now(); v.src = F.leicht; v.load(); }
-        /* auch die leichte Datei käme nach weiteren 3 s Warten nicht ohne Stocken durch: nicht länger auf einen leeren Hero warten lassen */
-        else if (lite && !ready && el > 2 && !fits(F.rateL, have, R, 3, T)) { fail(); return; }
+        if (b >= T - 0.1 || (b >= 1.5 && fits(tab, have, Rgo, 0, T)) || (v.networkState === 1 && b >= 3)) {
+          if (!late || want || (now <= 30000 && inView())) { go(); return; }
+          poll = setTimeout(check, 300); return;   /* fertig, wartet auf den Klick */
+        }
+        if (late && want) label('Film lädt · ' + Math.min(99, Math.round(have / cum(tab, T) * 100)) + ' %');
+        if (!late && !ready && el > (k === 0 ? 1.2 : 2) && !fits(tab, have, R, Math.min(left, 3.5), T)) {
+          if (k < last) {
+            /* Diese Fassung käme bis zum Ende der Wartezeit nicht ohne Stocken durch: auf die größte kleinere wechseln, die bei dieser
+               Leitung nach gut 3 Sekunden Vorlauf durchläuft, sonst auf die kleinste. */
+            var j = k + 1; while (j < last && !fits(TI[j].rate, 0, R, 3.5, T)) j++;
+            k = j; t0 = now; hist = []; deadline = Math.min(tStart + 9000, Math.max(deadline, now + 5000)); v.src = TI[k].src; v.load();
+          } else if (!fits(tab, have, R, left + 3, T)) { background(); }   /* auch die kleinste braucht noch länger: Hero freigeben, weiterladen */
+        }
       }
-      if (performance.now() - tStart > (lite ? 6500 : 4500)) { fail(); return; }
+      if (!late && now > deadline) {
+        /* fehlt nur noch wenig (höchstens 3 Sekunden), wartet der Hero dieses Stück noch; sonst wird er freigegeben */
+        var w = -1, hv = 0;
+        if (v.readyState >= 3 && hist.length) { hv = hist[hist.length - 1][1]; var Rr = hv / el * 0.75; for (var q = 0.5; q <= 3; q += 0.5) if (fits(tab, hv, Rr, q, T)) { w = q; break; } }
+        if (w > 0 && !more && now - tStart < 9000) { more = true; deadline = now + w * 1000 + 300; }
+        else background();
+      }
       poll = setTimeout(check, 150);
     }
     function go() {
       if (started || film !== v) return; started = true; clearTimeout(poll);
+      late = false; want = false;
       running = true; hero.classList.add('is-film'); place();
       shown = ''; setWord('Idee', true);
       buildFlip(); place();
@@ -356,7 +456,7 @@
     v.addEventListener('playing', function () { clearTimeout(stall); });
     /* angehalten und gesprungen: Wort und helle Schrift trotzdem zum Bild passend */
     v.addEventListener('seeked', function () { if (running && film === v) { setWord(cue(v.currentTime), true); luma(); } });
-    v.src = ready ? store.url : (lite ? F.leicht : F.src); v.load();
+    v.src = ready ? store.url : TI[k].src; v.load();
     poll = setTimeout(check, 150);
   }
 
@@ -369,9 +469,11 @@
       } else { film.pause(); clearTimeout(stall); mode('play'); label('Film fortsetzen'); }
       return;
     }
+    /* lädt der Film schon im Hintergrund, zeigt die Zeile ab jetzt den Stand und er startet, sobald er durchläuft */
+    if (film && late) { want = true; mode('play'); label('Film lädt'); again.disabled = true; return; }
     if (film) return;
     mode('play'); label('Film lädt'); again.disabled = true;
-    startFilm(false);
+    codec(function () { startFilm(false); });
   });
   window.addEventListener('resize', function () {
     if (film && small.matches !== wasSmall) finish();
@@ -380,7 +482,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { es.forEach(function (e) { if (film && e.intersectionRatio < 0.2) finish(); }); }, { threshold: [0, 0.2, 0.4] }).observe(hero);
   }
-  window.evIntro = { film: function () { startFilm(false); }, stop: finish };
+  window.evIntro = { film: function () { codec(function () { startFilm(false); }); }, stop: finish };
 
   /* Kein Start von selbst: Bewegung ist abgeschaltet. Dann nur der Knopf. */
   if (!doc.classList.contains('intro')) { showAgain('Film ansehen', 900); return; }
@@ -390,11 +492,15 @@
     if (went) return; went = true;
     hero.classList.add('is-wait');
     content();
-    /* Wer im Browser „Daten sparen“ eingeschaltet hat oder eine langsame Verbindung meldet, bekommt den Film (8 bis 16 MB) nicht von selbst */
-    var cn = navigator.connection, slow = cn && (cn.saveData || /(^|-)(2g|3g)$/.test(cn.effectiveType || ''));
-    /* steht der Hero beim Laden nicht im Bild (Seite weiter unten neu geladen), lohnt der Film nicht */
-    var r = hero.getBoundingClientRect(), seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
-    if (slow || !art.animate || seen < r.height * 0.5) lichtrunde(); else { setWord('Idee', true); startFilm(true); }
+    codec(function () {
+      /* Wer im Browser „Daten sparen“ eingeschaltet hat oder eine sehr langsame Verbindung meldet, bekommt den Film nicht von selbst.
+         Bei gemeldetem 3G läuft er nur mit der schnellen Fassung (2,3 MB, braucht AV1) von selbst an. */
+      var cn = navigator.connection, et = cn && cn.effectiveType || '';
+      var slow = cn && (cn.saveData || /(^|-)2g$/.test(et) || (/(^|-)3g$/.test(et) && !AV1));
+      /* steht der Hero beim Laden nicht im Bild (Seite weiter unten neu geladen), lohnt der Film nicht */
+      var r = hero.getBoundingClientRect(), seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      if (slow || !art.animate || seen < r.height * 0.5) lichtrunde(); else { setWord('Idee', true); startFilm(true); }
+    });
   }
   /* kurz warten, bis Bild und Schrift da sind, damit nichts nachspringt (höchstens 0,35 Sekunden; das Menü steht schon) */
   var need = 2, ok = function () { if (--need <= 0) go(); };
