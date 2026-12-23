@@ -1754,3 +1754,32 @@ html.menu-leiste{--header-top:0rem}
   /* aufgeklapptes Menü: hängt direkt unter der Leiste */
   .menu-leiste .nav{top:calc(100% + .5rem)}
 }
+
+/* ---------- Hero: alles auf einer Achse (seit 23.12.2026) ----------
+   Von Sid aus vier Vorschau-Fassungen gewählt („A · Eine Achse“): Film, Überschrift, Text, Knöpfe und die Zeile zum Gespräch stehen
+   mittig untereinander, ein Blickweg von oben nach unten. Ersetzt die Zeile „Text links, Knöpfe rechts“ aus dem Block
+   „Hero als Bühne für den Tilde-Film“; dessen Regeln gelten weiter, wo hier nichts anderes steht.
+   Ausnahme: sehr niedrige, breite Fenster (Handy quer) behalten Überschrift und Knöpfe in einer Zeile. */
+.hero__note-a,.hero__note-b{display:block}
+@media (min-height:30.0625rem),(max-width:40rem){
+  .hero.hero--film .hero__art{margin-bottom:7%}
+  .hero.hero--film .hero__row{flex-direction:column;align-items:center;gap:clamp(.875rem,2.4svh,1.5rem);text-align:center}
+  .hero.hero--film .hero__copy{display:grid;justify-items:center}
+  .hero.hero--film .hero__sub{margin-top:clamp(.5rem,1.4svh,.875rem);max-width:42rem;text-wrap:balance}
+  .hero.hero--film .hero__side{justify-items:center;text-align:center}
+  .hero.hero--film .hero__actions{justify-content:center}
+  .hero.hero--film .hero__note{justify-content:center;margin-top:clamp(.5rem,1.6svh,.875rem)}
+  .hero.hero--film .hero__who{width:2rem;height:2rem}
+}
+/* ab Tablet: die Zeile zum Gespräch einzeilig, Knöpfe etwas flacher, wenn das Fenster niedrig ist */
+@media (min-width:40.0625rem) and (min-height:30.0625rem){
+  .hero.hero--film .hero__actions .btn{min-height:clamp(3rem,7.4svh,3.5rem)}
+  .hero__note-a,.hero__note-b{display:inline}
+  .hero__note-a::after{content:" · "}
+}
+@media (max-width:40rem){
+  .hero.hero--film .hero__side{width:100%;justify-items:stretch}
+  .hero.hero--film .hero__note{text-align:left}
+}
+/* niedrige Fenster: die Zeile zum Gespräch weicht zuerst, damit die Tilde groß bleibt */
+@media (min-width:40.0625rem) and (max-height:41rem){.hero.hero--film .hero__note{display:none}}

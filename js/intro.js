@@ -9,6 +9,10 @@
    Laden (seit 22.12.2026, Runde „Schwachstellen“): Bei gemeldeter langsamer Leitung kommt gleich die leichte Datei. Der Film startet erst,
    wenn so viel geladen ist, dass er bis zum Ende ohne Stocken durchläuft; lädt es zu langsam, wechselt er einmal auf die leichte Datei,
    und reicht auch das nicht, gibt es statt des Films die Lichtrunde.
+   Langsame Leitung (seit 23.12.2026): Reicht die Leitung nicht, lädt die leichte Datei leise ganz in den Speicher. Ein Klick auf
+   „Film ansehen“ spielt sie dann ohne Stocken. Ist sie beim Klick noch nicht da, zeigt die Zeile, wie weit sie geladen ist
+   („Film lädt · 40 %“), und der Film startet erst, wenn er ganz da ist. Stockt ein laufender Film zum zweiten Mal, geht es ans Ende
+   statt zu ruckeln, und die Datei lädt für „Film noch einmal“ ganz nach.
    Bewegt wird nur über transform und opacity. Das Licht auf der Chrom-Tilde führt window.evLight = [x, y]
    (Anteile der Bildbreite/-höhe, y von unten), main.js liest den Wert in seiner Zeichenschleife. */
 (function () {
@@ -25,20 +29,29 @@
      cx und cy seine Mitte im Film. Gemessen am letzten Filmbild gegen die Tilde der Seite.
      Die Handy-Datei ist derselbe Film, nur seitlich auf die Mitte beschnitten (mehr sieht man am Handy ohnehin nicht). */
   var FILMS = {
-    gross: { src: 'assets/video/tilde-film-hd.mp4', leicht: 'assets/video/tilde-film-hd-leicht.mp4', mbit: 5,
+    gross: { src: 'assets/video/tilde-film-hd.mp4', leicht: 'assets/video/tilde-film-hd-leicht.mp4', mbit: 5, bytes: 8171453,
              rate: [3.9, 5.6, 4.8, 11.0, 15.5, 18.1, 10.2, 17.4, 14.2, 11.4, 4.2, 7.0, 2.8, 1.2, 0.1],
              rateL: [1.6, 2.3, 1.8, 5.0, 8.5, 10.4, 4.9, 10.2, 8.6, 5.9, 1.6, 3.5, 1.2, 0.5, 0.1], w: 1920, h: 1080, tw: 0.4576, cx: 0.4997, cy: 0.5001 },
-    handy: { src: 'assets/video/tilde-film-handy.mp4', leicht: 'assets/video/tilde-film-handy-leicht.mp4', mbit: 3,
+    handy: { src: 'assets/video/tilde-film-handy.mp4', leicht: 'assets/video/tilde-film-handy-leicht.mp4', mbit: 3, bytes: 4606536,
              rate: [1.2, 2.1, 1.6, 4.6, 7.4, 7.7, 5.2, 11.8, 10.2, 5.8, 1.3, 3.0, 0.7, 0.4, 0.1],
              rateL: [0.7, 1.2, 0.8, 2.8, 4.6, 4.7, 2.9, 7.2, 6.0, 3.3, 0.7, 1.9, 0.4, 0.3, 0.1], w: 1120, h: 1080, tw: 0.7845, cx: 0.4986, cy: 0.5001 }
   };
   /* mbit: unter dieser gemeldeten Leitung (Megabit pro Sekunde) gleich die leichte Datei (Ø 4,5 bzw. 2,5 statt 8,7 bzw. 4,3 Mbit/s).
      Das ist nur ein Hinweis (Chrome meldet höchstens 10 und schätzt oft zu niedrig); ob es wirklich reicht, misst check() beim Laden.
+     bytes: Größe der leichten Datei (für die Anzeige beim Vorladen, falls der Server die Größe nicht nennt).
      rate / rateL: Datenmenge je Filmsekunde in Megabit (volle / leichte Datei). Der Anfang (Gel) ist leicht, Erde und Gras sind schwer,
      deshalb rechnet check() mit dieser Tabelle statt mit dem Durchschnitt. */
   /* ab welcher Sekunde welches Material zu sehen ist */
   var CUES = [[0, 'Idee'], [3.65, 'Substanz'], [6.9, 'Leben'], [9.7, 'Feuer'], [12.25, 'Haltung']];
   var EDGE = [0.06, 0.94, 0.05, 0.91];   /* weiche Ränder des Films, wie in der CSS-Maske von .hero__film */
+  /* Die Ränder, wie sie gerade gelten (place() setzt sie): links von L0 (unsichtbar) bis L1 (voll), rechts ab ER, oben bis ET, unten ab EB.
+     Seit 23.12.2026: Einen weichen Rand gibt es nur dort, wo der Film innerhalb des Heros endet. Reicht er bis an den Rand des Heros
+     (Fensterrand, Menü) oder verschwindet er unter einer eigenen Textfläche, bleibt er dort voll – so entsteht keine Kante mitten im Bild. */
+  var L0 = 0, L1 = EDGE[0], ER = EDGE[1], ET = EDGE[2], EB = EDGE[3];
+  function opaque(el) {
+    var m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(el).backgroundColor); if (!m) return false;
+    var q = m[1].split(/[\s,\/]+/); return q.length < 4 || parseFloat(q[3]) > 0.95;
+  }
 
   var small = window.matchMedia('(max-width:40rem)');
   var reduced = false, blendOK = false;
@@ -125,12 +138,31 @@
     film.style.width = W.toFixed(1) + 'px'; film.style.height = H.toFixed(1) + 'px';
     film.style.left = left.toFixed(1) + 'px'; film.style.top = top.toFixed(1) + 'px';
     geo = { left: left, top: top, W: W, H: H };
-    if (small.matches) {
+    var hw = hero.clientWidth, hh = hero.clientHeight, pc = function (v) { return (v * 100).toFixed(2) + '%'; };
+    /* liegt der Text als eigene, deckende Fläche über dem Filmende, braucht der Film unten keinen Verlauf */
+    var sheet = opaque(band) && band.offsetTop < top + H;
+    L0 = 0; L1 = left > 2 ? EDGE[0] : 0; ER = left + W < hw - 2 ? EDGE[1] : 1; ET = top > 2 ? EDGE[2] : 0; EB = top + H < hh - 2 && !sheet ? EDGE[3] : 1;
+    var mh = L1 > 0 ? 'transparent,#000 ' + pc(L1) : '#000 0%', mv = (ET > 0 ? 'transparent,#000 ' + pc(ET) : '#000 0%') + ',' + (EB < 1 ? '#000 ' + pc(EB) + ',transparent' : '#000 100%');
+    if (small.matches && !sheet) {
       /* Handy: der Film läuft knapp über dem Text weich aus, dort liegt nie etwas hinter der Schrift */
       var b = Math.min(H, band.offsetTop - top - 2), a = Math.min(b - 8, Math.max(o[1] + ah - top + 8, b - 70));
-      var m = 'linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent 0,#000 5%,#000 ' + a.toFixed(0) + 'px,transparent ' + b.toFixed(0) + 'px)';
-      film.style.webkitMaskImage = m; film.style.maskImage = m;
-    } else { film.style.webkitMaskImage = ''; film.style.maskImage = ''; }
+      mv = (ET > 0 ? 'transparent 0,#000 ' + pc(ET) : '#000 0') + ',#000 ' + a.toFixed(0) + 'px,transparent ' + b.toFixed(0) + 'px';
+    } else if (!small.matches) {
+      /* Steht der Text links neben der Tilde (statt darunter), läuft der Film weich aus, bevor er den Text erreicht:
+         zwischen dem rechten Rand des Textes und dem linken Rand der Tilde. */
+      var tr = 0;
+      [].forEach.call(band.querySelectorAll('.hero__copy,.hero__side'), function (el) {
+        var p = offset(el); if (p[1] < o[1] + ah && p[1] + el.offsetHeight > o[1]) tr = Math.max(tr, p[0] + el.offsetWidth);
+      });
+      if (tr > 0 && tr < o[0]) {
+        L1 = Math.max(EDGE[0], (o[0] - left) / W - 0.005); L0 = Math.max(0, Math.min(L1 - 0.05, (tr - left) / W));
+        /* weicher Verlauf in fünf Stufen (langsam an, langsam aus), damit auch dunkle Erde ohne sichtbare Kante ausläuft */
+        var d = L1 - L0, st = function (f) { return pc(L0 + d * f); };
+        mh = 'transparent ' + st(0) + ',rgba(0,0,0,.1) ' + st(0.25) + ',rgba(0,0,0,.5) ' + st(0.55) + ',rgba(0,0,0,.9) ' + st(0.82) + ',#000 ' + st(1);
+      }
+    }
+    var ms = 'linear-gradient(to right,' + mh + ',' + (ER < 1 ? '#000 ' + pc(ER) + ',transparent' : '#000 100%') + '),linear-gradient(to bottom,' + mv + ')';
+    film.style.webkitMaskImage = ms; film.style.maskImage = ms;
     if (flip) { flip.style.top = band.offsetTop + 'px'; flip.style.height = band.offsetHeight + 'px'; luma(); }
   }
 
@@ -158,11 +190,57 @@
     if (film.readyState < 2) return;
     var x = geo.left * S, y = (geo.top - y0) * S, w = geo.W * S, h = geo.H * S;
     try { kx.drawImage(film, x, y, w, h); } catch (e) { return; }
-    [[0, EDGE[0], 1, 0, 1], [EDGE[1], 1, 0, 1, 1], [0, EDGE[2], 1, 0, 0], [EDGE[3], 1, 0, 1, 0]].forEach(function (q) {
+    if (L0 > 0) kx.fillRect(x - 1, y, L0 * w + 2, h);
+    [[L0, L1, 1, 0, 1], [ER, 1, 0, 1, 1], [0, ET, 1, 0, 0], [EB, 1, 0, 1, 0]].forEach(function (q) {
+      if (q[1] - q[0] <= 0) return;
       var hor = q[4] === 1, gr = hor ? kx.createLinearGradient(x + q[0] * w, 0, x + q[1] * w, 0) : kx.createLinearGradient(0, y + q[0] * h, 0, y + q[1] * h);
       gr.addColorStop(0, 'rgba(' + c + ',' + q[2] + ')'); gr.addColorStop(1, 'rgba(' + c + ',' + q[3] + ')');
       kx.fillStyle = gr;
       if (hor) kx.fillRect(x + q[0] * w, y, (q[1] - q[0]) * w, h); else kx.fillRect(x, y + q[0] * h, w, (q[1] - q[0]) * h);
+    });
+  }
+
+  /* ---------- Film ganz in den Speicher laden (langsame Leitung, seit 23.12.2026) ----------
+     Aus dem Speicher läuft der Film ohne Stocken, egal wie langsam die Leitung ist. Geladen wird immer die leichte Datei. */
+  var store = { key: '', url: '', p: null, on: null };
+  function preload(f, cb) {
+    var key = f.leicht;
+    if (store.key === key && (store.url || store.p)) { store.on = cb || null; return store.p; }
+    if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) return null;
+    store.key = key; store.url = ''; store.on = cb || null;
+    store.p = fetch(key).then(function (r) {
+      if (!r.ok) throw new Error('Film');
+      var total = +r.headers.get('content-length') || f.bytes, got = 0, parts = [];
+      if (!r.body || !r.body.getReader) return r.blob();
+      var rd = r.body.getReader();
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: 'video/mp4' });
+          parts.push(x.value); got += x.value.length;
+          if (store.on && store.key === key) store.on(Math.min(0.99, got / total));
+          return pump();
+        });
+      })();
+    }).then(function (b) {
+      if (store.key !== key) return false;
+      store.url = URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' })); return true;
+    }).catch(function () { if (store.key === key) { store.key = ''; store.p = null; } return false; });
+    return store.p;
+  }
+  /* leise im Hintergrund (nicht bei „Daten sparen“) */
+  function quiet() { var cn = navigator.connection; if (F && !(cn && cn.saveData)) preload(F); }
+  /* auf Klick: ganz laden, den Stand in der Textzeile zeigen, dann abspielen */
+  function whole() {
+    var p = F && again ? preload(F, function (q) { if (!film && !running) label('Film lädt · ' + Math.round(q * 100) + ' %'); }) : null;
+    if (!p) { showAgain('Film ansehen'); return; }
+    mode('play'); label('Film lädt'); again.disabled = true; again.hidden = false; again.classList.add('is-on');
+    p.then(function (ok) {
+      store.on = null;
+      if (film || running) return;
+      var r = hero.getBoundingClientRect();
+      /* nicht geklappt, oder der Hero steht inzwischen nicht mehr im Bild: dann startet nichts von selbst */
+      if (!ok || Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) < r.height * 0.5) { showAgain('Film ansehen'); return; }
+      startFilm(false);
     });
   }
 
@@ -211,6 +289,10 @@
     if (film || running) return;
     F = small.matches ? FILMS.handy : FILMS.gross;
     var cn = navigator.connection, lite = !!(cn && cn.downlink && cn.downlink < F.mbit);
+    /* liegt die leichte Datei schon ganz im Speicher, läuft der Film von dort */
+    var ready = !!store.url && store.key === F.leicht, stalls = 0;
+    /* die Datei lädt gerade schon ganz (die Leitung war eben zu langsam): nicht noch einmal mitladen, sondern darauf warten */
+    if (!auto && !ready && store.p && store.key === F.leicht) { whole(); return; }
     var v = document.createElement('video'), started = false, poll = 0, t0 = performance.now(), tStart = t0;
     v.className = 'hero__film';
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto';
@@ -220,7 +302,10 @@
     function fail() {
       if (started || film !== v) return;
       clearTimeout(poll); dropFilm(v); setWord('Haltung', true);
-      if (auto) lichtrunde(); else showAgain('Film ansehen');
+      if (ready) { if (auto) lichtrunde(); else showAgain('Film ansehen'); return; }
+      /* die Leitung reicht nicht zum Mitladen: von selbst gibt es die Lichtrunde und der Film lädt leise ganz nach,
+         nach einem Klick lädt er sichtbar ganz und startet dann */
+      if (auto) { lichtrunde(); quiet(); } else whole();
     }
     /* Reicht das Geladene, damit der Film ohne Stocken durchläuft? Aus dem bisher Geladenen ergibt sich die Ladegeschwindigkeit;
        für jeden späteren Moment des Films muss dann bis dahin (mit 0,6 s Vorlauf) genug angekommen sein. 10 % Reserve (die Messung selbst ist schon vorsichtig, weil sie die Wartezeit bis zum ersten Byte mitzählt). */
@@ -230,12 +315,15 @@
       if (started || film !== v) return;
       var el = Math.max(0.3, (performance.now() - t0) / 1000), T = v.duration || 14.6, b = 0, tab = lite ? F.rateL : F.rate;
       try { if (v.buffered.length) b = v.buffered.end(v.buffered.length - 1); } catch (e) {}
+      if (ready && v.readyState >= 3) { go(); return; }
       if (v.readyState >= 3) {
         var have = cum(tab, b), R = have / el * 0.9;
         /* fertig geladen, oder genug Vorrat, oder der Browser lädt von sich aus nicht weiter (dann hält er den Vorrat für ausreichend) */
         if (b >= T - 0.1 || (b >= 1.5 && fits(tab, have, R, 0, T)) || (v.networkState === 1 && b >= 3)) { go(); return; }
         /* die volle Datei wäre auch nach weiteren 3,5 s Warten zu schwer: einmal auf die leichte wechseln */
-        if (!lite && el > 2 && !fits(F.rate, have, R, 3.5, T)) { lite = true; t0 = performance.now(); v.src = F.leicht; v.load(); }
+        if (!lite && !ready && el > 2 && !fits(F.rate, have, R, 3.5, T)) { lite = true; t0 = performance.now(); v.src = F.leicht; v.load(); }
+        /* auch die leichte Datei käme nach weiteren 3 s Warten nicht ohne Stocken durch: nicht länger auf einen leeren Hero warten lassen */
+        else if (lite && !ready && el > 2 && !fits(F.rateL, have, R, 3, T)) { fail(); return; }
       }
       if (performance.now() - tStart > (lite ? 6500 : 4500)) { fail(); return; }
       poll = setTimeout(check, 150);
@@ -253,12 +341,22 @@
     }
     v.addEventListener('ended', hand);
     v.addEventListener('error', function () { if (!started) fail(); else if (film === v) finish(); });
-    /* stockt der Film unterwegs doch länger als 2,5 Sekunden, geht es gleich ans Ende statt zu ruckeln */
-    v.addEventListener('waiting', function () { if (!running || film !== v) return; clearTimeout(stall); stall = setTimeout(function () { if (running && film === v && !v.paused && v.readyState < 3) finish(); }, 2500); });
+    /* stockt der Film unterwegs doch (zum zweiten Mal, oder einmal länger als 1,5 Sekunden), geht es gleich ans Ende statt zu ruckeln,
+       und die Datei lädt für „Film noch einmal“ ganz nach. Ein Stocken zählt erst, wenn es länger als 0,3 Sekunden dauert. */
+    v.addEventListener('waiting', function () {
+      if (!running || film !== v || ready || v.seeking || v.currentTime < 0.5) return;
+      clearTimeout(stall);
+      var first = true;
+      stall = setTimeout(function still() {
+        if (!running || film !== v || v.paused || v.readyState >= 3) return;
+        if (first && ++stalls < 2) { first = false; stall = setTimeout(still, 1200); return; }
+        finish(); quiet();
+      }, 300);
+    });
     v.addEventListener('playing', function () { clearTimeout(stall); });
     /* angehalten und gesprungen: Wort und helle Schrift trotzdem zum Bild passend */
     v.addEventListener('seeked', function () { if (running && film === v) { setWord(cue(v.currentTime), true); luma(); } });
-    v.src = lite ? F.leicht : F.src; v.load();
+    v.src = ready ? store.url : (lite ? F.leicht : F.src); v.load();
     poll = setTimeout(check, 150);
   }
 
@@ -282,7 +380,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { es.forEach(function (e) { if (film && e.intersectionRatio < 0.2) finish(); }); }, { threshold: [0, 0.2, 0.4] }).observe(hero);
   }
-  window.evIntro = { film: function () { startFilm(false); } };
+  window.evIntro = { film: function () { startFilm(false); }, stop: finish };
 
   /* Kein Start von selbst: Bewegung ist abgeschaltet. Dann nur der Knopf. */
   if (!doc.classList.contains('intro')) { showAgain('Film ansehen', 900); return; }
