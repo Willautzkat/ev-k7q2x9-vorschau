@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASIS = 'https://willautzkat.github.io/ev-k7q2x9-vorschau/'   # Vorschau-Adresse; beim Livegang ersetzen
 LIVE = False            # True: zusätzlich die Canonical-Angabe ausgeben
 BILD = 'assets/img/teilen-startseite.jpg'                      # 1200 × 630, Vorlage: werkzeug/vorlagen/teilen-bild.html
-BILD_ALT = 'eq-valent: Marketing, das in die Tiefe geht. Daneben die Tilde der Marke in Chrom.'
+BILD_ALT = 'eq-valent: Marken mit Haltung. Daneben die Tilde der Marke in Chrom.'
 
 # Angaben zur Agentur, wie sie sichtbar auf der Startseite und im Impressum stehen. Nichts ergänzen, was dort nicht steht.
 AGENTUR = {

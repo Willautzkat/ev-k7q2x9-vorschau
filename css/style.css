@@ -98,7 +98,7 @@
   /* Raster und Abstände */
   --pad:clamp(1.25rem,5.556vw,5rem);
   --max:80rem;
-  --sec:clamp(5rem,11.111vw,10rem);
+  --sec:clamp(5rem,min(11.111vw,17svh),10rem);   /* Abstand über und unter jedem Abschnitt; in niedrigen Fenstern etwas knapper (seit 23.12.2026), damit die Seite dort nicht unnötig lang wird */
   --gap:1.5rem;
 
   /* Radien */
@@ -550,7 +550,7 @@ html.is-alt .hero__moss{opacity:0}
 #barrierefreiheit::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--layer-r);background:var(--c-surface)}
 
 /* Vier Sätze: Der Satz in der Bildmitte spricht, die anderen treten zurück – Zuhören, einer nach dem anderen */
-.problems__list.has-focus .problem:not(.is-focus){opacity:.36}
+.problems__list.has-focus .problem:not(.is-focus){opacity:.7}
 .problem.is-focus::before{transform:scaleX(1)}
 .problem.is-focus .problem__text{color:var(--c-white)}
 
@@ -843,14 +843,8 @@ body{background:transparent}
 .haltung__wave{top:calc(24.5rem - var(--sec))}
 @media (max-width:80rem){.haltung__wave{top:calc(26rem - var(--sec))}}
 .haltung__stage{position:relative}
-/* Bühne: der Bereich füllt den Bildschirm, rastet ein, zoomt leicht heran und läuft erst weiter, wenn Text und Kugel fertig sind */
-@media (min-width:64.0625rem) and (min-height:26rem){
-  .js .haltung{padding-block:0}
-  /* Länge des Stands: bewusst kurz und fest (rund zwei bis drei Dreh am Mausrad), nicht an die Fensterhöhe gebunden */
-  .js .haltung::after{content:"";display:block;height:13.75rem}
-  .js .haltung__pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:3rem}
-  .js .haltung__stage{transform-origin:50% 55%;will-change:transform}
-}
+/* Seit 23.12.2026 rastet der Abschnitt nicht mehr ein: Er scrollt ganz normal durch. Text und Kugel laufen weiter mit dem Scrollweg
+   (js/tilde.js und das Lesen im Scrolltempo in main.js kommen ohne Stand aus). */
 /* Kontakt: die Moos-Tilde darf oben über den grauen Bereich davor ragen (nur seitlich wird beschnitten) */
 .kontakt{overflow:visible;overflow-x:clip;z-index:1}
 
@@ -1577,77 +1571,8 @@ html.intro #top [data-reveal],html.intro-hold #top [data-reveal]{transition:none
 .nav__ext{display:inline-block;width:.5625rem;height:.5625rem;margin-left:.3125rem;vertical-align:.0625em;opacity:.75}
 .nav__link[aria-current="page"] .nav__ext{display:none}
 
-/* ---------- 04 Wahrnehmung: der Weg bis zur Entscheidung, als Szene (seit 21.12.2026) ----------
-   Eine gerenderte Szene in einer hellen Platte: Der Kunde (matte Kapsel) geht in fünf Stationen
-   auf eq-valent (Glas-Kapsel) zu. Beim Scrollen bleibt die Platte stehen und szene.js blättert
-   die Bildfolge durch (assets/szene/d = Rechner, /m = Handy). Der Satz der Station steht als
-   Sprechblase über dem Kopf des Kunden, die Erklärung darunter. Die fünf Stationen stehen
-   zusätzlich als echte Liste im HTML: unsichtbar, solange die Szene läuft (für Vorleseprogramme
-   und Suchmaschinen), sichtbar ohne JavaScript und bei „weniger Bewegung". */
-.per__head{display:flex;flex-direction:column;align-items:center;max-width:46rem;margin-inline:auto;text-align:center}
-.per__lead{max-width:36rem;margin-top:2rem;font-size:var(--fs-lead);line-height:var(--lh-lead);color:var(--c-muted)}
-.per__track{position:relative;margin-top:clamp(2.5rem,5vw,4rem)}
-.per__scene{position:relative;width:100%;margin-inline:auto}
-.per__stage{position:relative;overflow:hidden;width:100%;aspect-ratio:1400/760;border-radius:var(--r-card);
-  background:var(--c-surface);box-shadow:var(--sh-raised)}
-.per__poster,.per__cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.per__cv{opacity:0;transition:opacity .4s var(--ease)}
-.per__stage.is-live .per__cv{opacity:1}
-.per__bub{position:absolute;top:0;left:0;z-index:2;max-width:min(21rem,56%);padding:.875rem 1.125rem 1rem;
-  border-radius:1.125rem 1.125rem 1.125rem .3rem;background:rgba(255,255,255,.78);
-  box-shadow:6px 8px 18px rgba(var(--c-shadow),.4),-3px -3px 10px rgba(255,255,255,.7);
-  opacity:0;will-change:transform,opacity;pointer-events:none}
-.per__bub.is-left{border-radius:1.125rem 1.125rem .3rem 1.125rem}
-.per__bn{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-accent-deep)}
-.per__bq{display:block;margin-top:.3rem;font-size:clamp(1rem,1.5vw,1.3125rem);line-height:1.25;font-weight:500;letter-spacing:-.04em;color:var(--c-ink)}
-.per__under{display:none}
-.per__ux{min-height:3.2em;max-width:34rem;margin:1.5rem auto 0;text-align:center;font-size:var(--fs-lead);line-height:var(--lh-lead);
-  color:var(--c-muted);transition:opacity .35s var(--ease)}
-.per__steps{display:flex;justify-content:center;gap:clamp(1rem,3vw,2.5rem);margin-top:1.25rem}
-.per__step{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;
-  color:var(--c-muted);transition:color var(--t-med) var(--ease)}
-.per__step i{display:block;font-family:var(--ff-sans);font-style:normal;font-size:var(--fs-small);font-weight:500}
-.per__step.is-on{color:var(--c-accent-deep)}
-.per__step.is-on i{color:var(--c-ink);font-weight:700}
-/* Liste der fünf Stationen: so sieht sie ohne JavaScript und bei „weniger Bewegung" aus */
-.per__list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem;margin-top:2.5rem}
-.per__no{display:block;font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-accent-deep)}
-.per__t{display:block;margin-top:.5rem;font-size:var(--fs-small);font-weight:700}
-.per__q{display:block;margin-top:.75rem;font-size:1.0625rem;line-height:1.3;font-weight:500;letter-spacing:-.04em}
-.per__x{display:block;margin-top:.625rem;font-size:var(--fs-small);line-height:1.55;color:var(--c-muted)}
-/* Mit Szene: Platte steht beim Scrollen, Liste nur für Vorleseprogramme */
-.per--live .per__track{height:calc(100svh + 260svh)}
-/* Die Szene wird nie beschnitten: In niedrigen Fenstern wird sie als Ganzes kleiner (Platz für Kopfzeile oben,
-   Erklärung und Stationen unten). */
-.per--live .per__pin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:5.75rem 0 1rem}
-.per--live .per__scene{width:min(100%,calc((100svh - 17rem) * 1400 / 760))}
-.per--live .per__under{display:block}
-.per--live .per__list{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-@media (max-width:64rem){
-  .per__head{align-items:flex-start;margin-inline:0;text-align:left}
-  .per__list{grid-template-columns:1fr;gap:1.75rem}
-  .per__step i{display:none}
-}
-@media (max-width:40rem){
-  /* Handy: Bild in voller Breite, die Sprechblase steht darunter statt über dem Kopf */
-  .per--live .per__track{height:calc(100svh + 220svh)}
-  .per--live .per__pin{padding-top:5rem}
-  .per--live .per__scene{width:100%}
-  .per__bub{position:relative;max-width:none;margin-top:1rem;border-radius:1.125rem;transform:none!important}
-  .per__bq{font-size:1.0625rem}
-  .per__ux{font-size:1rem;min-height:4.6em;margin-top:.875rem;text-align:left}
-  .per__steps{justify-content:space-between}
-}
-/* Handy quer und sehr niedrige Fenster: Erklärung und Stationsnamen weg, damit die Szene groß bleibt */
-@media (max-height:32rem) and (min-width:40.01rem){
-  .per--live .per__pin{padding:4.75rem 0 .75rem}
-  .per--live .per__scene{width:min(100%,calc((100svh - 6rem) * 1400 / 760))}
-  .per--live .per__under{display:none}
-}
-@media (prefers-reduced-motion:reduce){
-  .per__cv{display:none}
-}
+/* Der Abschnitt „Der Weg bis zur Entscheidung" (Szene mit zwei Figuren, seit 21.12.2026) steht seit 23.12.2026 nicht mehr auf der
+   Startseite: Sid hat ihn nach mehreren Fassungen herausgenommen. js/szene.js und assets/szene liegen ungenutzt im Repository. */
 
 /* ---------- 03 Freilegen und Aufbauen (seit 21.12.2026, Sids Wahl „A") ----------
    Die Form sagt dasselbe wie der Text: „Freilegen" ist eine dunkle Mulde, in die man
@@ -1762,3 +1687,50 @@ html.intro #top [data-reveal],html.intro-hold #top [data-reveal]{transition:none
   .hero.hero--film .hero__actions .btn{min-height:2.75rem;padding-left:1.25rem;gap:.75rem;font-size:.8125rem}
   .hero.hero--film .hero__actions .btn__icon{width:2rem;height:2rem}
 }
+
+/* ---------- Runde 23.12.2026: Seite beruhigt und gestrafft ----------
+   Hero mit Gesicht zum Gespräch, Kontakt mit zwei direkten Wegen und Adresse zum Kopieren, Fuß am Handy kompakt. */
+/* Hero: kleines Foto von Fabienne neben der Zeile zum Erstgespräch */
+.hero.hero--film .hero__note{display:flex;align-items:center;gap:.625rem;margin-top:.875rem;text-align:left;line-height:1.4}
+.hero__who{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;object-fit:cover;box-shadow:var(--sh-raised-sm)}
+.hero__flip-t .hero__who{visibility:hidden}
+@media (max-width:40rem){
+  .hero.hero--film .hero__note{margin-top:.75rem;font-size:.875rem}
+  .hero__who{width:2.25rem;height:2.25rem}
+}
+/* niedrige Fenster: wie bisher nur Überschrift und Knöpfe */
+@media (max-height:30rem) and (min-width:40.0625rem){.hero.hero--film .hero__note{display:none}}
+@media (max-width:40rem) and (max-height:41rem){.hero.hero--film .hero__note{display:none}}
+/* sehr große Bildschirme: Überschrift und Text im Hero wachsen ein Stück mit, damit sie neben der großen Tilde nicht verloren wirken */
+@media (min-width:112rem) and (min-height:58rem){
+  .hero.hero--film .h1{font-size:5.25rem}
+  .hero.hero--film .hero__sub{max-width:40rem}
+}
+
+/* Kontakt: E-Mail oder Anruf, direkt nebeneinander */
+.contact__actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.92rem}
+.contact .contact__actions .btn{margin-top:0}
+.btn--onink{background:var(--c-ink-soft);color:var(--c-white);box-shadow:inset 0 0 0 1px var(--c-line-dark)}
+.btn--onink .btn__icon{background:var(--c-white);color:var(--c-ink)}
+@media (hover:hover) and (pointer:fine){.btn--onink:hover{background:var(--c-ink-hover-strong)}}
+.btn--onink:active,.btn--onink.is-pressed{transform:translateY(1px);background:var(--c-ink-press);box-shadow:var(--sh-press-dark)}
+.contact__alt{margin-top:1.5rem;color:var(--c-muted-dark)}
+.contact__alt a{color:var(--c-white);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.person__mail{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .875rem}
+.copy{display:inline-flex;align-items:center;min-height:1.75rem;padding:0 .75rem;border:0;border-radius:var(--r-pill);background:none;box-shadow:inset 0 0 0 1px var(--c-line-dark);font-family:var(--ff-mono);font-size:var(--fs-mono);font-weight:700;color:var(--c-muted-dark);cursor:pointer;transition:color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);-webkit-tap-highlight-color:transparent}
+.copy:hover,.copy.is-done{color:var(--c-white)}
+.copy:active{box-shadow:var(--sh-press-dark)}
+html:not(.js) .copy{display:none}
+
+/* Fuß am Handy: Leistungen und Agentur nebeneinander, Rechtliches als eine Zeile darunter */
+@media (max-width:40rem){
+  .footer{padding-top:3.5rem}
+  .footer__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 1.5rem}
+  .footer__col a{white-space:normal}
+  .footer__col:nth-child(3){grid-column:1 / -1}
+  .footer__col:nth-child(3) ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+  .footer__col:nth-child(3) li+li{margin-top:0}
+}
+
+/* Schlusssatz der vier Sätze: gleichmäßig umbrechen, kein einzelnes Wort in der letzten Zeile */
+.problems__end p{max-width:52rem;text-wrap:balance}

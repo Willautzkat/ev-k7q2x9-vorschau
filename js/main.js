@@ -334,6 +334,26 @@
     return { el: el, spans: spans, last: -1, vals: [] };
   });
 
+  /* ---------- Kontakt: E-Mail-Adresse kopieren (für alle, bei denen kein Mailprogramm eingerichtet ist) ---------- */
+  $$('[data-copy]').forEach(function (b) {
+    var lab = b.querySelector('.copy__t') || b, idle = lab.textContent, t = 0;
+    lab.setAttribute('aria-live', 'polite');
+    function done() {
+      lab.textContent = b.getAttribute('data-done') || idle; b.classList.add('is-done');
+      clearTimeout(t); t = setTimeout(function () { lab.textContent = idle; b.classList.remove('is-done'); }, 2000);
+    }
+    /* ohne Zwischenablage-Schnittstelle: Adresse markieren, dann genügt Strg/Cmd + C */
+    function mark() {
+      var a = b.parentNode.querySelector('a'), sel = window.getSelection && window.getSelection();
+      if (!a || !sel) return;
+      var r = document.createRange(); r.selectNodeContents(a); sel.removeAllRanges(); sel.addRange(r);
+    }
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, mark); else mark();
+    });
+  });
+
   /* ---------- Licht folgt dem Zeiger über Karten ---------- */
   if (finePointer) {
     $$('.card,.inset,.base,.value').forEach(function (el) {
